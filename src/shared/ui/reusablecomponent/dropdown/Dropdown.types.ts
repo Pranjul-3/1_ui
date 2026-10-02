@@ -1,0 +1,52 @@
+import type { ReactNode } from "react";
+
+export interface DropdownOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  icon?: ReactNode;
+  /** Secondary text shown on the right of the option. */
+  description?: string;
+}
+
+export type DropdownSize = "sm" | "md" | "lg";
+
+interface DropdownBaseProps {
+  options: DropdownOption[];
+  label?: string;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  /** Adds a search box at the top of the menu. */
+  searchable?: boolean;
+  /** Shows an × to clear the value. Default `true`. */
+  clearable?: boolean;
+  size?: DropdownSize;
+  /** Shown under the field in red; also marks the field invalid. */
+  error?: string;
+  helperText?: string;
+  /** Preferred menu height in px; shrinks automatically near viewport edges. Default 260. */
+  maxMenuHeight?: number;
+  emptyMessage?: string;
+  id?: string;
+  name?: string;
+  className?: string;
+}
+
+export interface SingleDropdownProps extends DropdownBaseProps {
+  multiple?: false;
+  value: string | null;
+  onChange: (value: string | null) => void;
+}
+
+export interface MultiDropdownProps extends DropdownBaseProps {
+  multiple: true;
+  value: string[];
+  onChange: (values: string[]) => void;
+  /** Chips shown before collapsing into "+N". Default 2. */
+  maxVisibleChips?: number;
+}
+
+/** `multiple` decides the value type, so `onChange` is always correctly typed. */
+export type DropdownProps = SingleDropdownProps | MultiDropdownProps;

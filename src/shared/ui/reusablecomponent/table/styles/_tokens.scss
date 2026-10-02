@@ -1,0 +1,141 @@
+// Design tokens shared by every table sub-component.
+// Brand colours come from the app theme so the table follows it.
+@use "@/shared/styles/tokens" as theme;
+
+$brand: theme.$brand;
+$brand-soft: theme.$brand-soft;
+$brand-border: theme.$brand-border;
+
+$gray-50: #f9fafb;
+$gray-100: #f3f4f6;
+$gray-200: #e5e7eb;
+$gray-300: #d1d5db;
+$gray-400: #9ca3af;
+$gray-500: #6b7280;
+$gray-600: #4b5563;
+$gray-700: #374151;
+$gray-900: #111827;
+$white: #ffffff;
+
+$info: #2563eb;
+$info-soft: #dbeafe;
+$danger: #ef4444;
+$danger-soft: #fef2f2;
+
+$radius-sm: 2px;
+$radius: 6px;
+$radius-lg: 8px;
+
+$shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+$font-xs: 11px;
+$font-sm: 12px;
+$font-md: 13px;
+$font-base: 14px;
+
+$z-header: 2;
+$z-popover: 50;
+$z-menu: 9999;
+
+@mixin control {
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid $gray-300;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  font-size: $font-base;
+  background: $white;
+  color: $gray-900;
+
+  &::placeholder {
+    color: $gray-500;
+  }
+  &:focus {
+    outline: none;
+    border-color: $brand;
+    box-shadow: 0 0 0 2px rgba($brand, 0.25);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin popover {
+  position: absolute;
+  z-index: $z-popover;
+  width: 100%;
+  margin-top: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: $white;
+  border: 1px solid $gray-300;
+  border-radius: $radius;
+  box-shadow: $shadow-lg;
+}
+
+@mixin popover-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: $font-base;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: $gray-100;
+    outline: none;
+  }
+}
+
+@mixin ghost-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid $gray-300;
+  border-radius: $radius;
+  background: $white;
+  color: $gray-500;
+  font-size: $font-sm;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+  svg {
+    color: $gray-400;
+  }
+
+  &:hover:not(:disabled) {
+    background: $brand-soft;
+    border-color: $brand-border;
+    color: $brand;
+    svg {
+      color: $brand;
+    }
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: $gray-400;
+  cursor: pointer;
+
+  &:hover {
+    color: $gray-600;
+  }
+}

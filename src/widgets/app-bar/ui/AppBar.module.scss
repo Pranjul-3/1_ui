@@ -1,0 +1,93 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: t.$z-app-bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: t.$app-bar-height;
+  padding: 0 16px;
+  border-bottom: 1px solid t.$gray-200;
+  background: linear-gradient(to right, t.$white, t.$gray-50);
+
+  @include t.below-md {
+    padding: 0 8px;
+  }
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+}
+
+.start {
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+}
+
+.end {
+  flex-shrink: 0;
+  gap: 20px;
+
+  @include t.below-md {
+    gap: 8px;
+  }
+}
+
+.menuButton {
+  @include t.icon-button;
+  display: none;
+
+  @include t.below-md {
+    display: inline-flex;
+  }
+}
+
+.logo {
+  width: calc(#{t.$sidebar-width} - 16px);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: t.$brand;
+
+  @include t.below-md {
+    width: auto;
+    font-size: 18px;
+  }
+}
+
+.credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid t.$brand-border;
+  border-radius: 999px;
+  background: t.$brand-tint;
+  font-size: 14px;
+  font-weight: 600;
+  color: t.$brand;
+}
+
+.iconButton {
+  @include t.icon-button;
+  position: relative;
+}
+
+.dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid t.$white;
+  border-radius: 50%;
+  background: t.$brand;
+}

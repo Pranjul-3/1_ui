@@ -1,0 +1,53 @@
+@use "../../styles/tokens" as t;
+
+.trigger {
+  @include t.icon-button;
+  width: 32px;
+  height: 32px;
+  border-radius: t.$radius-sm;
+  color: t.$gray-600;
+
+  &:hover:not(:disabled) {
+    background: t.$gray-100;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.menu {
+  position: fixed;
+  z-index: t.$z-menu;
+  padding: 8px 0;
+  border: 1px solid t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$white;
+  box-shadow: t.$shadow-lg;
+}
+
+.item {
+  @include t.popover-item;
+  gap: 16px;
+  padding: 8px 12px;
+  color: t.$gray-900;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.info {
+  color: t.$info;
+  &:hover {
+    background: t.$info-soft;
+  }
+}
+
+.danger {
+  color: t.$danger;
+  &:hover {
+    background: t.$danger-soft;
+  }
+}

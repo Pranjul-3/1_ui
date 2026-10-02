@@ -1,0 +1,56 @@
+@use "./styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: inherit;
+  color: t.$gray-900;
+}
+
+.layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+  }
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scroll {
+  overflow: auto;
+}
+
+.table {
+  min-width: 100%;
+  border: 1px solid t.$gray-200;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+.bottomBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding: 24px 24px 16px;
+}
+
+.pagination {
+  flex: 1;
+}
+
+.footerContent {
+  flex-shrink: 0;
+}

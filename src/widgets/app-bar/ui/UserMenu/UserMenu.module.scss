@@ -1,0 +1,118 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: t.$gray-600;
+  cursor: pointer;
+
+  &:hover {
+    color: t.$gray-900;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 4px;
+    border-radius: 999px;
+  }
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: t.$gray-800;
+  font-size: 14px;
+  font-weight: 600;
+  color: t.$white;
+}
+
+.avatarLarge {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 500;
+
+  @include t.below-md {
+    display: none;
+  }
+}
+
+.chevron {
+  transition: transform t.$transition;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: t.$z-dropdown;
+  width: min(280px, calc(100vw - 16px));
+  padding: 8px 0;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  box-shadow: t.$shadow-lg;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid t.$gray-100;
+  margin-bottom: 4px;
+}
+
+.fullName {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+.meta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: t.$gray-700;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: t.$gray-50;
+    color: t.$gray-900;
+    outline: none;
+  }
+}

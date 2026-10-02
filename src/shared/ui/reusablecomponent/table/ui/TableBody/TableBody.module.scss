@@ -1,0 +1,58 @@
+@use "../../styles/tokens" as t;
+
+.row {
+  &:hover {
+    background: t.$gray-50;
+  }
+}
+
+.selected {
+  background: rgba(t.$brand, 0.04);
+}
+
+.cell,
+.leadCell {
+  height: 48px;
+  border-top: 1px solid t.$gray-200;
+  font-size: t.$font-md;
+  vertical-align: middle;
+}
+
+.cell {
+  padding: 0 16px;
+  color: t.$gray-900;
+}
+
+.leadCell {
+  width: 40px;
+  padding: 0 8px;
+  color: t.$gray-500;
+}
+
+.groupStart {
+  border-left: 1px solid t.$gray-200;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.empty {
+  height: 200px;
+  padding: 16px;
+  font-size: 18px;
+  color: t.$gray-500;
+  text-align: center;
+}
+
+.checkbox {
+  accent-color: t.$brand;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

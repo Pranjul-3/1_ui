@@ -1,0 +1,125 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  font-size: 14px;
+  color: t.$gray-800;
+}
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color t.$transition, border-color t.$transition;
+
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  border-radius: 50%;
+  background: t.$white;
+  box-shadow: t.$shadow-sm;
+  transform: translateY(-50%);
+  transition: left t.$transition, background-color t.$transition;
+}
+
+.busy .thumb {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ---------- switch ---------- */
+.switch {
+  background: t.$gray-300;
+
+  &.on {
+    background: t.$brand;
+  }
+  &.md { width: 40px; height: 22px; }
+  &.sm { width: 32px; height: 18px; }
+  &.md .thumb { left: 3px; width: 16px; height: 16px; }
+  &.sm .thumb { left: 3px; width: 12px; height: 12px; }
+  &.md.on .thumb { left: 21px; }
+  &.sm.on .thumb { left: 17px; }
+}
+
+/* ---------- status pill ---------- */
+.status {
+  justify-content: flex-start;
+  border-color: t.$danger;
+  background: #fef2f2;
+  color: #991b1b;
+
+  .thumb {
+    border: 4px solid t.$danger;
+  }
+
+  &.on {
+    justify-content: flex-end;
+    border-color: t.$success;
+    background: #ecfdf5;
+    color: #065f46;
+
+    .thumb {
+      border-color: t.$success;
+    }
+  }
+
+  &.md { min-width: 80px; height: 22px; padding: 0 8px 0 22px; font-size: 11px; }
+  &.sm { min-width: 68px; height: 18px; padding: 0 6px 0 18px; font-size: 10px; }
+  &.md .thumb { left: 3px; width: 14px; height: 14px; }
+  &.sm .thumb { left: 2px; width: 12px; height: 12px; }
+
+  &.md.on { padding: 0 22px 0 8px; }
+  &.sm.on { padding: 0 18px 0 6px; }
+  &.md.on .thumb { left: calc(100% - 17px); }
+  &.sm.on .thumb { left: calc(100% - 14px); }
+}
+
+.statusText {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.message {
+  max-width: 260px;
+  margin: 0;
+  font-size: 12px;
+  color: t.$danger;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy .thumb {
+    animation: none;
+  }
+}

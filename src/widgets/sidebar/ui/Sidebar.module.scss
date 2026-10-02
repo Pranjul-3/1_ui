@@ -1,0 +1,137 @@
+@use "@/shared/styles/tokens" as t;
+
+// Desktop: in-flow column, collapsed/expanded by click only.
+// Mobile (< md): off-canvas drawer, opened from the app bar menu button.
+
+.root {
+  z-index: t.$z-sidebar;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  width: t.$sidebar-width;
+  margin-top: 12px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, t.$white 60%, t.$brand-tint 100%);
+  box-shadow: t.$shadow-sm;
+  transition: width t.$transition, transform t.$transition;
+
+  &.collapsed {
+    width: t.$sidebar-collapsed-width;
+  }
+
+  @include t.below-md {
+    position: fixed;
+    top: t.$app-bar-height;
+    bottom: 0;
+    left: 0;
+    width: min(#{t.$sidebar-width}, 80vw);
+    margin-top: 0;
+    box-shadow: t.$shadow-lg;
+    transform: translateX(-100%);
+
+    // Collapse only applies to desktop; the drawer always shows labels.
+    &.collapsed {
+      width: min(#{t.$sidebar-width}, 80vw);
+    }
+    &.mobileOpen {
+      transform: translateX(0);
+    }
+  }
+}
+
+.collapseButton {
+  @include t.icon-button;
+  align-self: flex-end;
+  margin: 8px 14px 0;
+
+  .collapsed & {
+    align-self: center;
+    margin: 8px 0 0;
+  }
+
+  @include t.below-md {
+    display: none;
+  }
+}
+
+.nav {
+  flex: 1;
+  padding: 16px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: t.$radius;
+  color: t.$gray-600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color t.$transition, color t.$transition;
+
+  &:hover {
+    background: t.$brand-soft;
+    color: t.$brand;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+}
+
+.active {
+  background: t.$brand-soft;
+  color: t.$brand;
+  font-weight: 500;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -12px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: t.$brand;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (min-width: t.$bp-md) {
+    .collapsed & {
+      display: none;
+    }
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: t.$app-bar-height 0 0 0;
+  z-index: t.$z-backdrop;
+  background: rgba(0, 0, 0, 0.5);
+
+  @media (min-width: t.$bp-md) {
+    display: none;
+  }
+}

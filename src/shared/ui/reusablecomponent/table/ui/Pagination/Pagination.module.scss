@@ -1,0 +1,87 @@
+@use "../../styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 40px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.muted {
+  font-size: 12px;
+  color: t.$gray-400;
+}
+
+.selectWrap {
+  position: relative;
+}
+
+.select {
+  width: 80px;
+  padding: 4px 24px 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: t.$radius;
+  background: t.$white;
+  color: t.$gray-700;
+  font-size: t.$font-base;
+  font-weight: 500;
+  text-align: center;
+  appearance: none;
+
+  &:focus {
+    outline: none;
+    border-color: t.$brand;
+  }
+}
+
+.selectIcon {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  color: t.$gray-600;
+  pointer-events: none;
+}
+
+.pageInput {
+  width: 48px;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: t.$radius-sm;
+  background: t.$gray-100;
+  color: t.$gray-500;
+  font-size: t.$font-sm;
+  font-weight: 500;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+    border-color: t.$brand;
+  }
+}
+
+.navButton {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: t.$radius-sm;
+  background: t.$gray-200;
+  color: t.$gray-600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover:not(:disabled) {
+    background: t.$gray-300;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}

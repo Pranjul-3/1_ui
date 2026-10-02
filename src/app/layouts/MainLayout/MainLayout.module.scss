@@ -1,0 +1,51 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: t.$app-background;
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin-top: t.$app-bar-height;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+
+  @include t.below-md {
+    padding: 8px;
+  }
+}
+
+.breadcrumbs {
+  margin-bottom: 8px;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+  min-width: 0;
+}
+
+.contentWithNavbar {
+  border-top: none;
+  border-radius: 0 0 t.$radius t.$radius;
+}

@@ -1,0 +1,49 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px;
+  overflow-x: auto;
+  border: 1px solid t.$gray-300;
+  border-bottom-color: t.$gray-300;
+  border-radius: t.$radius t.$radius 0 0;
+  background: t.$gray-200;
+}
+
+.tab {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0 24px;
+  border-radius: t.$radius t.$radius 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: t.$gray-600;
+  text-decoration: none;
+  transform: translateY(1px);
+  transition: background-color t.$transition, color t.$transition;
+
+  &:hover {
+    background: t.$gray-100;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+
+  @include t.below-md {
+    padding: 0 14px;
+  }
+}
+
+.active,
+.active:hover {
+  background: t.$gray-50;
+  color: t.$brand;
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.04);
+}

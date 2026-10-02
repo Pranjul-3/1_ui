@@ -1,0 +1,165 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+}
+
+.required {
+  color: t.$danger;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 24px 16px;
+  border: 2px dashed t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color t.$transition, background-color t.$transition;
+
+  &:hover,
+  &:focus-visible {
+    border-color: t.$brand;
+    outline: none;
+  }
+
+  @include t.below-sm {
+    padding: 16px 12px;
+  }
+}
+
+.dragging {
+  border-color: t.$brand;
+  background: t.$brand-soft;
+}
+
+.invalid {
+  border-color: t.$danger;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  &:hover {
+    border-color: t.$gray-300;
+  }
+}
+
+.uploadIcon {
+  margin-bottom: 4px;
+  color: t.$brand;
+}
+
+.primary {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: t.$gray-800;
+}
+
+.secondary {
+  margin: 0;
+  font-size: 13px;
+  color: t.$brand;
+}
+
+.hints {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.input {
+  display: none;
+}
+
+.helper {
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.errors {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: t.$danger;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid t.$gray-200;
+  border-radius: 6px;
+  background: t.$white;
+}
+
+.thumb {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  color: t.$gray-500;
+}
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: t.$gray-800;
+}
+
+.fileSize {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.remove {
+  @include t.icon-button;
+  padding: 4px;
+
+  &:hover {
+    color: t.$danger;
+  }
+}

@@ -1,0 +1,99 @@
+@use "../../styles/tokens" as t;
+
+.root {
+  position: relative;
+  width: 100%;
+}
+
+.input {
+  @include t.control;
+  padding-right: 64px;
+}
+
+.chipInput {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.adornments {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+.iconButton {
+  @include t.icon-button;
+}
+
+.chevron {
+  transition: transform 0.2s;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  @include t.popover;
+}
+
+.option {
+  @include t.popover-item;
+}
+
+.optionSelected {
+  font-weight: 600;
+}
+
+.empty {
+  padding: 8px 16px;
+  font-size: t.$font-base;
+  color: t.$gray-500;
+}
+
+.chip,
+.moreChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 140px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: t.$font-sm;
+  white-space: nowrap;
+}
+
+.chip {
+  background: t.$brand-soft;
+  color: t.$brand;
+}
+
+.chipLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chipRemove {
+  @include t.icon-button;
+  padding: 0;
+  color: inherit;
+}
+
+.moreChip {
+  background: t.$gray-100;
+  color: t.$gray-600;
+}

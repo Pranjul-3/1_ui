@@ -1,0 +1,37 @@
+@use "../../styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px;
+  list-style: none;
+  border-radius: t.$radius-sm;
+  background: t.$gray-50;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: 999px;
+  background: t.$white;
+  font-size: t.$font-sm;
+  color: t.$gray-700;
+}
+
+.remove {
+  @include t.icon-button;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  background: t.$gray-100;
+
+  &:hover {
+    background: t.$gray-300;
+  }
+}

@@ -1,0 +1,19 @@
+@use "../../styles/tokens" as t;
+
+.root {
+  background: t.$gray-50;
+}
+
+.cell,
+.leadCell {
+  padding: 8px 16px;
+  border-top: 1px solid t.$gray-200;
+  font-size: t.$font-md;
+  font-weight: 600;
+  text-align: left;
+}
+
+.leadCell {
+  width: 40px;
+  padding: 8px;
+}

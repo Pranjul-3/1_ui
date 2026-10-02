@@ -1,0 +1,2 @@
+export const DEFAULT_MAX_MENU_HEIGHT = 260;
+export const DEFAULT_MAX_VISIBLE_CHIPS = 2;

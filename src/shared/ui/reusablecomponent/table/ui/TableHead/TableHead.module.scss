@@ -1,0 +1,123 @@
+@use "../../styles/tokens" as t;
+
+.root {
+  position: sticky;
+  top: 0;
+  z-index: t.$z-header;
+  background: t.$gray-100;
+}
+
+.cell,
+.leadCell,
+.groupCell {
+  height: 40px;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  vertical-align: middle;
+  white-space: nowrap;
+  background: t.$gray-100;
+}
+
+.leadCell {
+  width: 40px;
+  padding: 0 8px;
+  font-size: t.$font-xs;
+  color: t.$gray-400;
+  text-align: left;
+}
+
+.cell {
+  min-width: 120px;
+  padding: 0 16px;
+  font-size: t.$font-xs;
+  font-weight: 700;
+  color: t.$gray-400;
+  text-align: left;
+}
+
+.groupedCell {
+  min-width: 100px;
+  border-left: 1px solid t.$gray-300;
+}
+
+.groupCell {
+  padding: 0 16px;
+  border-right: 1px solid t.$gray-300;
+  border-left: 1px solid t.$gray-300;
+  background: t.$gray-200;
+  font-size: t.$font-sm;
+  font-weight: 600;
+  color: t.$gray-600;
+  text-align: center;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+.cellInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.25;
+}
+
+.sort {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.sortButton {
+  display: flex;
+  justify-content: center;
+  width: 20px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 9px;
+  line-height: 9px;
+  color: t.$gray-300;
+  cursor: pointer;
+
+  &:hover {
+    color: t.$gray-500;
+  }
+}
+
+.asc {
+  align-items: flex-end;
+}
+
+.desc {
+  align-items: flex-start;
+}
+
+.sortActive,
+.sortActive:hover {
+  color: t.$gray-900;
+  cursor: default;
+}
+
+.collapse {
+  margin-left: 8px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+}
+
+.checkbox {
+  accent-color: t.$brand;
+  cursor: pointer;
+}
