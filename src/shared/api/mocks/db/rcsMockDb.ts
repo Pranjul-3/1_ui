@@ -1,0 +1,244 @@
+import { MOCK_API_TEXT as T } from "@/shared/config/constants";
+import { mockError } from "../../core";
+import type { Channel } from "../../channels/channels.types";
+import type { MessageType } from "../../message-types/messageTypes.types";
+import type { RcsBusinessResponse } from "../../rcs-business/rcsBusiness.types";
+import type {
+  RcsCard,
+  RcsRichTemplateData,
+  RcsTemplateDetail,
+  RcsTemplateListItem,
+  RcsTemplateListRequest,
+  RcsTemplateListResponse,
+  RcsTemplateStatus,
+  RcsTemplateSubmission,
+} from "../../rcs-template/rcsTemplate.types";
+import type { TemplatePayloadProvider } from "../../template-payload-providers/templatePayloadProviders.types";
+
+/* ---------------- static reference data ---------------- */
+
+export const MOCK_RCS_CHANNEL_ID = 3;
+
+export const mockChannels: Channel[] = [
+  { id: 1, channel_name: "SMS", status: 1 },
+  { id: 2, channel_name: "WHATSAPP", status: 1 },
+  { id: MOCK_RCS_CHANNEL_ID, channel_name: "RCS", status: 1 },
+];
+
+const JIO = 11;
+const VI = 12;
+
+export const mockPayloadProviders: TemplatePayloadProvider[] = [
+  { id: JIO, provider_name: T.rcsProviders.jio, is_tenant_approve: false, template_payload_type: "jio", channel_id: MOCK_RCS_CHANNEL_ID, data: {}, status: 1, is_direct_meta: false, connectivity_id: 1 },
+  { id: VI, provider_name: T.rcsProviders.vi, is_tenant_approve: false, template_payload_type: "vi", channel_id: MOCK_RCS_CHANNEL_ID, data: {}, status: 1, is_direct_meta: false, connectivity_id: 1 },
+];
+
+export const mockMessageTypes: MessageType[] = [
+  { id: 1, name: T.rcsMessageTypes.transactional, status: 1 },
+  { id: 2, name: T.rcsMessageTypes.promotional, status: 1 },
+  { id: 3, name: T.rcsMessageTypes.otp, status: 1 },
+];
+
+const business: RcsBusinessResponse = {
+  tuc_id: 2001,
+  tuc_name: T.rcsTucName,
+  sender_profile_name: [
+    {
+      profile_name: T.rcsProfiles.bank,
+      profile_config: [
+        { msg_type_id: 1, msg_type_config: [{ id: 1, status: 1, provider_id: JIO, data: { waba_bot_id: "bot_bank_txn" } }] },
+        { msg_type_id: 2, msg_type_config: [{ id: 2, status: 1, provider_id: JIO, data: { waba_bot_id: "bot_bank_promo" } }] },
+      ],
+    },
+    {
+      profile_name: T.rcsProfiles.retail,
+      profile_config: [{ msg_type_id: 3, msg_type_config: [{ id: 3, status: 1, provider_id: VI, data: { waba_bot_id: "bot_retail_otp" } }] }],
+    },
+  ],
+};
+
+export const mockDomains = ["https://ox1.in", "https://rclk.in"];
+
+/* ---------------- templates (stateful) ---------------- */
+
+interface StoredTemplate {
+  detail: RcsTemplateDetail;
+  status: RcsTemplateStatus;
+}
+
+const SAMPLE_IMAGE = "https://picsum.photos/seed/relaycast/1440/720";
+const now = () => new Date().toISOString();
+let nextId = 103;
+
+/** Which profile / message type a bot id belongs to (the backend stores it with the template). */
+function profileForBot(botId: string) {
+  for (const profile of business.sender_profile_name) {
+    for (const config of profile.profile_config) {
+      const active = config.msg_type_config.find((c) => c.status === 1 && c.data.waba_bot_id === botId);
+      if (active) {
+        const type = mockMessageTypes.find((m) => m.id === config.msg_type_id);
+        return { profile: profile.profile_name, messageType: type?.name.toLowerCase() ?? "", providerId: active.provider_id ?? 0 };
+      }
+    }
+  }
+  return mockError(400, `bot_id ${botId} is not configured`);
+}
+
+function makeDetail(id: number, botId: string, data: RcsRichTemplateData, files: string[], status: string): RcsTemplateDetail {
+  const owner = profileForBot(botId);
+  return {
+    id,
+    template_name: data.name,
+    template_status: status,
+    template_type: data.type,
+    provider_id: owner.providerId,
+    bot_id: botId,
+    created_on: now(),
+    updated_on: now(),
+    onextel_template_id: `OX${id}`,
+    sender_profile: owner.profile,
+    message_type: owner.messageType,
+    request: { rich_template_data: data, multimedia_files: files },
+    response: { templateModel: {} },
+    variable_details: [],
+  };
+}
+
+const templates = new Map<number, StoredTemplate>([
+  [
+    101,
+    {
+      status: "Approved",
+      detail: makeDetail(
+        101,
+        "bot_bank_txn",
+        {
+          name: T.seedTextName,
+          type: "text_message",
+          textMessageContent: T.seedText,
+          templateState: "Create",
+          suggestions: [
+            { suggestionType: "reply", displayText: T.seedReply, postback: "explore" },
+            { suggestionType: "url_action", displayText: T.seedUrlButton, postback: "visit", url: "https://example.com", application: "BROWSER" },
+          ],
+        },
+        [],
+        "APPROVED",
+      ),
+    },
+  ],
+  [
+    102,
+    {
+      status: "Pending",
+      detail: makeDetail(
+        102,
+        "bot_bank_promo",
+        {
+          name: T.seedCardName,
+          type: "rich_card",
+          orientation: "VERTICAL",
+          height: "MEDIUM_HEIGHT",
+          templateState: "Create",
+          standAlone: {
+            cardTitle: T.seedCardTitle,
+            cardDescription: T.seedCardDescription,
+            fileName: "",
+            mediaUrl: SAMPLE_IMAGE,
+            suggestions: [{ suggestionType: "reply", displayText: T.seedCardReply, postback: "shop" }],
+          },
+        },
+        [],
+        "PENDING",
+      ),
+    },
+  ],
+]);
+
+/** Uploaded files get a local URL so previews of saved templates work in demo mode. */
+function attachUploadUrls(data: RcsRichTemplateData, files: File[]): RcsRichTemplateData {
+  const urlFor = (name?: string) => {
+    const file = name ? files.find((f) => f.name === name) : undefined;
+    return file ? URL.createObjectURL(file) : undefined;
+  };
+  const card = (c: RcsCard): RcsCard => ({
+    ...c,
+    mediaUrl: urlFor(c.fileName) ?? c.mediaUrl,
+    thumbnailUrl: urlFor(c.thumbnailFileName) ?? c.thumbnailUrl,
+  });
+  switch (data.type) {
+    case "rich_card":
+      return { ...data, standAlone: card(data.standAlone) };
+    case "carousel":
+      return { ...data, carouselList: data.carouselList.map(card) };
+    default:
+      return data;
+  }
+}
+
+const toListItem = ({ detail, status }: StoredTemplate): RcsTemplateListItem => ({
+  id: String(detail.id),
+  template_name: detail.template_name,
+  status: [status],
+  created_on: detail.created_on,
+  updated_on: detail.updated_on,
+  type: detail.template_type,
+  data: null,
+});
+
+export const rcsMockDb = {
+  getBusiness(tucId: number, channelId: number): RcsBusinessResponse {
+    if (tucId !== business.tuc_id || channelId !== MOCK_RCS_CHANNEL_ID) return { tuc_id: tucId, tuc_name: "", sender_profile_name: [] };
+    return business;
+  },
+
+  getTemplate(id: number): RcsTemplateDetail {
+    return templates.get(id)?.detail ?? mockError(404, T.templateNotFound(id));
+  },
+
+  list(request: RcsTemplateListRequest): RcsTemplateListResponse {
+    const nameFilter = request.template_name?.toLowerCase();
+    let rows = [...templates.values()].filter(
+      ({ detail, status }) =>
+        detail.sender_profile === request.sender_profile &&
+        detail.message_type === request.message_type &&
+        (!nameFilter || detail.template_name.toLowerCase().includes(nameFilter)) &&
+        (!request.template_type || detail.template_type === request.template_type) &&
+        (!request.status?.length || request.status.includes(status)),
+    );
+    const column = request.sort_by_column ?? "updated_on";
+    const sortValue = (t: StoredTemplate) =>
+      column === "template_name" ? t.detail.template_name : column === "status" ? t.status : column === "template_type" ? t.detail.template_type : t.detail.updated_on;
+    rows = rows.sort((a, b) => sortValue(a).localeCompare(sortValue(b)) * (request.is_asc ? 1 : -1));
+    const start = (request.page_no - 1) * request.limit;
+    return {
+      page_details: { pageNo: request.page_no, limit: request.limit, total_count: rows.length },
+      data: rows.slice(start, start + request.limit).map(toListItem),
+    };
+  },
+
+  create(submission: RcsTemplateSubmission): RcsTemplateDetail {
+    const name = submission.payload.template_name;
+    const duplicate = [...templates.values()].some((t) => t.detail.template_name === name && t.detail.bot_id === submission.payload.bot_id);
+    if (duplicate) mockError(400, T.templateExists(name));
+    const id = nextId++;
+    const data = attachUploadUrls(submission.provider.rich_template_data, submission.files);
+    const detail = makeDetail(id, submission.payload.bot_id, data, submission.provider.multimedia_files, "PENDING");
+    templates.set(id, { detail, status: "Pending" });
+    return detail;
+  },
+
+  update(submission: RcsTemplateSubmission): RcsTemplateDetail {
+    const id = Number(submission.payload.template_id);
+    const existing = templates.get(id) ?? mockError(404, T.templateNotFound(id));
+    const data = attachUploadUrls(submission.provider.rich_template_data, submission.files);
+    const detail = { ...makeDetail(id, submission.payload.bot_id, data, submission.provider.multimedia_files, "PENDING"), created_on: existing.detail.created_on };
+    templates.set(id, { detail, status: "Pending" });
+    return detail;
+  },
+
+  remove(id: number) {
+    if (!templates.delete(id)) mockError(404, T.templateNotFound(id));
+    return { success: true, message: T.templateDeleted };
+  },
+};

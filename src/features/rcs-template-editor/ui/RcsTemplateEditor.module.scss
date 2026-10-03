@@ -1,0 +1,579 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  align-items: start;
+  gap: 20px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+
+  @include t.below-sm {
+    padding: 12px;
+  }
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+// Sticky preview that ends just above the sticky Submit bar:
+// viewport − app bar − page padding − breadcrumb/title − action bar.
+.previewColumn {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - #{t.$app-bar-height} - 150px);
+  min-height: 540px;
+  max-height: 820px;
+  padding: 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: linear-gradient(180deg, t.$white, t.$gray-50);
+
+  @media (max-width: 1100px) {
+    position: static;
+    height: 620px;
+  }
+}
+
+.preview {
+  flex: 1;
+  min-height: 0;
+}
+
+.sectionSubtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+/* ---------- thin horizontal scrollbar ---------- */
+// Very thin bar, set a little below the content so it never touches the chips.
+@mixin thin-scrollbar {
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: t.$gray-400 transparent;
+
+  &::-webkit-scrollbar {
+    height: 3px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: t.$gray-400;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ---------- card layout section ---------- */
+.layoutGrid {
+  display: block;
+}
+
+// Two dropdowns side by side; the warning spans the row.
+.layoutControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+
+  > p {
+    grid-column: 1 / -1;
+  }
+
+  @include t.below-sm {
+    grid-template-columns: 1fr;
+  }
+}
+
+.subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed t.$gray-200;
+}
+
+.subsectionTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$gray-700;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+}
+
+.required {
+  color: t.$danger;
+}
+
+.fieldHint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.fieldError {
+  margin: 0;
+  font-size: 12px;
+  color: t.$danger;
+}
+
+.warningHint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fffbeb;
+  font-size: 12px;
+  color: #92400e;
+}
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: t.$radius;
+  background: #fef2f2;
+  font-size: 13px;
+  color: #991b1b;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include t.below-sm {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- variable fields ---------- */
+.variableField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.variableBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: -2px;
+}
+
+/* ---------- media ---------- */
+.mediaField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mediaCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.mediaThumb {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: t.$gray-200;
+  color: t.$gray-500;
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.mediaName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- cards ---------- */
+.cardFields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+// Highlighted strip holding the card chips and "Add card", all on one 32px line.
+// Top-aligned: the chip row carries extra bottom space for its scrollbar.
+.cardBar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 8px 2px 10px;
+  border: 1px solid t.$brand-border;
+  border-radius: t.$radius;
+  background: t.$brand-soft;
+}
+
+// One row of chips; scrolls sideways when full.
+.cardTabs {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  @include thin-scrollbar;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+// Always visible in the right corner.
+.addCard {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.cardTab {
+  display: inline-flex;
+  align-items: center;
+  height: 32px; // same as the sm "Add card" button
+  overflow: hidden;
+  border: 1px solid t.$gray-300;
+  border-radius: 999px;
+  background: t.$white;
+  font-size: 12px;
+  color: t.$gray-700;
+
+  // Solid so it stands out on the tinted strip.
+  &[data-selected] {
+    border-color: t.$brand;
+    background: t.$brand;
+    color: t.$white;
+    font-weight: 600;
+  }
+  &[data-error] {
+    border-color: t.$danger;
+  }
+}
+
+.cardTabLabel,
+.cardTabRemove {
+  height: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+}
+
+.cardTabLabel {
+  padding: 0 12px;
+  white-space: nowrap; // "Card 10" never breaks onto two lines
+}
+
+.cardTabRemove {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -6px;
+  padding: 0 8px 0 4px;
+  opacity: 0.6;
+
+  &:hover {
+    color: t.$danger;
+    opacity: 1;
+  }
+}
+
+.cardPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+}
+
+.cardPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+/* ---------- suggestions ---------- */
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// Pairs per row: 1 → full, 2 → halves, 3 → halves + full, 4 → halves + halves.
+.suggestionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+
+  &:empty {
+    display: none;
+  }
+
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  @include t.below-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.suggestionField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.inlineVariable {
+  align-self: flex-start;
+}
+
+// Spans both columns inside a suggestion (phone input, sample URL).
+.suggestionWide {
+  grid-column: 1 / -1;
+}
+
+// Thin divider between toolbar buttons (Add variable | Emoji).
+.toolSeparator {
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: t.$gray-300;
+}
+
+.suggestion {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.suggestionHeader {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$gray-600;
+}
+
+.addButton {
+  align-self: flex-start;
+}
+
+/* ---------- footer ---------- */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 0;
+  background: t.$gray-50;
+}
+
+.actionButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  @include t.below-sm {
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- media source (upload / URL / variable URL) ---------- */
+.mediaSourceBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.urlInput {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.urlPrefix {
+  font-size: 13px;
+  color: t.$gray-500;
+}
+
+
+/* ---------- field toolbar: limit (left) + small tools (right) ---------- */
+.fieldToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.charCount {
+  font-size: 12px;
+  color: t.$gray-500;
+  font-variant-numeric: tabular-nums;
+}
+
+.charCountFull {
+  color: t.$danger;
+}
+
+.fieldTools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* ---------- suggestions: carousel card strip (reuses .cardBar / .cardTabs) ---------- */
+.suggestionsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+// Compact version of the strip: smaller box and chips so all 10 cards fit on one row.
+.suggestionCardBar {
+  flex: 0 1 auto;
+  max-width: 50%;
+  margin-left: auto;
+  gap: 6px;
+  padding: 4px 4px 0 6px;
+
+  .cardTabs {
+    gap: 4px;
+  }
+  .cardTab {
+    height: 24px;
+    font-size: 11px;
+  }
+  .cardTabLabel {
+    padding: 0 8px;
+  }
+  .addCard {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+  }
+  // Scrollbar room only while collapsed.
+  .cardTabsCollapsed {
+    max-width: calc(var(--visible-cards) * 62px);
+    padding-bottom: 6px;
+  }
+
+  @include t.below-md {
+    max-width: 100%;
+  }
+}
+
+// Collapsed: about N chips wide, scroll for the rest.
+.cardTabsCollapsed {
+  flex: 0 1 auto;
+  max-width: calc(var(--visible-cards) * 82px);
+}
+
+// Expanded: every chip visible (wraps only if the strip itself is too narrow).
+// Expanded: one row with every card; scrolls only if the half-width still is not enough.
+.cardTabsExpanded {
+  flex-wrap: nowrap;
+  padding-bottom: 4px;
+}

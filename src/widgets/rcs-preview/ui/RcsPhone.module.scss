@@ -1,0 +1,586 @@
+@use "@/shared/styles/tokens" as t;
+
+// Message colours (Google Messages-like, kept light).
+$ink: #1f1f1f;
+$ink-soft: #5f6368;
+$ink-faint: #9aa0a6;
+$accent: #0b57d0;
+$bubble: #eef2f8;
+$line: #e8eaed;
+$surface: #f6f8fc;
+
+// ---------------------------------------------------------------- layout
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+// The phone is as tall as the space it gets, never taller than the container.
+.stage {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+}
+
+// ---------------------------------------------------------------- device frame
+// Slim, light frame so the content (not the device) stands out.
+.phone {
+  height: 100%;
+  // min-width: 0 stops long unbroken text from widening the phone (aspect-ratio's automatic minimum).
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 9.8 / 19;
+  padding: 5px;
+  border: 1px solid t.$gray-300;
+  border-radius: 34px;
+  background: linear-gradient(160deg, #fafafa, #e9eaec);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.05);
+  font-family: "Google Sans", Roboto, system-ui, sans-serif;
+  color: $ink;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 29px;
+  background: t.$white;
+}
+
+// ---------------------------------------------------------------- status bar
+.statusBar {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 16px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: $ink;
+
+  &[data-light] {
+    color: t.$white;
+  }
+}
+
+.statusTime {
+  min-width: 30px;
+}
+
+.camera {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #202124;
+  transform: translateX(-50%);
+}
+
+.statusIcons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+// ---------------------------------------------------------------- lock screen
+.lockScreen {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  height: 100%;
+  background:
+    radial-gradient(120% 70% at 20% 0%, rgba(t.$brand, 0.55), transparent 60%),
+    radial-gradient(120% 80% at 100% 100%, #3b2a5c, transparent 60%),
+    linear-gradient(170deg, #2a2340, #141420);
+  color: t.$white;
+}
+
+.lockClock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 28px 0 22px;
+}
+
+.lockTime {
+  font-size: 46px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.lockDate {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.notification {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  color: $ink;
+  backdrop-filter: blur(10px);
+}
+
+.notificationHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  color: $ink-soft;
+}
+
+.appIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: $accent;
+  color: t.$white;
+}
+
+.appName {
+  font-weight: 500;
+}
+
+.notificationTime::before {
+  content: "· ";
+}
+
+.notificationBody {
+  display: flex;
+  gap: 8px;
+}
+
+.notificationText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.notificationImage {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.lockFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-bottom: 8px;
+  opacity: 0.85;
+}
+
+.homeIndicator {
+  width: 90px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+// ---------------------------------------------------------------- chat
+.chatScreen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: t.$white;
+}
+
+.chatHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 8px;
+  border-bottom: 1px solid $line;
+  color: $ink-soft;
+}
+
+.chatName {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: t.$brand-tint;
+  font-size: 11px;
+  font-weight: 600;
+  color: t.$brand;
+}
+
+.verified {
+  flex-shrink: 0;
+  color: $accent;
+}
+
+// The thread scrolls inside the phone; long content scrolls inside its card/bubble.
+.thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 10px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.threadDate {
+  align-self: center;
+  font-size: 10px;
+  color: $ink-faint;
+}
+
+.incoming {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.bubble {
+  max-width: 84%;
+  max-height: 280px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 4px 18px 18px 18px;
+  background: $bubble;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: $ink-faint;
+}
+
+.variable {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: rgba(t.$brand, 0.16);
+  color: inherit;
+}
+
+// suggestions under a message
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: t.$white;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: $accent;
+}
+
+// ---------------------------------------------------------------- media + cards
+.media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: $surface;
+
+  img,
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.mediaPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: $surface;
+  color: #c4c7cc;
+}
+
+.mediaShort {
+  height: 96px;
+}
+
+.mediaMedium {
+  height: 140px;
+}
+
+.mediaSide {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 40%;
+  min-height: 130px;
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: t.$white;
+  transform: translate(-50%, -50%);
+}
+
+.fileTile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: $surface;
+  color: $accent;
+}
+
+.fileText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 11.5px;
+  color: $ink;
+
+  small {
+    color: $ink-faint;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: t.$white;
+}
+
+.standaloneCard {
+  width: 90%;
+}
+
+.cardHorizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+
+  .cardBody {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cardButtons {
+    flex-basis: 100%;
+  }
+}
+
+.cardMediaRight .mediaSide {
+  order: 2;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 160px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cardTitle {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cardDescription {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: $ink-soft;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cardButtons {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid $line;
+}
+
+.cardButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $accent;
+
+  & + & {
+    border-top: 1px solid $line;
+  }
+}
+
+.carousel {
+  display: flex;
+  gap: 8px;
+  max-width: calc(100% + 10px);
+  margin-right: -10px;
+  padding-right: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+
+.carouselSmall {
+  width: 140px;
+}
+
+.carouselMedium {
+  width: 200px;
+}
+
+// ---------------------------------------------------------------- composer
+.composer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 12px;
+  color: $ink-soft;
+}
+
+.composerIcon {
+  flex-shrink: 0;
+}
+
+.composerField {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: $surface;
+  font-size: 11.5px;
+  color: $ink-faint;
+}
+
+.actionable {
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color t.$transition;
+
+  &:hover {
+    background: rgba($accent, 0.06);
+  }
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 1px;
+  }
+}
+
+// ---------------------------------------------------------------- helpers
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clamp2 {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

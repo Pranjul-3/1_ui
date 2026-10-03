@@ -5,3 +5,5 @@ export * from "./layout.constants";
 export * from "./page.constants";
 export * from "./components.constants";
 export * from "./mock.constants";
+export * from "./whatsapp.constants";
+export * from "./rcs.constants";

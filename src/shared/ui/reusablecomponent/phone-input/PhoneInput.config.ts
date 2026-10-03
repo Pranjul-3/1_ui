@@ -1,0 +1,2 @@
+export const PHONE_COUNTRY_MENU_WIDTH = 280;
+export const PHONE_COUNTRY_MENU_HEIGHT = 300;

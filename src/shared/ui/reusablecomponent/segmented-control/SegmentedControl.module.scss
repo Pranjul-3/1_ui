@@ -1,0 +1,60 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: t.$gray-100;
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+
+  .option {
+    flex: 1;
+  }
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: t.$gray-600;
+  font-family: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color t.$transition, color t.$transition, box-shadow t.$transition;
+
+  &:hover:not(.selected) {
+    color: t.$gray-900;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 1px;
+  }
+}
+
+.md .option {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.sm .option {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.selected {
+  background: t.$white;
+  color: t.$brand;
+  box-shadow: t.$shadow-sm;
+}

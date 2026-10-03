@@ -141,15 +141,16 @@ export function TextField(props: TextFieldProps) {
 
       {(f.message || (showCount && maxLength !== undefined)) && (
         <div className={styles.footer}>
-          {f.message && (
-            <p id={f.messageId} className={cx(styles.message, styles[`${f.status}Message`])} role={f.status === "error" ? "alert" : undefined}>
-              {f.message}
-            </p>
-          )}
+          {/* Limit first, on the left, so it is always visible. */}
           {showCount && maxLength !== undefined && (
             <span className={cx(styles.counter, f.count >= maxLength && styles.counterFull)}>
               {TEXT_FIELD_TEXT.counter(f.count, maxLength)}
             </span>
+          )}
+          {f.message && (
+            <p id={f.messageId} className={cx(styles.message, styles[`${f.status}Message`])} role={f.status === "error" ? "alert" : undefined}>
+              {f.message}
+            </p>
           )}
         </div>
       )}

@@ -1,0 +1,20 @@
+import { defineEndpoint } from "../core";
+import type { PhoneNumbersParams, WhatsAppPhoneNumber } from "./phoneNumbers.types";
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+/** The API answers `{ data: [...] }`, a bare array, or `{ message }` when empty. */
+const parsePhoneNumbers = (raw: unknown): WhatsAppPhoneNumber[] => {
+  const list = Array.isArray(raw) ? raw : isRecord(raw) && Array.isArray(raw.data) ? raw.data : [];
+  return list as WhatsAppPhoneNumber[];
+};
+
+// Real warcs path. Dummy response: shared/api/mocks.
+export const PHONE_NUMBERS_ENDPOINT = defineEndpoint<WhatsAppPhoneNumber[], undefined, PhoneNumbersParams>({
+  key: "whatsappPhoneNumbers",
+  method: "GET",
+  path: ({ tucId, wabaId }) => `wa_onboard/${tucId}/${wabaId}/phoneNumbers`,
+  parse: parsePhoneNumbers,
+  // The backend answers 404 when a WABA has no numbers yet.
+  onNotFound: () => [],
+});

@@ -1,1 +1,1 @@
-export { TemplateRcsPage } from "./ui/TemplateRcsPage";
+export { TemplateRcsPage } from "./ui/TemplateRcsPage.view";

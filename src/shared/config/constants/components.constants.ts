@@ -48,7 +48,7 @@ export const TEXT_FIELD_TEXT = {
   showPassword: "Show password",
   hidePassword: "Hide password",
   actionFailed: "Something went wrong. Please try again.",
-  counter: (count: number, max: number) => `${count}/${max}`,
+  counter: (count: number, max: number) => `${count}/${max} chars used`,
 } as const;
 
 export const FILE_UPLOAD_TEXT = {
@@ -67,18 +67,28 @@ export const FILE_UPLOAD_TEXT = {
 
 export const CROPPER_TEXT = {
   roleDescription: "image cropper",
-  frameLabel: "Image crop area. Drag or use arrow keys to move, plus and minus to zoom.",
-  hint: "Drag to reposition · Scroll or pinch to zoom",
+  frameLabel: "Image position. Drag or use arrow keys to move, plus and minus to zoom.",
+  cropAreaLabel: "Crop area. Drag the box to move it, drag a corner to resize, or use the arrow keys.",
+  modeLabel: "Crop mode",
+  modes: { crop: "Crop", fit: "Fit", drag: "Drag" },
+  modeHints: {
+    crop: "Move or resize the box to choose the part of the image to keep.",
+    fit: "The whole image is kept; the empty space is filled.",
+    drag: "Drag to position the image · scroll or pinch to zoom.",
+  },
+  backgroundLabel: "Fill",
+  backgrounds: { color: "Colour", blur: "Blurred image" },
+  backgroundColor: "Background colour",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   zoom: "Zoom",
   reset: "Reset",
   cancel: "Cancel",
-  apply: "Apply crop",
+  apply: "Apply",
   loadError: "This image could not be loaded.",
   exportError: "Could not create the cropped image.",
   outputSize: (w: number, h: number) => `Output ${w} × ${h} px`,
-  ratio: (w: number, h: number) => `${w}:${h}`,
+  ratio: (w: number, h: number) => `Ratio ${w}:${h}`,
 } as const;
 
 export const TABLE_TEXT = {
@@ -174,4 +184,51 @@ export const CONFIRMATION_MODAL_TEXT = {
     confirm: "Discard",
     cancel: "Keep editing",
   },
+} as const;
+
+export const API_TEXT = {
+  noBaseUrl: "Configuration error: API server not configured correctly",
+  timeout: "Request timeout - API server is not responding",
+  network: "Unable to connect to API server - service unavailable",
+  unknown: "Unknown error occurred",
+  httpStatus: (status: number, statusText: string) => `HTTP ${status}${statusText ? `: ${statusText}` : ""}`,
+} as const;
+
+/** Developer console labels for API calls. */
+export const API_LOG_TEXT = {
+  request: (operation: string) => `[RCS template] ${operation} request JSON`,
+  files: (operation: string) => `[RCS template] ${operation} multimedia_files`,
+  response: (operation: string) => `[RCS template] ${operation} response JSON`,
+} as const;
+
+export const TOAST_TEXT = {
+  dismiss: "Dismiss notification",
+} as const;
+
+export const EMOJI_TEXT = {
+  button: "Emoji",
+  dialog: "Pick an emoji",
+  loading: "Loading emojis…",
+} as const;
+
+export const DATE_TIME_PICKER_TEXT = {
+  placeholder: "yyyy-MM-dd HH:mm:ss",
+  dialog: "Pick date and time",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  hour: "Hour",
+  minute: "Minute",
+  second: "Second",
+  pickDay: "Pick a day first.",
+  now: "Now",
+  clear: "Clear",
+  apply: "Apply",
+} as const;
+
+export const PHONE_INPUT_TEXT = {
+  selectCountry: "Select country code",
+  searchPlaceholder: "Search country or code...",
+  noCountries: "No countries found",
+  globe: "🌐",
+  placeholder: "Phone number",
 } as const;

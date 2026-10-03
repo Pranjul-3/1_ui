@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { FILE_UPLOAD_TEXT } from "@/shared/config/constants";
 import type { FileRejection, FileUploadProps } from "./FileUpload.types";
 import { formatBytes, isImageFile, matchesAccept, sameFile } from "./lib/fileValidation";
@@ -107,11 +107,13 @@ export function useFileUpload({
   };
 
   /* ---------- image previews (object URLs are revoked when no longer needed) ---------- */
-  const previews = useMemo(
-    () => new Map(showPreview ? value.filter(isImageFile).map((f) => [f, URL.createObjectURL(f)] as const) : []),
-    [value, showPreview],
-  );
-  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
+  // URLs are created and revoked by the same effect (StrictMode-safe).
+  const [previews, setPreviews] = useState<Map<File, string>>(() => new Map());
+  useEffect(() => {
+    const next = new Map(showPreview ? value.filter(isImageFile).map((f) => [f, URL.createObjectURL(f)] as const) : []);
+    setPreviews(next);
+    return () => next.forEach((url) => URL.revokeObjectURL(url));
+  }, [value, showPreview]);
 
   const hints = [
     accept.length ? FILE_UPLOAD_TEXT.accepted(accept.join(", ")) : null,

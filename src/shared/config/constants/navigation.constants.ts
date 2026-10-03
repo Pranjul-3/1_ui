@@ -4,6 +4,8 @@ export const NAV_LABELS = {
   embeddedSignup: "Embedded SignUp",
   template: "Template",
   templateRcs: "RCS",
+  templateRcsCreate: "Create",
+  templateRcsEdit: (id: string) => `Edit #${id}`,
   templateWhatsapp: "WhatsApp",
   campaign: "Campaign",
 } as const;

@@ -1,1 +1,1 @@
-export { EmbeddedSignupPage } from "./ui/EmbeddedSignupPage";
+export { EmbeddedSignupPage } from "./ui/EmbeddedSignupPage.view";
