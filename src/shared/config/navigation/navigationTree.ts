@@ -1,4 +1,10 @@
-import { LayoutTemplate, Megaphone, MessageCircle, MessageSquareText, UserPlus } from "lucide-react";
+import {
+  LayoutTemplate,
+  Megaphone,
+  MessageCircle,
+  MessageSquareText,
+  UserPlus,
+} from "lucide-react";
 import { NAV_LABELS } from "../constants";
 import type { NavItem } from "./navigation.types";
 import { ROUTE_PATHS } from "./routePaths";
@@ -20,8 +26,18 @@ export const NAVIGATION_TREE: NavItem[] = [
     path: ROUTE_PATHS.template,
     icon: LayoutTemplate,
     tabs: [
-      { id: "rcs", label: NAV_LABELS.templateRcs, path: ROUTE_PATHS.templateRcs, icon: MessageSquareText },
-      { id: "whatsapp", label: NAV_LABELS.templateWhatsapp, path: ROUTE_PATHS.templateWhatsapp, icon: MessageCircle },
+      {
+        id: "rcs",
+        label: NAV_LABELS.templateRcs,
+        path: ROUTE_PATHS.templateRcs,
+        icon: MessageSquareText,
+      },
+      {
+        id: "whatsapp",
+        label: NAV_LABELS.templateWhatsapp,
+        path: ROUTE_PATHS.templateWhatsapp,
+        icon: MessageCircle,
+      },
     ],
   },
   {

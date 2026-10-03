@@ -12,7 +12,10 @@ export const templateRoutes: RouteObject[] = [
     handle: { breadcrumb: NAV_LABELS.template } satisfies RouteHandle,
     children: [
       // Bare /template opens the first tab.
-      { index: true, element: <Navigate to={ROUTE_PATHS.templateRcs} replace /> },
+      {
+        index: true,
+        element: <Navigate to={ROUTE_PATHS.templateRcs} replace />,
+      },
       {
         path: ROUTE_PATHS.templateRcs,
         element: <TemplateRcsPage />,
@@ -21,7 +24,9 @@ export const templateRoutes: RouteObject[] = [
       {
         path: ROUTE_PATHS.templateWhatsapp,
         element: <TemplateWhatsappPage />,
-        handle: { breadcrumb: NAV_LABELS.templateWhatsapp } satisfies RouteHandle,
+        handle: {
+          breadcrumb: NAV_LABELS.templateWhatsapp,
+        } satisfies RouteHandle,
       },
     ],
   },
