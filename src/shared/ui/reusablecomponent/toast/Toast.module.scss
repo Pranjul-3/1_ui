@@ -28,6 +28,11 @@
   pointer-events: auto;
   animation: enter 0.2s ease-out;
 
+  // Hover / focus: the countdown bar stops with the timer.
+  &[data-paused] .progress {
+    animation-play-state: paused;
+  }
+
   &[data-type="success"] { --tone: #{t.$success}; }
   &[data-type="error"] { --tone: #{t.$danger}; }
   &[data-type="warning"] { --tone: #{t.$warning}; }

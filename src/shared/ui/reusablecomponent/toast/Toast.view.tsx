@@ -16,9 +16,18 @@ const ICONS: Record<ToastType, ReactNode> = {
 
 function Toast(props: ToastProps) {
   const { toast, onDismiss } = props;
-  useToastTimer(props);
+  const timer = useToastTimer(props);
   return (
-    <div className={styles.toast} data-type={toast.type} role={toast.type === "error" ? "alert" : "status"}>
+    <div
+      className={styles.toast}
+      data-type={toast.type}
+      data-paused={timer.paused || undefined}
+      role={toast.type === "error" ? "alert" : "status"}
+      onMouseEnter={timer.pause}
+      onMouseLeave={timer.resume}
+      onFocus={timer.pause}
+      onBlur={timer.resume}
+    >
       <span className={styles.icon}>{ICONS[toast.type]}</span>
       <p className={styles.message}>{toast.message}</p>
       <button type="button" className={styles.close} aria-label={TOAST_TEXT.dismiss} onClick={() => onDismiss(toast.id)}>

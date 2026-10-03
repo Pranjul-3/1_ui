@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { useNavigate } from "react-router";
-import { RCS_VALIDATION_TEXT as V, RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { ROUTE_PATHS } from "@/shared/config/navigation";
 import { CURRENT_TUC_ID } from "@/shared/config/session";
 import { isApiError } from "@/shared/api";
@@ -17,6 +17,7 @@ import {
 } from "@/shared/api/rcs-template";
 import { TEMPLATE_NAME_ALLOWED_INPUT, draftFromDetail, draftMultimedia, validateTemplate } from "@/entities/rcs-template";
 import { useToast } from "@/shared/slices";
+import { firstErrorLocation } from "../lib/errorLocation";
 import { findSelectionForBot, useRcsSender } from "@/features/rcs-sender";
 import { readSuggestions, writeSuggestions, type SuggestionScope } from "../lib/templateData";
 import { editorReducer, initialEditorState } from "./editorReducer";
@@ -58,16 +59,21 @@ export function useRcsTemplateEditor(templateId?: number) {
 
   /* ---------- submit ---------- */
   const [confirmOpen, setConfirmOpen] = useState(false);
+  /** Carousel card being edited (shared by the card tabs and the suggestions section). */
+  const [activeCard, setActiveCard] = useState(0);
   const toast = useToast();
 
   const requestSubmit = () => {
     setShowErrors(true);
-    const firstKey = Object.keys(allErrors)[0];
-    if (firstKey) {
-      document.querySelector(`[data-field="${CSS.escape(firstKey)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      // A calendar time that has already passed gets its own message.
-      const pastTime = Object.values(allErrors).find((m) => m === V.startTimeInPast || m === V.endTimeInPast);
-      toast.error(pastTime ?? T.fixErrors);
+    const first = firstErrorLocation(Object.keys(allErrors), draft.data.type);
+    if (first) {
+      // Carousel: open that card so its fields are on screen, then scroll to the field.
+      if (first.card) setActiveCard(first.card - 1);
+      window.requestAnimationFrame(() =>
+        document.querySelector(`[data-field="${CSS.escape(first.key)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+      // One place at a time: section (and card) of the first problem only.
+      toast.error(T.fixErrorsAt(T.errorSections[first.section], first.card));
       return;
     }
     setConfirmOpen(true);
@@ -104,9 +110,6 @@ export function useRcsTemplateEditor(templateId?: number) {
   const [discardOpen, setDiscardOpen] = useState(false);
   const leave = () => navigate(ROUTE_PATHS.templateRcs);
   const cancel = () => (state.dirty ? setDiscardOpen(true) : leave());
-
-  /** Carousel card being edited (shared by the card tabs and the suggestions section). */
-  const [activeCard, setActiveCard] = useState(0);
 
   return {
     isEdit,
