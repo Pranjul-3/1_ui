@@ -1,0 +1,89 @@
+@use "../../styles/tokens" as t;
+
+// Joined to the right edge of the Filter button: [ Filter | 2 ▾ ]
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  margin-left: -1px;
+  padding: 0 8px;
+  border: 1px solid t.$brand;
+  border-radius: 0 t.$radius t.$radius 0;
+  background: t.$brand;
+  color: t.$white;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(0.95);
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 2px;
+  }
+}
+
+.count {
+  min-width: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  transition: transform 0.15s;
+
+  &[data-open] {
+    transform: rotate(180deg);
+  }
+}
+
+// Floating: it overlays the table instead of pushing it down.
+.panel {
+  position: fixed;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius-lg;
+  background: t.$white;
+  box-shadow: t.$shadow-lg;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid t.$gray-100;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+.list {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-top: 1px solid t.$gray-100;
+  background: t.$gray-50;
+}

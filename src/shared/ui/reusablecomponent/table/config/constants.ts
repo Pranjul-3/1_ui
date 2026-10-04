@@ -25,3 +25,7 @@ export const defaultGetRowId = (row: unknown, index: number): RowId => {
 
 /** Multi-select filters show this many chips; the rest are in the "+N" tooltip (removable there too). */
 export const TABLE_FILTER_VISIBLE_CHIPS = 1;
+
+/** Floating "Applied filters" panel size (px). */
+export const APPLIED_FILTERS_PANEL_WIDTH = 300;
+export const APPLIED_FILTERS_PANEL_MAX_HEIGHT = 320;

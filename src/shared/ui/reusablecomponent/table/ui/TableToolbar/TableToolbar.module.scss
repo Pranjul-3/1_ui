@@ -42,3 +42,14 @@
     color: t.$brand;
   }
 }
+
+.filterGroup {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+// Square right corners so the count badge sits flush against the button.
+.filterGroup .filterJoined {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}

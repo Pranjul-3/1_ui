@@ -1,6 +1,5 @@
 import { cx } from "@/shared/lib";
 import type { TableState } from "./Table.hook";
-import { FilterChips } from "./ui/FilterChips";
 import { FilterPanel } from "./ui/FilterPanel";
 import { Pagination } from "./ui/Pagination";
 import { TableBody } from "./ui/TableBody";
@@ -22,7 +21,6 @@ export function TableView<TData>({ table }: TableViewProps<TData>) {
   return (
     <div className={cx(styles.root, props.className)}>
       <TableToolbar table={table} />
-      <FilterChips table={table} />
 
       <div className={styles.layout}>
         <div className={styles.main} style={props.style}>

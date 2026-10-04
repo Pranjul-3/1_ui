@@ -1,6 +1,11 @@
 import { Plus } from "lucide-react";
 import { RCS_LIST_TEXT as T } from "@/shared/config/constants";
-import { Button, ConfirmationModal, Table, TitleBar } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  ConfirmationModal,
+  Table,
+  TitleBar,
+} from "@/shared/ui/reusablecomponent";
 import { RcsSenderSelect } from "@/features/rcs-sender";
 import { useTemplateRcsPage } from "./TemplateRcsPage.hook";
 import styles from "./TemplateRcsPage.module.scss";
@@ -44,7 +49,9 @@ export function TemplateRcsPage() {
         onClose={p.closeDelete}
         onConfirm={p.confirmDelete}
         title={T.deleteTitle}
-        message={p.toDelete ? T.deleteMessage(p.toDelete.template_name) : undefined}
+        message={
+          p.toDelete ? T.deleteMessage(p.toDelete.template_name) : undefined
+        }
         warning={T.deleteWarning}
         confirmLabel={T.delete}
       />
