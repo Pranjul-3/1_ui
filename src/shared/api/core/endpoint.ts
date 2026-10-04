@@ -28,6 +28,7 @@ export async function callEndpoint<TResponse, TBody, TParams>(
   try {
     const raw = await httpRequest({
       method: endpoint.method,
+      server: endpoint.server,
       path: endpoint.path(params),
       query: args.query,
       body: body !== undefined && endpoint.encode ? endpoint.encode(body) : body,

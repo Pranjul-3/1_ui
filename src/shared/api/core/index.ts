@@ -1,4 +1,4 @@
-export { API_CONFIG } from "./config";
+export { API_CONFIG, API_SERVERS, type ApiServerName } from "./config";
 export { configureApiClient, buildUrl, httpRequest } from "./http";
 export { defineEndpoint, callEndpoint } from "./endpoint";
 export { useApiQuery, useApiMutation, apiQueryKey, apiEndpointKey, type MutationVariables } from "./hooks";

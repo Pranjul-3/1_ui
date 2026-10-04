@@ -1,3 +1,5 @@
+import type { ApiServerName } from "./config";
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type QueryValue = string | number | boolean | null | undefined;
@@ -52,6 +54,8 @@ export interface Endpoint<TResponse, TBody = undefined, TParams = undefined> {
    * mocks are on, the mock response is used instead. Endpoints without this flag use the mock directly.
    */
   liveFirst?: boolean;
+  /** Backend that serves this endpoint (see API_SERVERS in config.ts). Default: "main". */
+  server?: ApiServerName;
 }
 
 type ParamsArg<TParams> = [TParams] extends [undefined] ? { params?: undefined } : { params: TParams };

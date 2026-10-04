@@ -1,5 +1,5 @@
 import { API_TEXT } from "@/shared/config/constants";
-import { API_CONFIG } from "./config";
+import { API_CONFIG, type ApiServerName } from "./config";
 import { ApiError, type HttpMethod, type QueryParams } from "./types";
 
 export interface HttpRequest {
@@ -10,6 +10,8 @@ export interface HttpRequest {
   headers?: Record<string, string>;
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Which backend (see API_SERVERS). Default: API_CONFIG.defaultServer. */
+  server?: ApiServerName;
 }
 
 /** Headers added to every request (e.g. auth). Set once at app start with `configureApiClient`. */
@@ -19,9 +21,10 @@ export function configureApiClient(options: { getHeaders: () => Record<string, s
   defaultHeaders = options.getHeaders;
 }
 
-export function buildUrl(path: string, query?: QueryParams): string {
-  if (!API_CONFIG.baseUrl) throw new ApiError(0, API_TEXT.noBaseUrl);
-  const url = `${API_CONFIG.baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+export function buildUrl(path: string, query?: QueryParams, server: ApiServerName = API_CONFIG.defaultServer): string {
+  const baseUrl = API_CONFIG.servers[server];
+  if (!baseUrl) throw new ApiError(0, API_TEXT.noBaseUrl);
+  const url = `${baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
   const search = new URLSearchParams();
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null) search.append(key, String(value));
@@ -53,8 +56,8 @@ async function readBody(response: Response): Promise<unknown> {
 }
 
 /** fetch + base URL + JSON/FormData + timeout + caller cancellation + one error shape (`ApiError`). */
-export async function httpRequest({ method, path, query, body, headers, signal, timeoutMs = API_CONFIG.timeoutMs }: HttpRequest): Promise<unknown> {
-  const url = buildUrl(path, query);
+export async function httpRequest({ method, path, query, body, headers, signal, server, timeoutMs = API_CONFIG.timeoutMs }: HttpRequest): Promise<unknown> {
+  const url = buildUrl(path, query, server);
   const controller = new AbortController();
   let timedOut = false;
   const timer = window.setTimeout(() => {
