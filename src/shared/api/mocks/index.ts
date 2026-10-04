@@ -5,3 +5,4 @@
  */
 import "./whatsapp.mocks";
 import "./rcs.mocks";
+import "./waTemplate.mocks";

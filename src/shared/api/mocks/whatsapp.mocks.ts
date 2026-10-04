@@ -4,12 +4,14 @@ import { EMBEDDED_SIGNUP_ENDPOINT } from "../embedded-signup";
 import { PHONE_NUMBERS_ENDPOINT } from "../phone-numbers";
 import { PROVIDER_DETAIL_ENDPOINT } from "../provider-detail";
 import { TUC_DETAIL_ENDPOINT } from "../tuc-detail";
+import { WABA_DETAILS_ENDPOINT } from "../waba-details";
 import { WABA_IDS_ENDPOINT } from "../waba-ids";
 import { whatsappMockDb } from "./db/whatsappMockDb";
 
 registerMock(TUC_DETAIL_ENDPOINT, ({ params }) => whatsappMockDb.getTuc(params.tucId));
 registerMock(PROVIDER_DETAIL_ENDPOINT, ({ params }) => whatsappMockDb.getProvider(params.providerId));
 registerMock(WABA_IDS_ENDPOINT, ({ params }) => whatsappMockDb.getWabaIds(params.tucId));
+registerMock(WABA_DETAILS_ENDPOINT, ({ params }) => whatsappMockDb.getWabaDetails(params.tucId));
 registerMock(PHONE_NUMBERS_ENDPOINT, ({ params }) => whatsappMockDb.getPhoneNumbers(params.tucId, params.wabaId));
 
 registerMock(EMBEDDED_SIGNUP_ENDPOINT, ({ body }) => {

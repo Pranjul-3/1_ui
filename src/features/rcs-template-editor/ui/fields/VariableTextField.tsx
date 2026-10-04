@@ -1,9 +1,8 @@
 import { Braces } from "lucide-react";
 import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, EmojiButton, TextField } from "@/shared/ui/reusablecomponent";
+import { Button, EmojiButton, FieldFooter, TextField } from "@/shared/ui/reusablecomponent";
 import { RCS_LIMITS, RCS_VARIABLE_TOKEN, countVariables, effectiveLength, insertText, insertVariable } from "@/entities/rcs-template";
 import styles from "../RcsTemplateEditor.module.scss";
-import { FieldToolbar } from "./FieldToolbar";
 
 export interface VariableTextFieldProps {
   /** Also the `data-field` key used to scroll to the field on errors. */
@@ -45,7 +44,7 @@ export function VariableTextField({ fieldKey, label, value, onChange, limit, mul
   return (
     <div data-field={fieldKey} className={styles.variableField}>
       {multiline ? <TextField {...shared} isTextbox rows={4} autoResize /> : <TextField {...shared} />}
-      <FieldToolbar count={effectiveLength(value)} max={limit}>
+      <FieldFooter count={effectiveLength(value)} max={limit}>
         <Button
           variant="outline"
           size="xs"
@@ -58,7 +57,7 @@ export function VariableTextField({ fieldKey, label, value, onChange, limit, mul
         </Button>
         <span className={styles.toolSeparator} aria-hidden />
         <EmojiButton onSelect={addEmoji} disabled={effectiveLength(value) >= limit} disabledReason={T.limitReached} />
-      </FieldToolbar>
+      </FieldFooter>
     </div>
   );
 }

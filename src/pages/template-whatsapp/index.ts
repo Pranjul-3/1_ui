@@ -1,1 +1,1 @@
-export { TemplateWhatsappPage } from "./ui/TemplateWhatsappPage";
+export { TemplateWhatsappPage } from "./ui/TemplateWhatsappPage.view";

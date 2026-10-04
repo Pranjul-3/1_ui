@@ -19,6 +19,7 @@ export const MOCK_API_TEXT = {
   businessName: "Demo Business",
   newBusinessName: "New Business",
   wabaName: (suffix: string) => `WABA ${suffix}`,
+  wabaNames: ["Relaycast Retail", "Relaycast Support", "Relaycast Middle East"],
   tucNotFound: (tucId: number) => `TUC ${tucId} not found`,
   // Must contain the same phrases warcs maps to friendly messages.
   providerNotAvailable: "provider_id is not available",
@@ -50,4 +51,22 @@ export const MOCK_API_TEXT = {
   seedCardDescription:
     "Flat 20% off on all cards this week. Offer valid till Sunday.",
   seedCardReply: "Shop now",
+} as const;
+
+/** Dummy WhatsApp template data (texts the mock backend answers with). */
+export const MOCK_WA_TEXT = {
+  notFound: (id: number | string) => `Template ${id} not found`,
+  usedInCampaigns: "Template is used in active campaigns",
+  created: "Template created successfully",
+  updated: "Template updated successfully",
+  deleted: "Template deleted successfully",
+  rejected: "Template content does not comply with WhatsApp Business Policy.",
+  quality: { high: "HIGH", medium: "MEDIUM" },
+  seed: {
+    welcome: { name: "welcome_offer", header: "Welcome to Relaycast", body: "Hi {{1}}, enjoy *20% off* on your first order. Use code {{2}} at checkout.", footer: "Reply STOP to opt out", quickReply: "Shop now", examples: ["Asha", "WELCOME20"] },
+    order: { name: "order_shipped_update", body: "Your order {{1}} has been shipped and will be delivered by {{2}}.", footer: "Thank you for shopping with us", examples: ["#1042", "Friday"] },
+    otp: { name: "login_otp" },
+    lto: { name: "festive_flash_sale", body: "Hurry {{1}}! Our festive sale ends soon.", offer: "Flash sale!", code: "FEST50", visit: "Shop sale", url: "https://www.example.com/sale", examples: ["Rahul"] },
+    flow: { name: "book_appointment", body: "Book your next appointment in a few taps.", button: "Book now", flowId: "1234567890", screen: "WELCOME" },
+  },
 } as const;

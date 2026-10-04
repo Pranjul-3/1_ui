@@ -9,4 +9,12 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Phone-number metadata is only needed by the template editors: keep it out of the main bundle.
+        manualChunks: (id) => (id.includes("node_modules/libphonenumber-js") ? "phone-metadata" : undefined),
+      },
+    },
+  },
 });

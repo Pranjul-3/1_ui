@@ -11,8 +11,8 @@ export const delay = (ms: number, signal?: AbortSignal) =>
   });
 
 /** Throw from a mock to simulate a server error with the same shape the real backend returns. */
-export function mockError(status: number, message: string): never {
-  throw new ApiError(status, message, { message });
+export function mockError(status: number, message: string, details: Record<string, unknown> = {}): never {
+  throw new ApiError(status, message, { message, ...details });
 }
 
 type AnyMockResolver = MockResolver<unknown, never, never>;

@@ -1,0 +1,39 @@
+import { useEffect, useMemo, useState } from "react";
+import { WA_EDITOR_TEXT, WA_PREVIEW_TEXT as P } from "@/shared/config/constants";
+import { orderedButtons } from "../lib/previewModel";
+import { toPreviewButton, type PreviewButton } from "./parts/Buttons";
+import type { WaPreviewProps } from "./WaPreview.types";
+
+const CLOCK_REFRESH_MS = 30_000;
+
+/** What the bubble shows for the draft's category / type. */
+export function useWaPreview({ draft }: WaPreviewProps) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), CLOCK_REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const isAuth = draft.category === "AUTHENTICATION";
+
+  const buttons = useMemo<PreviewButton[]>(() => {
+    if (!isAuth) return orderedButtons(draft).map(toPreviewButton);
+    // Zero-tap sends the code without a button (warcs filters it out of the preview).
+    if (draft.otp.delivery === "zero-tap") return [];
+    const label = draft.otp.delivery === "one-tap" ? draft.otp.autofillText || WA_EDITOR_TEXT.defaultAutofill : draft.otp.copyCodeText || WA_EDITOR_TEXT.defaultCopyCode;
+    return [{ key: "otp", label, icon: null }];
+  }, [draft, isAuth]);
+
+  const authBody = [P.authBody(P.sampleCode), draft.otp.securityRecommendation ? WA_EDITOR_TEXT.securityRecommendationText : ""].filter(Boolean).join(" ");
+
+  return {
+    isAuth,
+    isLto: draft.templateType === "Limited-Time Offer",
+    isOrderDetails: draft.templateType === "Order Details",
+    showHeader: !isAuth && draft.templateType !== "Order Status" && draft.header.format !== "NONE",
+    body: isAuth ? authBody : draft.body,
+    footer: isAuth ? (draft.otp.expirationEnabled ? P.authExpires(draft.otp.expirationMinutes) : "") : draft.templateType === "Limited-Time Offer" ? "" : draft.footer,
+    buttons,
+    time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+  };
+}

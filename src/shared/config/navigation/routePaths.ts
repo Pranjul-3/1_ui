@@ -8,6 +8,9 @@ export const ROUTE_PATHS = {
   /** Route pattern; build real links with `rcsTemplateEditPath(id)`. */
   templateRcsEdit: "/template/rcs/:id/edit",
   templateWhatsapp: "/template/whatsapp",
+  templateWhatsappCreate: "/template/whatsapp/create",
+  /** Route pattern; build real links with `waTemplateEditPath(id)`. */
+  templateWhatsappEdit: "/template/whatsapp/:id/edit",
   campaign: "/campaign",
 } as const;
 
@@ -17,3 +20,4 @@ export const rcsTemplateEditPath = (id: number | string) => ROUTE_PATHS.template
 
 /** First page a user lands on. */
 export const DEFAULT_ROUTE = ROUTE_PATHS.embeddedSignup;
+export const waTemplateEditPath = (id: number | string) => ROUTE_PATHS.templateWhatsappEdit.replace(":id", String(id));

@@ -1,10 +1,9 @@
 import { Braces, Link2 } from "lucide-react";
 import { useState } from "react";
 import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, TextField } from "@/shared/ui/reusablecomponent";
+import { Button, FieldFooter, TextField } from "@/shared/ui/reusablecomponent";
 import { RCS_LIMITS, RCS_VARIABLE_TOKEN, toVariableMediaUrl, validateMediaUrl, validateVariableMediaUrl } from "@/entities/rcs-template";
 import styles from "../RcsTemplateEditor.module.scss";
-import { FieldToolbar } from "./FieldToolbar";
 
 export interface MediaUrlInputProps {
   /** `url`: a full http(s) link. `variable`: link with [variables]; https:// is added. */
@@ -43,13 +42,13 @@ export function MediaUrlInput({ variant, busy, onSubmit }: MediaUrlInputProps) {
         error={error}
         action={{ label: T.mediaSource.use, variant: "primary", onClick: submit, disabled: busy || !value.trim() }}
       />
-      <FieldToolbar count={value.length} max={RCS_LIMITS.mediaUrl}>
+      <FieldFooter count={value.length} max={RCS_LIMITS.mediaUrl}>
         {isVariable && (
           <Button variant="outline" size="xs" icon={<Braces size={12} />} onClick={() => setValue((v) => `${v}${RCS_VARIABLE_TOKEN}`)}>
             {T.addVariable}
           </Button>
         )}
-      </FieldToolbar>
+      </FieldFooter>
     </div>
   );
 }

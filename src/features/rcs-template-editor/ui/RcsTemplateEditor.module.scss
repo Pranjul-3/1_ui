@@ -496,32 +496,6 @@
 }
 
 
-/* ---------- field toolbar: limit (left) + small tools (right) ---------- */
-.fieldToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.charCount {
-  font-size: 12px;
-  color: t.$gray-500;
-  font-variant-numeric: tabular-nums;
-}
-
-.charCountFull {
-  color: t.$danger;
-}
-
-.fieldTools {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
 /* ---------- suggestions: carousel card strip (reuses .cardBar / .cardTabs) ---------- */
 .suggestionsHeader {
   display: flex;

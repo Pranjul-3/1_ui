@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { API_CONFIG } from "@/shared/api";
-import { MOCK_USER } from "@/shared/config/constants";
+import { MOCK_USER, WA_LIST_TEXT } from "@/shared/config/constants";
 import { useToast } from "@/shared/slices";
 import type { DropdownOption } from "@/shared/ui/reusablecomponent";
 import { usePhoneNumbers } from "@/shared/api/phone-numbers";
 import { useWabaIds } from "@/shared/api/waba-ids";
+import { useWabaDetails } from "@/shared/api/waba-details";
 import { useEmbeddedSignup } from "@/features/embedded-signup";
 
 export function useEmbeddedSignupPage() {
@@ -12,6 +13,7 @@ export function useEmbeddedSignupPage() {
   const tucId = MOCK_USER.accountId;
   const signup = useEmbeddedSignup(tucId);
   const wabas = useWabaIds(tucId);
+  const wabaDetails = useWabaDetails(tucId);
   const toast = useToast();
 
   // Results (failure / success) are shown as toasts; progress stays inline.
@@ -35,7 +37,14 @@ export function useEmbeddedSignupPage() {
 
   const phoneNumbers = usePhoneNumbers(tucId, selectedWabaId ?? undefined);
 
-  const wabaOptions = useMemo<DropdownOption[]>(() => wabaIds.map((id) => ({ value: id, label: id })), [wabaIds]);
+  // "WABA Name (WABA Id)" like warcs; the id alone until names arrive.
+  const wabaOptions = useMemo<DropdownOption[]>(() => {
+    const names = new Map((wabaDetails.data ?? []).map((d) => [d.waba_bot_id, d.waba_name]));
+    return wabaIds.map((id) => {
+      const name = names.get(id);
+      return { value: id, label: name ? WA_LIST_TEXT.wabaOption(name, id) : id };
+    });
+  }, [wabaIds, wabaDetails.data]);
 
   return {
     signup,
@@ -49,6 +58,7 @@ export function useEmbeddedSignupPage() {
     isRefreshing: wabas.isFetching || phoneNumbers.isFetching,
     refresh: () => {
       void wabas.refetch();
+      void wabaDetails.refetch();
       if (selectedWabaId) void phoneNumbers.refetch();
     },
   };

@@ -4,6 +4,7 @@ import { ROUTE_PATHS, type RouteHandle } from "@/shared/config/navigation";
 
 // Pages load on first visit. Nested so the breadcrumb reads "Template › RCS › Create".
 const loadEditor = () => import("@/pages/template-rcs-editor").then((m) => ({ Component: m.TemplateRcsEditorPage }));
+const loadWaEditor = () => import("@/pages/template-whatsapp-editor").then((m) => ({ Component: m.TemplateWhatsappEditorPage }));
 
 export const templateRoutes: RouteObject[] = [
   {
@@ -33,8 +34,21 @@ export const templateRoutes: RouteObject[] = [
       },
       {
         path: ROUTE_PATHS.templateWhatsapp,
-        lazy: () => import("@/pages/template-whatsapp").then((m) => ({ Component: m.TemplateWhatsappPage })),
+        element: <Outlet />,
         handle: { breadcrumb: NAV_LABELS.templateWhatsapp } satisfies RouteHandle,
+        children: [
+          { index: true, lazy: () => import("@/pages/template-whatsapp").then((m) => ({ Component: m.TemplateWhatsappPage })) },
+          {
+            path: ROUTE_PATHS.templateWhatsappCreate,
+            lazy: loadWaEditor,
+            handle: { breadcrumb: NAV_LABELS.templateWhatsappCreate } satisfies RouteHandle,
+          },
+          {
+            path: ROUTE_PATHS.templateWhatsappEdit,
+            lazy: loadWaEditor,
+            handle: { breadcrumb: (params) => NAV_LABELS.templateWhatsappEdit(params.id ?? "") } satisfies RouteHandle,
+          },
+        ],
       },
     ],
   },

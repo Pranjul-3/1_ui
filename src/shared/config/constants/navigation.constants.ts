@@ -7,5 +7,7 @@ export const NAV_LABELS = {
   templateRcsCreate: "Create",
   templateRcsEdit: (id: string) => `Edit #${id}`,
   templateWhatsapp: "WhatsApp",
+  templateWhatsappCreate: "Create",
+  templateWhatsappEdit: (id: string) => `Edit #${id}`,
   campaign: "Campaign",
 } as const;

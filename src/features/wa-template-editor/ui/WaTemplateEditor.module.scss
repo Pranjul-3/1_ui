@@ -1,0 +1,601 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---------- stepper ---------- */
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: t.$gray-500;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+  &[data-active] {
+    color: t.$brand;
+    font-weight: 600;
+  }
+  &[data-done] {
+    color: t.$gray-800;
+  }
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid t.$gray-300;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+
+  [data-active] > & {
+    border-color: t.$brand;
+    background: t.$brand-soft;
+  }
+  [data-done] > & {
+    border-color: t.$success;
+    background: t.$success;
+    color: t.$white;
+  }
+}
+
+.stepLine {
+  width: 32px;
+  height: 1px;
+  background: t.$gray-300;
+
+  @include t.below-sm {
+    width: 12px;
+  }
+}
+
+/* ---------- layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  align-items: start;
+  gap: 20px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+
+  @include t.below-sm {
+    padding: 12px;
+  }
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+.optional {
+  font-size: 12px;
+  font-weight: 400;
+  color: t.$gray-500;
+}
+
+.sectionSubtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: t.$gray-500;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: calc(100dvh - #{t.$app-bar-height} - 150px);
+  min-height: 600px;
+  max-height: 880px;
+  padding: 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: linear-gradient(180deg, t.$white, t.$gray-50);
+
+  @media (max-width: 1100px) {
+    position: static;
+    height: 620px;
+  }
+}
+
+.preview {
+  flex: 1;
+  min-height: 0;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+
+  @include t.below-sm {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fieldHint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.fieldError {
+  margin: 0;
+  font-size: 12px;
+  color: t.$danger;
+}
+
+.infoNote {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #eff6ff;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #1e3a8a;
+}
+
+.warningNote {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fffbeb;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: t.$radius;
+  background: #fef2f2;
+  font-size: 13px;
+  color: #991b1b;
+}
+
+.toolSeparator {
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: t.$gray-300;
+}
+
+/* ---------- variable examples ---------- */
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.exampleRow {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.exampleName {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  color: t.$gray-700;
+}
+
+/* ---------- media ---------- */
+.mediaCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.mediaThumb {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: t.$gray-200;
+  color: t.$gray-500;
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.mediaName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- buttons ---------- */
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$gray-700;
+}
+
+.buttonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.buttonCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$gray-600;
+}
+
+.addMenuWrap {
+  position: relative;
+  align-self: flex-start;
+}
+
+.addMenu {
+  position: fixed;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  box-shadow: t.$shadow-lg;
+}
+
+.addMenuGroup {
+  margin: 6px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: t.$gray-400;
+}
+
+.addMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: t.$gray-800;
+  text-align: left;
+  cursor: pointer;
+
+  small {
+    font-size: 11px;
+    color: t.$gray-400;
+  }
+  &:hover:not(:disabled) {
+    background: t.$brand-soft;
+  }
+  &:disabled {
+    color: t.$gray-300;
+    cursor: not-allowed;
+  }
+}
+
+/* ---------- setup step ---------- */
+.waba {
+  max-width: 360px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+}
+
+// One full-width row per type: name + description, with an ⓘ for the details.
+.typeTiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.typeTile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  transition: border-color 0.15s, background-color 0.15s;
+
+  &:hover:not([data-disabled]) {
+    border-color: t.$brand-border;
+  }
+  &[data-selected] {
+    border-color: t.$brand;
+    background: t.$brand-soft;
+  }
+  &[data-disabled] {
+    background: t.$gray-50;
+  }
+}
+
+.typeTileButton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: t.$gray-900;
+  }
+  small {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: t.$gray-400;
+  }
+  span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: t.$gray-500;
+  }
+  [data-selected] > & strong {
+    color: t.$brand;
+  }
+  &:disabled {
+    cursor: not-allowed;
+
+    strong {
+      color: t.$gray-400;
+    }
+  }
+}
+
+.typeTip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+
+  strong + span {
+    margin-bottom: 6px;
+  }
+}
+
+/* ---------- template card ---------- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid t.$brand-border;
+  border-radius: t.$radius;
+  background: t.$brand-soft;
+}
+
+.summaryIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: t.$white;
+  color: #16a34a;
+}
+
+.summaryText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 160px;
+
+  strong {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 14px;
+    color: t.$gray-900;
+    overflow-wrap: anywhere;
+  }
+  small {
+    font-size: 12px;
+    color: t.$gray-500;
+  }
+}
+
+.summaryChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- auth ---------- */
+.appRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+
+  @include t.below-sm {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inlineNumber {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  font-size: 13px;
+  color: t.$gray-600;
+}
+
+.ttlValue {
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+/* ---------- footer ---------- */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 0 0;
+  background: t.$gray-50;
+
+  @include t.below-sm {
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+.spacer {
+  flex: 1;
+
+  @include t.below-sm {
+    display: none;
+  }
+}

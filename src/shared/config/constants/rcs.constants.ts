@@ -135,7 +135,6 @@ export const RCS_EDITOR_TEXT = {
   limitReached: "Character limit reached",
   variableHelp: (max: number) =>
     `Variables like [name] are filled per message (max ${max}). Each variable counts as 10 characters.`,
-  charsUsed: (count: number, max: number) => `${count}/${max} chars used`,
   remove: "Remove",
   replace: "Replace",
   card: (n: number) => `Card ${n}`,

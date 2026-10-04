@@ -83,7 +83,13 @@ export function useTextField(props: TextFieldProps) {
 
   /* ---------- action button ---------- */
   const isMounted = useRef(true);
-  useEffect(() => () => void (isMounted.current = false), []);
+  // Reset on every mount (dev StrictMode remounts once; see Toggle).
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   const runAction = async () => {
     if (!action || actionState === "loading") return;

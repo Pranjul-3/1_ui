@@ -6,10 +6,9 @@ import {
   RCS_URL_APPLICATION_LABELS,
 } from "@/shared/config/constants";
 import type { RcsSuggestion, RcsSuggestionType, RcsUrlApplication } from "@/shared/api/rcs-template";
-import { Button, DateTimePicker, Dropdown, PhoneInput, TextField, type DropdownOption } from "@/shared/ui/reusablecomponent";
+import { Button, DateTimePicker, Dropdown, FieldFooter, PhoneInput, TextField, type DropdownOption } from "@/shared/ui/reusablecomponent";
 import { RCS_LIMITS, RCS_VARIABLE_TOKEN, effectiveLength, insertVariable } from "@/entities/rcs-template";
 import styles from "../RcsTemplateEditor.module.scss";
-import { FieldToolbar } from "./FieldToolbar";
 
 const L = RCS_LIMITS.suggestion;
 
@@ -103,13 +102,13 @@ export function SuggestionFields({ index, suggestion: s, errors, fieldPrefix, do
           error={errors(key)}
         />
         {(options.max !== undefined || options.variable) && (
-          <FieldToolbar count={options.variable ? effectiveLength(value) : value.length} max={options.max}>
+          <FieldFooter count={options.variable ? effectiveLength(value) : value.length} max={options.max}>
             {options.variable && (
               <Button variant="outline" size="xs" icon={<Braces size={12} />} onClick={() => addVariable(key, options.max)}>
                 {T.addVariable}
               </Button>
             )}
-          </FieldToolbar>
+          </FieldFooter>
         )}
       </div>
     );

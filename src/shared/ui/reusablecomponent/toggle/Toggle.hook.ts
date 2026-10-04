@@ -11,7 +11,14 @@ export function useToggle({ checked, onChange, disabled = false, loading = false
   const [isPending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const isMounted = useRef(true);
-  useEffect(() => () => void (isMounted.current = false), []);
+  // Set on every mount: dev StrictMode unmounts and remounts once, and a ref left at false
+  // would keep the switch "busy" forever after the first click.
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // Auto-hide the rejection message.
   useEffect(() => {

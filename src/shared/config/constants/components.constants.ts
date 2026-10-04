@@ -204,6 +204,11 @@ export const API_TEXT = {
 } as const;
 
 /** Developer console labels for API calls. */
+export const WA_API_LOG_TEXT = {
+  request: (operation: string) => `[WhatsApp template] ${operation} request JSON`,
+  response: (operation: string) => `[WhatsApp template] ${operation} response JSON`,
+} as const;
+
 export const API_LOG_TEXT = {
   request: (operation: string) => `[RCS template] ${operation} request JSON`,
   files: (operation: string) => `[RCS template] ${operation} multimedia_files`,
