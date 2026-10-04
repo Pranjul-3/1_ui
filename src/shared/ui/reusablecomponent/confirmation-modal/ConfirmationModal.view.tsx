@@ -1,5 +1,5 @@
 import { AlertTriangle, CircleHelp } from "lucide-react";
-import { CONFIRMATION_MODAL_TEXT } from "@/shared/config/constants";
+import { BUTTON_TEXT, CONFIRMATION_MODAL_TEXT } from "@/shared/config/constants";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Chip } from "../chip";
@@ -30,7 +30,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
       closeOnOverlayClick={!c.isPending}
       footer={
         <>
-          <Button variant="outline" onClick={c.close} disabled={c.isPending}>
+          <Button variant="outline" onClick={c.close} disabled={c.isPending} disabledReason={BUTTON_TEXT.busy}>
             {c.cancelLabel}
           </Button>
           <Button
@@ -38,7 +38,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
             onClick={c.confirm}
             loading={c.isPending}
             disabled={!c.canConfirm}
-            disabledReason={c.acknowledgementText && !c.acknowledged ? c.acknowledgementText : undefined}
+            disabledReason={c.isPending ? BUTTON_TEXT.busy : c.acknowledgementText && !c.acknowledged ? c.acknowledgementText : undefined}
           >
             {c.confirmLabel}
           </Button>

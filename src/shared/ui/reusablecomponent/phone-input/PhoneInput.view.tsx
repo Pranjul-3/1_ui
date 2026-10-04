@@ -64,7 +64,7 @@ export function PhoneInput(props: PhoneInputProps) {
           >
             <label className={styles.search}>
               <Search size={14} aria-hidden />
-              <input ref={p.searchRef} value={p.search} onChange={(e) => p.setSearch(e.target.value)} placeholder={T.searchPlaceholder} aria-label={T.searchPlaceholder} />
+              <input ref={p.searchRef} id={`${p.id}-search`} name={`${p.id}-search`} value={p.search} onChange={(e) => p.setSearch(e.target.value)} placeholder={T.searchPlaceholder} aria-label={T.searchPlaceholder} />
             </label>
             <ul role="listbox" aria-label={T.selectCountry} className={styles.list}>
               {p.countries.length === 0 && <li className={styles.empty}>{T.noCountries}</li>}

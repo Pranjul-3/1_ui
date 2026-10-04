@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { API_CONFIG } from "@/shared/api";
 import { MOCK_USER } from "@/shared/config/constants";
 import { useToast } from "@/shared/slices";
@@ -15,8 +15,12 @@ export function useEmbeddedSignupPage() {
   const toast = useToast();
 
   // Results (failure / success) are shown as toasts; progress stays inline.
+  // Toast each error once: refetches briefly clear and restore the same error, which must not re-toast it.
+  const lastError = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (signup.error) toast.error(signup.error);
+    if (!signup.error || signup.error === lastError.current) return;
+    lastError.current = signup.error;
+    toast.error(signup.error);
   }, [signup.error, toast]);
   const { status, statusMessage } = signup;
   useEffect(() => {

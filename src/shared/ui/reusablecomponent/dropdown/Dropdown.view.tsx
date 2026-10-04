@@ -3,6 +3,7 @@ import { CHIP_TEXT, DROPDOWN_TEXT } from "@/shared/config/constants";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cx } from "@/shared/lib";
 import { Chip } from "../chip";
+import { Tooltip } from "../tooltip";
 import { DEFAULT_MAX_VISIBLE_CHIPS } from "./Dropdown.config";
 import { useDropdown } from "./Dropdown.hook";
 import type { DropdownProps } from "./Dropdown.types";
@@ -16,6 +17,7 @@ export function Dropdown(props: DropdownProps) {
     placeholder = DROPDOWN_TEXT.placeholder,
     required,
     disabled,
+    disabledReason,
     readOnly,
     clearable = true,
     size = "md",
@@ -36,54 +38,56 @@ export function Dropdown(props: DropdownProps) {
         </span>
       )}
 
-      <div
-        ref={d.triggerRef}
-        id={d.id}
-        role="combobox"
-        tabIndex={disabled ? -1 : 0}
-        aria-labelledby={label ? `${d.id}-label` : undefined}
-        aria-label={label ? undefined : placeholder}
-        aria-expanded={d.isOpen}
-        aria-haspopup="listbox"
-        aria-controls={d.isOpen ? d.listboxId : undefined}
-        aria-activedescendant={d.isOpen && d.activeIndex >= 0 ? d.optionId(d.activeIndex) : undefined}
-        aria-disabled={disabled || undefined}
-        aria-readonly={readOnly || undefined}
-        aria-invalid={!!error || undefined}
-        aria-required={required || undefined}
-        aria-describedby={describedBy}
-        className={cx(
-          styles.trigger,
-          styles[size],
-          d.isOpen && styles.open,
-          !!error && styles.invalid,
-          disabled && styles.disabled,
-          readOnly && styles.readOnly,
-        )}
-        onClick={d.toggle}
-        onKeyDown={d.handleKeyDown}
-      >
-        <div className={styles.value}>
-          {d.hasValue ? <SelectedValue props={props} d={d} /> : <span className={styles.placeholder}>{placeholder}</span>}
-        </div>
-
-        <div className={styles.icons}>
-          {clearable && d.hasValue && d.isInteractive && (
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={DROPDOWN_TEXT.clear}
-              onClick={(e) => {
-                e.stopPropagation();
-                d.clear();
-              }}
-            >
-              <X size={14} />
-            </button>
+      <Tooltip content={disabledReason} disabled={!disabled || !disabledReason}>
+        <div
+          ref={d.triggerRef}
+          id={d.id}
+          role="combobox"
+          tabIndex={disabled ? -1 : 0}
+          aria-labelledby={label ? `${d.id}-label` : undefined}
+          aria-label={label ? undefined : placeholder}
+          aria-expanded={d.isOpen}
+          aria-haspopup="listbox"
+          aria-controls={d.isOpen ? d.listboxId : undefined}
+          aria-activedescendant={d.isOpen && d.activeIndex >= 0 ? d.optionId(d.activeIndex) : undefined}
+          aria-disabled={disabled || undefined}
+          aria-readonly={readOnly || undefined}
+          aria-invalid={!!error || undefined}
+          aria-required={required || undefined}
+          aria-describedby={describedBy}
+          className={cx(
+            styles.trigger,
+            styles[size],
+            d.isOpen && styles.open,
+            !!error && styles.invalid,
+            disabled && styles.disabled,
+            readOnly && styles.readOnly,
           )}
-          {!readOnly && <ChevronDown size={16} className={cx(styles.chevron, d.isOpen && styles.chevronOpen)} aria-hidden />}
+          onClick={d.toggle}
+          onKeyDown={d.handleKeyDown}
+        >
+          <div className={styles.value}>
+            {d.hasValue ? <SelectedValue props={props} d={d} /> : <span className={styles.placeholder}>{placeholder}</span>}
+          </div>
+
+          <div className={styles.icons}>
+            {clearable && d.hasValue && d.isInteractive && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={DROPDOWN_TEXT.clear}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  d.clear();
+                }}
+              >
+                <X size={14} />
+              </button>
+            )}
+            {!readOnly && <ChevronDown size={16} className={cx(styles.chevron, d.isOpen && styles.chevronOpen)} aria-hidden />}
+          </div>
         </div>
-      </div>
+      </Tooltip>
 
       {name && (
         <input type="hidden" name={name} value={props.multiple ? props.value.join(",") : props.value ?? ""} />
@@ -127,7 +131,25 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
         />
       ))}
       {hidden.length > 0 && (
-        <Chip label={CHIP_TEXT.more(hidden.length)} tone="neutral" size="sm" title={hidden.map((o) => o.label).join(", ")} />
+        // Hover / focus: the remaining values, as chips.
+        <Tooltip
+          position="bottom"
+          content={
+            <span className={styles.moreChips}>
+              {hidden.map((option) => (
+                <Chip
+                  key={option.value}
+                  label={option.label}
+                  tone="brand"
+                  size="sm"
+                  onRemove={d.isInteractive ? () => d.removeValue(option.value) : undefined}
+                />
+              ))}
+            </span>
+          }
+        >
+          <Chip label={CHIP_TEXT.more(hidden.length)} tone="neutral" size="sm" title="" />
+        </Tooltip>
       )}
     </span>
   );
@@ -156,6 +178,8 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
           <Search size={14} aria-hidden />
           <input
             ref={d.searchRef}
+            id={`${d.id}-search`}
+            name={`${d.id}-search`}
             className={styles.searchInput}
             value={d.query}
             placeholder={DROPDOWN_TEXT.searchPlaceholder}

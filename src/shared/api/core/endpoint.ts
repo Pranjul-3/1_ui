@@ -1,3 +1,4 @@
+import { API_TEXT } from "@/shared/config/constants";
 import { httpRequest } from "./http";
 import { findMock, runMock } from "./mock";
 import { ApiError, type CallArgs, type Endpoint } from "./types";
@@ -8,8 +9,9 @@ export const defineEndpoint = <TResponse, TBody = undefined, TParams = undefined
 ): Endpoint<TResponse, TBody, TParams> => endpoint;
 
 /**
- * Calls an endpoint: the dummy response while mocks are on and the endpoint has one,
- * otherwise the real backend. Callers never know which one answered.
+ * Calls an endpoint. Callers never know which one answered:
+ * - mocks on, endpoint has a mock: the mock (or, for `liveFirst` endpoints, the real backend first, mock if it fails)
+ * - otherwise: the real backend
  */
 export async function callEndpoint<TResponse, TBody, TParams>(
   endpoint: Endpoint<TResponse, TBody, TParams>,
@@ -20,7 +22,8 @@ export async function callEndpoint<TResponse, TBody, TParams>(
   const body = args.body as TBody;
 
   const mock = findMock(endpoint);
-  if (mock) return runMock(() => mock({ params, body, query: args.query }), args.signal);
+  const useMock = () => runMock(() => (mock as NonNullable<typeof mock>)({ params, body, query: args.query }), args.signal);
+  if (mock && !endpoint.liveFirst) return useMock();
 
   try {
     const raw = await httpRequest({
@@ -35,6 +38,11 @@ export async function callEndpoint<TResponse, TBody, TParams>(
     return endpoint.parse ? endpoint.parse(raw) : (raw as TResponse);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404 && endpoint.onNotFound) return endpoint.onNotFound();
+    // Real backend not reachable / failing yet: answer with the mock (never for caller cancellations).
+    if (mock && endpoint.liveFirst && !args.signal?.aborted) {
+      console.warn(API_TEXT.mockFallback(endpoint.method, endpoint.key), error);
+      return useMock();
+    }
     throw error;
   }
 }

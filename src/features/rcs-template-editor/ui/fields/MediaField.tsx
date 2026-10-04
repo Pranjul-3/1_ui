@@ -102,6 +102,7 @@ export function MediaField({ fieldKey, label, helperText, accept, fileName, url,
             <input
               ref={replaceInput}
               type="file"
+              name={`${fieldKey}-replace`}
               hidden
               accept={accept.join(",")}
               onChange={(e) => {

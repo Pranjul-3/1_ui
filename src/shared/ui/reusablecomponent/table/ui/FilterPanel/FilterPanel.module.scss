@@ -33,9 +33,6 @@
   font-weight: 700;
 }
 
-.close {
-  @include t.icon-button;
-}
 
 .fields {
   display: flex;
@@ -75,14 +72,4 @@
   cursor: pointer;
 }
 
-.secondary {
-  @extend %button;
-  background: t.$gray-300;
-  color: t.$gray-700;
-}
 
-.primary {
-  @extend %button;
-  background: t.$brand;
-  color: t.$white;
-}

@@ -27,6 +27,7 @@ export function useTextField(props: TextFieldProps) {
     onEnter,
     onBlur,
     onFocus,
+    onEscape,
   } = props;
   const isNumber = !props.isTextbox && props.type === "number";
   const isPassword = !props.isTextbox && props.type === "password";
@@ -67,6 +68,7 @@ export function useTextField(props: TextFieldProps) {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (event.key === "Escape") onEscape?.();
     // Enter submits single-line inputs; in a text box it adds a new line.
     if (event.key !== "Enter" || props.isTextbox) return;
     setTouched(true);

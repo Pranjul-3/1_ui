@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { TABLE_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
+import { Checkbox } from "../../../checkbox";
+import { Tooltip } from "../../../tooltip";
 import { SKELETON_ROW_COUNT } from "../../config/constants";
 import { getColumnValue } from "../../lib";
 import type { TableColumn } from "../../Table.types";
@@ -57,15 +59,16 @@ export function TableBody<TData>({ table }: TableSectionProps<TData>) {
           <tr key={rowId} className={cx(styles.row, selected && styles.selected)} aria-selected={selection.enabled ? selected : undefined}>
             {selection.enabled && (
               <td className={styles.leadCell}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={selected}
-                  disabled={!selectable}
-                  onChange={() => selection.toggleRow(row)}
-                  title={selectable ? undefined : TABLE_TEXT.cannotSelectRow}
-                  aria-label={TABLE_TEXT.selectRow(rowIndex + 1)}
-                />
+                <Tooltip content={TABLE_TEXT.cannotSelectRow} disabled={selectable}>
+                  <Checkbox
+                    size="sm"
+                    checked={selected}
+                    disabled={!selectable}
+                    onChange={() => selection.toggleRow(row)}
+                    ariaLabel={TABLE_TEXT.selectRow(rowIndex + 1)}
+                    name={`select-row-${rowId}`}
+                  />
+                </Tooltip>
               </td>
             )}
             {ui.showRowNumbers && <td className={styles.leadCell}>{rowIndex + 1}</td>}

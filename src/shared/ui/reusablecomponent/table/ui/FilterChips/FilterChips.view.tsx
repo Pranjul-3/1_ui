@@ -1,9 +1,10 @@
-import { X } from "lucide-react";
 import { TABLE_TEXT } from "@/shared/config/constants";
+import { Chip } from "../../../chip";
 import { getColumnLabel } from "../../lib";
 import type { TableSectionProps } from "../types";
 import styles from "./FilterChips.module.scss";
 
+/** Applied filters as shared Chips (× removes one). */
 export function FilterChips<TData>({ table }: TableSectionProps<TData>) {
   const { filters, columns } = table;
   const entries = Object.entries(filters.applied);
@@ -15,16 +16,8 @@ export function FilterChips<TData>({ table }: TableSectionProps<TData>) {
         const column = columns.find((c) => c.id === columnId);
         const label = TABLE_TEXT.filterChip(column ? getColumnLabel(column) : columnId, value);
         return (
-          <li key={columnId} className={styles.chip}>
-            <span>{label}</span>
-            <button
-              type="button"
-              className={styles.remove}
-              onClick={() => filters.remove(columnId)}
-              aria-label={TABLE_TEXT.removeFilter(label)}
-            >
-              <X size={12} />
-            </button>
+          <li key={columnId}>
+            <Chip label={label} tone="brand" size="sm" onRemove={() => filters.remove(columnId)} />
           </li>
         );
       })}

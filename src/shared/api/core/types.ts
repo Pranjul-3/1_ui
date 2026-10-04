@@ -47,6 +47,11 @@ export interface Endpoint<TResponse, TBody = undefined, TParams = undefined> {
    * Mocks always receive the typed body, never the encoded one.
    */
   encode?: (body: TBody) => FormData | object;
+  /**
+   * Always send the real request first (visible in the browser's Network tab). If it fails while
+   * mocks are on, the mock response is used instead. Endpoints without this flag use the mock directly.
+   */
+  liveFirst?: boolean;
 }
 
 type ParamsArg<TParams> = [TParams] extends [undefined] ? { params?: undefined } : { params: TParams };

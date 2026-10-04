@@ -17,6 +17,8 @@ interface DropdownBaseProps {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  /** Shown in a tooltip on hover while disabled (why it can't be used yet). */
+  disabledReason?: string;
   readOnly?: boolean;
   /** Adds a search box at the top of the menu. */
   searchable?: boolean;

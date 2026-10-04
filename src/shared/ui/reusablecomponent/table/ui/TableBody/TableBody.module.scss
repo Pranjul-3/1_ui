@@ -47,12 +47,3 @@
   text-align: center;
 }
 
-.checkbox {
-  accent-color: t.$brand;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}

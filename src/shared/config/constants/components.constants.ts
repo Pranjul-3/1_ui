@@ -3,6 +3,9 @@
 
 export const BUTTON_TEXT = {
   iconOnlyWarning: "Button: icon-only buttons need an `aria-label`.",
+  /** Common "why is this disabled" reasons. */
+  busy: "Please wait until the current action finishes.",
+  loading: "Still loading, please wait.",
 } as const;
 
 export const DROPDOWN_TEXT = {
@@ -85,6 +88,7 @@ export const CROPPER_TEXT = {
   reset: "Reset",
   cancel: "Cancel",
   apply: "Apply",
+  notReady: "The image is still loading.",
   loadError: "This image could not be loaded.",
   exportError: "Could not create the cropped image.",
   outputSize: (w: number, h: number) => `Output ${w} × ${h} px`,
@@ -96,6 +100,9 @@ export const TABLE_TEXT = {
   empty: "No data found",
   downloadFileName: "table",
   download: "Download",
+  nothingToDownload: "There is no data to download.",
+  sortedAscending: "Already sorted ascending.",
+  sortedDescending: "Already sorted descending.",
   filter: "Filter",
   showFilters: "Show filters",
   hideFilters: "Hide filters",
@@ -119,10 +126,6 @@ export const TABLE_FILTER_TEXT = {
   placeholder: (label: string) => `Filter by ${label}`,
   defaultLabel: "value",
   dateLabel: "date",
-  clear: "Clear filter",
-  toggleOptions: "Toggle options",
-  noMatches: (term: string) => `No matching options found for "${term}"`,
-  remove: (label: string) => `Remove ${label}`,
 } as const;
 
 export const SEARCH_BOX_TEXT = {
@@ -130,6 +133,8 @@ export const SEARCH_BOX_TEXT = {
 } as const;
 
 export const PAGINATION_TEXT = {
+  onFirstPage: "You are on the first page.",
+  onLastPage: "You are on the last page.",
   navLabel: "Pagination",
   noItems: "0 items",
   range: (first: number, last: number, total: number) => `${first}-${last} of ${total} items`,
@@ -192,6 +197,7 @@ export const API_TEXT = {
   network: "Unable to connect to API server - service unavailable",
   unknown: "Unknown error occurred",
   httpStatus: (status: number, statusText: string) => `HTTP ${status}${statusText ? `: ${statusText}` : ""}`,
+  mockFallback: (method: string, key: string) => `[API] ${method} ${key} failed on the real backend; using the mock response.`,
 } as const;
 
 /** Developer console labels for API calls. */
@@ -220,6 +226,7 @@ export const DATE_TIME_PICKER_TEXT = {
   minute: "Minute",
   second: "Second",
   pickDay: "Pick a day first.",
+  pickValid: "Pick a day (and a time that has not passed) first.",
   now: "Now",
   clear: "Clear",
   apply: "Apply",

@@ -1,4 +1,4 @@
-import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { BUTTON_TEXT, RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
 import { Dropdown } from "@/shared/ui/reusablecomponent";
 import type { RcsSenderState } from "../model/useRcsSender";
@@ -13,7 +13,13 @@ export interface RcsSenderSelectProps {
 }
 
 /** Sender profile + message type pickers (shared by the template list and the editor). */
-export function RcsSenderSelect({ sender, errors, disabled, required, className }: RcsSenderSelectProps) {
+export function RcsSenderSelect({
+  sender,
+  errors,
+  disabled,
+  required,
+  className,
+}: RcsSenderSelectProps) {
   return (
     <div className={cx(styles.root, className)}>
       <Dropdown
@@ -26,17 +32,23 @@ export function RcsSenderSelect({ sender, errors, disabled, required, className 
         clearable={false}
         required={required}
         disabled={disabled || sender.isLoading}
+        disabledReason={disabled ? T.senderLocked : BUTTON_TEXT.loading}
         error={errors?.senderProfile}
       />
       <Dropdown
         label={T.messageType}
         placeholder={T.selectPlaceholder}
         options={sender.messageTypeOptions}
-        value={sender.messageTypeId !== null ? String(sender.messageTypeId) : null}
-        onChange={(value) => sender.selectMessageType(value ? Number(value) : null)}
+        value={
+          sender.messageTypeId !== null ? String(sender.messageTypeId) : null
+        }
+        onChange={(value) =>
+          sender.selectMessageType(value ? Number(value) : null)
+        }
         clearable={false}
         required={required}
         disabled={disabled || !sender.profileName}
+        disabledReason={disabled ? T.senderLocked : T.selectProfileFirst}
         error={errors?.messageType}
       />
     </div>

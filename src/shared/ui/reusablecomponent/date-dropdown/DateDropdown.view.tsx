@@ -29,6 +29,7 @@ export function DateDropdown(props: DateDropdownProps) {
               <span>{DATE_DROPDOWN_TEXT.from}</span>
               <input
                 type="date"
+                name="date-from"
                 className={styles.input}
                 value={d.draft.from}
                 max={d.draft.to || d.today}
@@ -39,6 +40,7 @@ export function DateDropdown(props: DateDropdownProps) {
               <span>{DATE_DROPDOWN_TEXT.to}</span>
               <input
                 type="date"
+                name="date-to"
                 className={styles.input}
                 value={d.draft.to}
                 min={d.draft.from}

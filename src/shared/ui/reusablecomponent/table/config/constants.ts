@@ -22,3 +22,6 @@ export const defaultGetRowId = (row: unknown, index: number): RowId => {
   const record = row as { id?: RowId; serialNumber?: RowId } | null;
   return record?.id ?? record?.serialNumber ?? index;
 };
+
+/** Multi-select filters show this many chips; the rest are in the "+N" tooltip (removable there too). */
+export const TABLE_FILTER_VISIBLE_CHIPS = 1;

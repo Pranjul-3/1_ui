@@ -1,6 +1,6 @@
 import { Crop, Move, RotateCcw, Shrink, ZoomIn, ZoomOut } from "lucide-react";
 import type { ReactNode } from "react";
-import { CROPPER_TEXT } from "@/shared/config/constants";
+import { BUTTON_TEXT, CROPPER_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
 import { Button } from "../button";
 import { SegmentedControl } from "../segmented-control";
@@ -129,6 +129,7 @@ export function ImageCropper(props: ImageCropperProps) {
             <Button variant="ghost" size="sm" icon={<ZoomOut size={16} />} aria-label={CROPPER_TEXT.zoomOut} onClick={c.panZoom.zoomOut} disabled={!c.ready || c.panZoom.zoom <= c.panZoom.bounds.min} />
             <input
               type="range"
+              name="cropper-zoom"
               className={styles.slider}
               min={c.panZoom.bounds.min}
               max={c.panZoom.bounds.max}
@@ -152,7 +153,7 @@ export function ImageCropper(props: ImageCropperProps) {
         )}
         {(c.mode === "drag" || (c.mode === "fit" && c.fitBackground === "color")) && (
           <label className={styles.colorPicker}>
-            <input type="color" value={c.color} onChange={(e) => c.setColor(e.target.value)} aria-label={CROPPER_TEXT.backgroundColor} />
+            <input type="color" name="cropper-background" value={c.color} onChange={(e) => c.setColor(e.target.value)} aria-label={CROPPER_TEXT.backgroundColor} />
             <span>{CROPPER_TEXT.backgroundColor}</span>
           </label>
         )}
@@ -174,11 +175,11 @@ export function ImageCropper(props: ImageCropperProps) {
 
       <div className={styles.actions}>
         {onCancel && (
-          <Button variant="outline" onClick={onCancel} disabled={c.isProcessing}>
+          <Button variant="outline" onClick={onCancel} disabled={c.isProcessing} disabledReason={BUTTON_TEXT.busy}>
             {CROPPER_TEXT.cancel}
           </Button>
         )}
-        <Button onClick={c.crop} loading={c.isProcessing} disabled={!c.ready}>
+        <Button onClick={c.crop} loading={c.isProcessing} disabled={!c.ready} disabledReason={CROPPER_TEXT.notReady}>
           {CROPPER_TEXT.apply}
         </Button>
       </div>

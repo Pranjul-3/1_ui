@@ -1,6 +1,8 @@
-import { useEffect, useRef } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { TABLE_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
+import { Button } from "../../../button";
+import { Checkbox } from "../../../checkbox";
 import type { TableColumn } from "../../Table.types";
 import { columnCellStyle, type TableSectionProps } from "../types";
 import type { HeaderCellProps, SelectAllCheckboxProps } from "./TableHead.types";
@@ -110,14 +112,13 @@ function HeaderCell<TData>({
           </span>
         )}
         {column.collapsible && (
-          <button
-            type="button"
-            className={styles.collapse}
-            onClick={onToggleCollapse}
+          <Button
+            variant="ghost"
+            size="xs"
+            icon={isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
             aria-label={isCollapsed ? TABLE_TEXT.expandColumn : TABLE_TEXT.collapseColumn}
-          >
-            {isCollapsed ? ">" : "<"}
-          </button>
+            onClick={onToggleCollapse}
+          />
         )}
       </div>
     </th>
@@ -126,32 +127,19 @@ function HeaderCell<TData>({
 
 function SortButton({ direction, active, onClick }: { direction: "asc" | "desc"; active: boolean; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      className={cx(styles.sortButton, styles[direction], active && styles.sortActive)}
-      onClick={onClick}
-      disabled={active}
+    <Button
+      variant="ghost"
+      size="xs"
+      className={cx(styles.sortButton, active && styles.sortActive)}
+      icon={direction === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
       aria-label={direction === "asc" ? TABLE_TEXT.sortAscending : TABLE_TEXT.sortDescending}
-    >
-      {direction === "asc" ? "▲" : "▼"}
-    </button>
+      disabled={active}
+      disabledReason={direction === "asc" ? TABLE_TEXT.sortedAscending : TABLE_TEXT.sortedDescending}
+      onClick={onClick}
+    />
   );
 }
 
 function SelectAllCheckbox({ checked, indeterminate, onToggle }: SelectAllCheckboxProps) {
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = indeterminate;
-  }, [indeterminate]);
-
-  return (
-    <input
-      ref={ref}
-      type="checkbox"
-      className={styles.checkbox}
-      checked={checked}
-      onChange={onToggle}
-      aria-label={TABLE_TEXT.selectAllOnPage}
-    />
-  );
+  return <Checkbox size="sm" checked={checked} indeterminate={indeterminate} onChange={onToggle} ariaLabel={TABLE_TEXT.selectAllOnPage} name="select-all" />;
 }

@@ -1,5 +1,6 @@
 import { Filter } from "lucide-react";
 import { TABLE_TEXT } from "@/shared/config/constants";
+import { Button } from "../../../button";
 import { DownloadButton } from "../DownloadButton";
 import { SearchBox } from "../SearchBox";
 import type { TableSectionProps } from "../types";
@@ -31,16 +32,15 @@ export function TableToolbar<TData>({ table }: TableSectionProps<TData>) {
         <div className={styles.buttons}>
           {ui.showDownloadButton && <DownloadButton onDownload={download} disabled={filteredRows.length === 0} />}
           {ui.showFilterButton && (
-            <button
-              type="button"
-              className={styles.filterButton}
+            <Button
+              variant={filters.isPanelOpen ? "secondary" : "outline"}
+              icon={<Filter size={16} />}
               onClick={filters.togglePanel}
               aria-pressed={filters.isPanelOpen}
               title={filters.isPanelOpen ? TABLE_TEXT.hideFilters : TABLE_TEXT.showFilters}
             >
-              <Filter size={20} aria-hidden />
-              <span>{TABLE_TEXT.filter}</span>
-            </button>
+              {TABLE_TEXT.filter}
+            </Button>
           )}
         </div>
       )}

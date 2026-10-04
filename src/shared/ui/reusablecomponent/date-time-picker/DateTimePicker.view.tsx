@@ -94,7 +94,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
               {UNITS.map(({ unit, count, label: unitLabel }) => (
                 <label key={unit} className={styles.timeField}>
                   <span>{unitLabel}</span>
-                  <select value={p.draft ? p.draft[unit] : ""} disabled={!p.draft} onChange={(e) => p.setTime(unit, Number(e.target.value))}>
+                  <select name={`${p.id}-${unit}`} value={p.draft ? p.draft[unit] : ""} disabled={!p.draft} onChange={(e) => p.setTime(unit, Number(e.target.value))}>
                     {!p.draft && <option value="">--</option>}
                     {range(count).map((n) => (
                       <option key={n} value={n} disabled={p.isTimeDisabled(unit, n)}>
@@ -115,7 +115,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
               <Button variant="outline" size="sm" onClick={p.clear}>
                 {T.clear}
               </Button>
-              <Button size="sm" onClick={p.apply} disabled={!p.isValid}>
+              <Button size="sm" onClick={p.apply} disabled={!p.isValid} disabledReason={T.pickValid}>
                 {T.apply}
               </Button>
             </div>

@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowLeft } from "lucide-react";
-import { RCS_EDITOR_TEXT as T, RCS_PREVIEW_TEXT, RCS_TEMPLATE_TYPE_LABELS } from "@/shared/config/constants";
+import { BUTTON_TEXT, RCS_EDITOR_TEXT as T, RCS_PREVIEW_TEXT, RCS_TEMPLATE_TYPE_LABELS } from "@/shared/config/constants";
 import type { RcsTemplateType } from "@/shared/api/rcs-template";
 import { Button, ConfirmationModal, Dropdown, TextField, TitleBar, type DropdownOption } from "@/shared/ui/reusablecomponent";
 import { RCS_LIMITS } from "@/entities/rcs-template";
@@ -84,6 +84,7 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
                 clearable={false}
                 required
                 disabled={e.isEdit}
+                disabledReason={T.typeLocked}
               />
             </section>
 
@@ -118,10 +119,10 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
 
       <footer className={styles.actions}>
         <div className={styles.actionButtons}>
-          <Button variant="outline" onClick={e.cancel} disabled={e.isSubmitting}>
+          <Button variant="outline" onClick={e.cancel} disabled={e.isSubmitting} disabledReason={BUTTON_TEXT.busy}>
             {T.cancel}
           </Button>
-          <Button onClick={e.requestSubmit} loading={e.isSubmitting} disabled={e.isLoading}>
+          <Button onClick={e.requestSubmit} loading={e.isSubmitting} disabled={e.isLoading} disabledReason={BUTTON_TEXT.loading}>
             {e.isEdit ? T.update : T.submit}
           </Button>
         </div>

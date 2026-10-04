@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { Tooltip } from "../tooltip";
 import { useButton } from "./Button.hook";
 import type { ButtonProps } from "./Button.types";
 import styles from "./Button.module.scss";
@@ -14,10 +15,11 @@ export function Button(props: ButtonProps) {
     </button>
   );
 
+  // A disabled button gets no hover events, so the shared Tooltip sits on a wrapper.
   return b.disabledTooltip ? (
-    <span className={styles.disabledWrapper} title={b.disabledTooltip}>
-      {button}
-    </span>
+    <Tooltip content={b.disabledTooltip}>
+      <span className={styles.disabledWrapper}>{button}</span>
+    </Tooltip>
   ) : (
     button
   );

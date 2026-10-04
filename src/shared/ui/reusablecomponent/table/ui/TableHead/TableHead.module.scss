@@ -74,50 +74,24 @@
   flex-direction: column;
 }
 
-.sortButton {
-  display: flex;
-  justify-content: center;
+// The shared xs Button, shrunk to the stacked ▲/▼ arrows.
+.sort .sortButton {
   width: 20px;
-  height: 10px;
+  height: 12px;
+  min-width: 0;
   padding: 0;
-  border: none;
-  background: none;
-  font-size: 9px;
-  line-height: 9px;
+  border-radius: 3px;
   color: t.$gray-300;
-  cursor: pointer;
 
-  &:hover {
-    color: t.$gray-500;
+  &:hover:not(:disabled) {
+    color: t.$gray-600;
   }
 }
 
-.asc {
-  align-items: flex-end;
-}
-
-.desc {
-  align-items: flex-start;
-}
-
-.sortActive,
-.sortActive:hover {
+// The active direction is shown dark (it is "disabled" because it is already applied).
+.sort .sortActive,
+.sort .sortActive:disabled {
+  opacity: 1;
   color: t.$gray-900;
   cursor: default;
-}
-
-.collapse {
-  margin-left: 8px;
-  padding: 0 8px;
-  border: none;
-  background: none;
-  font-size: 16px;
-  font-weight: 700;
-  color: inherit;
-  cursor: pointer;
-}
-
-.checkbox {
-  accent-color: t.$brand;
-  cursor: pointer;
 }

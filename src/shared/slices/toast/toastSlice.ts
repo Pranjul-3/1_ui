@@ -9,7 +9,9 @@ export const toastSlice = createSlice({
   reducers: {
     toastShown: {
       reducer(state, action: PayloadAction<ToastItem>) {
-        state.items.push(action.payload);
+        // The same message already on screen is not shown again (e.g. effects re-running in dev StrictMode).
+        const duplicate = state.items.some((t) => t.type === action.payload.type && t.message === action.payload.message);
+        if (!duplicate) state.items.push(action.payload);
       },
       prepare: (toast: Omit<ToastItem, "id">) => ({ payload: { ...toast, id: nanoid() } }),
     },

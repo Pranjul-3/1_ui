@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { MODAL_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
+import { Button } from "../button";
 import { useModal } from "./Modal.hook";
 import type { ModalProps } from "./Modal.types";
 import styles from "./Modal.module.scss";
@@ -38,9 +39,7 @@ export function Modal(props: ModalProps) {
             )}
           </div>
           {!hideCloseButton && (
-            <button type="button" className={styles.close} onClick={onClose} aria-label={MODAL_TEXT.close}>
-              <X size={18} />
-            </button>
+            <Button variant="ghost" size="sm" icon={<X size={18} />} aria-label={MODAL_TEXT.close} onClick={onClose} />
           )}
         </header>
 

@@ -1,6 +1,7 @@
 import { File as FileIcon, FileText, Film, Music, UploadCloud, X } from "lucide-react";
 import { FILE_UPLOAD_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
+import { Button } from "../button";
 import { Tooltip } from "../tooltip";
 import { useFileUpload } from "./FileUpload.hook";
 import type { FileUploadProps } from "./FileUpload.types";
@@ -82,9 +83,7 @@ export function FileUpload(props: FileUploadProps) {
                 </span>
                 <span className={styles.fileSize}>{formatBytes(file.size)}</span>
                 {!disabled && (
-                  <button type="button" className={styles.remove} onClick={() => u.removeFile(file)} aria-label={FILE_UPLOAD_TEXT.remove(file.name)}>
-                    <X size={14} />
-                  </button>
+                  <Button variant="ghost" size="xs" icon={<X size={14} />} aria-label={FILE_UPLOAD_TEXT.remove(file.name)} onClick={() => u.removeFile(file)} />
                 )}
               </li>
             );

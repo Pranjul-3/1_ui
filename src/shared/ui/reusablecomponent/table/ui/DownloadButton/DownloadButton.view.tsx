@@ -1,14 +1,13 @@
 import { Download } from "lucide-react";
 import { TABLE_TEXT } from "@/shared/config/constants";
-import { cx } from "@/shared/lib";
+import { Button } from "../../../button";
 import type { DownloadButtonProps } from "./DownloadButton.types";
-import styles from "./DownloadButton.module.scss";
 
+/** The shared Button with the download icon. */
 export function DownloadButton({ onDownload, disabled = false, label = TABLE_TEXT.download, className }: DownloadButtonProps) {
   return (
-    <button type="button" className={cx(styles.root, className)} onClick={onDownload} disabled={disabled} title={label}>
-      <Download size={20} aria-hidden />
-      <span>{label}</span>
-    </button>
+    <Button variant="outline" icon={<Download size={16} />} onClick={onDownload} disabled={disabled} disabledReason={TABLE_TEXT.nothingToDownload} className={className}>
+      {label}
+    </Button>
   );
 }

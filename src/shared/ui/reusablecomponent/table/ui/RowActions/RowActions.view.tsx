@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { ROW_ACTIONS_TEXT } from "@/shared/config/constants";
 import { MoreVertical } from "lucide-react";
 import { cx } from "@/shared/lib";
+import { Button } from "../../../button";
 import { MENU_WIDTH } from "./RowActions.config";
 import { useRowActions } from "./RowActions.hook";
 import type { RowActionsProps } from "./RowActions.types";
@@ -19,19 +20,18 @@ export function RowActions<TRecord>({
 
   return (
     <>
-      <button
+      <Button
         ref={a.triggerRef}
-        type="button"
-        className={styles.trigger}
+        variant="ghost"
+        size="sm"
+        icon={<MoreVertical size={18} />}
         disabled={disabled}
-        title={disabled ? disabledReason : ROW_ACTIONS_TEXT.trigger}
+        disabledReason={disabledReason}
         aria-label={ROW_ACTIONS_TEXT.trigger}
         aria-haspopup="menu"
         aria-expanded={a.isOpen}
         onClick={a.toggle}
-      >
-        <MoreVertical size={20} />
-      </button>
+      />
 
       {a.isOpen &&
         createPortal(

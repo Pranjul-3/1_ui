@@ -257,3 +257,10 @@
   color: t.$gray-500;
   text-align: center;
 }
+
+// Chips inside the "+N" tooltip.
+.moreChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

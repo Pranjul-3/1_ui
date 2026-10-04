@@ -1,20 +1,5 @@
 @use "../../styles/tokens" as t;
 
-.trigger {
-  @include t.icon-button;
-  width: 32px;
-  height: 32px;
-  border-radius: t.$radius-sm;
-  color: t.$gray-600;
-
-  &:hover:not(:disabled) {
-    background: t.$gray-100;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
 
 .menu {
   position: fixed;
