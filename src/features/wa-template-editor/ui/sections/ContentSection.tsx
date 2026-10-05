@@ -81,9 +81,50 @@ export function ContentSection({ editor: e }: { editor: WaTemplateEditorState })
         value={draft.parameterFormat}
         onChange={(value) => value && dispatch({ type: "setParameterFormat", format: value as WaParameterFormat })}
         clearable={false}
-        helperText={T.variableTypeInfo}
+        info={T.variableTypeInfo}
         name="variable-type"
       />
+
+      {/* Catalog header follows the format (warcs): none, a text header (multi-product) or the product (single-product). */}
+      {sections.catalog && draft.catalogFormat === "single-product" && (
+        <TextField label={T.header} value={T.catalog.productHeader} onChange={() => undefined} disabled helperText={T.catalog.productHeaderHint} name="catalog-product-header" />
+      )}
+      {sections.catalog && draft.catalogFormat === "multi-product" && (
+        <div className={styles.stack} data-field="header">
+          <div>
+            <TextField
+              label={T.header}
+              required
+              value={header.text}
+              onChange={(text) => dispatch({ type: "setHeaderText", text })}
+              placeholder={T.headerTextPlaceholder}
+              maxLength={WA_LIMITS.headerText}
+              name="header-text"
+              error={errors.header}
+            />
+            <FieldFooter count={header.text.length} max={WA_LIMITS.headerText}>
+              <Button
+                variant="outline"
+                size="xs"
+                icon={<Braces size={12} />}
+                disabled={headerVars >= WA_LIMITS.headerVariables}
+                disabledReason={V.headerOneVariable}
+                onClick={() => dispatch({ type: "setHeaderText", text: insertVariable(header.text, draft.parameterFormat, null).text })}
+              >
+                {T.addVariable}
+              </Button>
+            </FieldFooter>
+          </div>
+          <Examples
+            hint={T.headerVariablesHint}
+            examples={draft.headerExamples}
+            format={draft.parameterFormat}
+            fieldKey="headerExamples"
+            error={errors.headerExamples}
+            onChange={(name, value) => dispatch({ type: "setExample", scope: "header", name, value })}
+          />
+        </div>
+      )}
 
       {sections.header && (
         <div className={styles.stack} data-field="header">
@@ -119,7 +160,7 @@ export function ContentSection({ editor: e }: { editor: WaTemplateEditorState })
               </FieldFooter>
             </div>
           )}
-          {isMediaFormat(header.format) && <HeaderMediaPicker editor={e} format={header.format} />}
+          {isMediaFormat(header.format) && <HeaderMediaPicker editor={e} format={header.format} media={header} validationError={errors.header} />}
           {header.format === "LOCATION" && (
             <p className={styles.fieldHint}>
               <MapPin size={12} aria-hidden /> {T.locationHint}
@@ -143,11 +184,11 @@ export function ContentSection({ editor: e }: { editor: WaTemplateEditorState })
           isTextbox
           rows={5}
           autoResize
-          label={T.body}
+          label={sections.carousel ? T.carousel.messageBody : T.body}
           required
           value={draft.body}
           onChange={(text) => setBody(text)}
-          placeholder={T.bodyPlaceholder}
+          placeholder={sections.carousel ? T.carousel.messageBodyPlaceholder : T.bodyPlaceholder}
           maxLength={WA_LIMITS.body}
           name="body"
           error={errors.body}

@@ -599,3 +599,89 @@
     display: none;
   }
 }
+
+/* ---------- carousel card strip ---------- */
+.cardBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 4px 4px 6px;
+  border: 1px solid t.$brand-border;
+  border-radius: t.$radius;
+  background: t.$brand-soft;
+}
+
+.cardTabs {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.cardTab {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid t.$gray-300;
+  border-radius: 999px;
+  background: t.$white;
+  font-size: 12px;
+  color: t.$gray-700;
+
+  &[data-selected] {
+    border-color: t.$brand;
+    background: t.$brand;
+    color: t.$white;
+    font-weight: 600;
+  }
+  &[data-error] {
+    border-color: t.$danger;
+  }
+  &[data-error]:not([data-selected]) {
+    color: t.$danger;
+  }
+}
+
+.cardTabLabel,
+.cardTabRemove {
+  height: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cardTabLabel {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.cardTabRemove {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -6px;
+  padding: 0 8px 0 4px;
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// Title / label followed by an ⓘ infotip.
+.titleWithTip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -1,6 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, Checkbox, RadioGroup, TextField } from "@/shared/ui/reusablecomponent";
+import { Button, Checkbox, SegmentedControl, TextField } from "@/shared/ui/reusablecomponent";
 import { WA_LIMITS, type WaOtpDelivery } from "@/entities/wa-template";
 import type { WaTemplateEditorState } from "../../model/useWaTemplateEditor";
 import styles from "../WaTemplateEditor.module.scss";
@@ -21,16 +21,22 @@ export function CodeDeliverySection({ editor: e }: { editor: WaTemplateEditorSta
         <h3 className={styles.sectionTitle}>{T.sections.codeDelivery}</h3>
         <p className={styles.sectionSubtitle}>{T.sections.codeDeliverySubtitle}</p>
       </div>
-      <RadioGroup
-        variant="card"
-        name="code-delivery"
+      {/* Hover an option for its description; hover its ⓘ for when it works. */}
+      <SegmentedControl
+        ariaLabel={T.sections.codeDelivery}
         value={otp.delivery}
-        onChange={(value) => setOtp({ delivery: value as WaOtpDelivery })}
-        options={DELIVERIES.map((d) => ({ value: d, label: T.codeDelivery[d].title, description: T.codeDelivery[d].text }))}
+        onChange={(delivery) => setOtp({ delivery })}
+        options={DELIVERIES.map((d) => ({
+          value: d,
+          label: T.codeDelivery[d].title,
+          tooltip: T.codeDelivery[d].text,
+          info: d === "copy-code" ? T.tips.copyCode : T.tips.autofill,
+        }))}
+        fullWidth
       />
 
       {otp.delivery === "zero-tap" && (
-        <div data-field="otp.terms">
+        <div data-field="otp.terms" className={styles.infoNote}>
           <Checkbox checked={otp.zeroTapAccepted} onChange={(zeroTapAccepted) => setOtp({ zeroTapAccepted })} label={T.zeroTapTerms} error={errors["otp.terms"]} name="zero-tap-terms" />
         </div>
       )}

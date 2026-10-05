@@ -7,11 +7,13 @@ import { Stepper } from "./parts/Stepper";
 import { TemplateCard } from "./parts/TemplateCard";
 import { AuthContentSection } from "./sections/AuthContentSection";
 import { ButtonsSection } from "./sections/ButtonsSection";
+import { CarouselSection } from "./sections/CarouselSection";
+import { CatalogSection } from "./sections/CatalogSection";
 import { CodeDeliverySection } from "./sections/CodeDeliverySection";
 import { ContentSection } from "./sections/ContentSection";
 import { LtoSection } from "./sections/LtoSection";
 import { NameLanguageSection } from "./sections/NameLanguageSection";
-import { OrderDetailsButtonSection } from "./sections/OrderDetailsButtonSection";
+import { FixedButtonSection, OrderDetailsButtonSection } from "./sections/OrderDetailsButtonSection";
 import { OtpButtonsSection } from "./sections/OtpButtonsSection";
 import { SetupStep } from "./sections/SetupStep";
 import { TtlSection } from "./sections/TtlSection";
@@ -61,9 +63,14 @@ export function WaTemplateEditor({ templateId }: WaTemplateEditorProps) {
                 <OtpButtonsSection editor={e} />
               </>
             )}
+            {s.catalog && <CatalogSection editor={e} />}
             {s.content && <ContentSection editor={e} />}
+            {s.carousel && <CarouselSection editor={e} />}
             {s.buttons && <ButtonsSection editor={e} />}
             {s.fixedOrderButton && <OrderDetailsButtonSection />}
+            {s.catalog && (
+              <FixedButtonSection title={T.catalog.buttonTitle} subtitle={T.catalog.buttonHint} buttonText={e.draft.buttons[0]?.text ?? ""} />
+            )}
             {s.ttl && <TtlSection editor={e} />}
           </div>
           <aside className={styles.previewColumn} aria-label={T.sections.template}>

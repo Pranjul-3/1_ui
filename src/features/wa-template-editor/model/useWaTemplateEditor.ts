@@ -93,14 +93,21 @@ export function useWaTemplateEditor(templateId?: number) {
   const create = useCreateWaTemplate();
   const update = useUpdateWaTemplate();
 
+  /** Carousel card shown in the card tabs (problems open their card). */
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const cardIds = draft.carousel.cards.map((c) => c.id);
+  const activeCard = cardIds.includes(activeCardId ?? "") ? activeCardId : cardIds[0] ?? null;
+
   const requestSubmit = () => {
     setShowErrors(true);
-    const first = firstError(allErrors);
+    const first = firstError(allErrors, cardIds);
     if (first) {
+      if (first.cardId) setActiveCardId(first.cardId);
       window.requestAnimationFrame(() =>
         document.querySelector(`[data-field="${CSS.escape(first.key)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
       );
-      toast.error(T.fixErrorsAt(T.errorSections[first.section]));
+      const section = T.errorSections[first.section];
+      toast.error(T.fixErrorsAt(first.cardId ? T.errorSectionCard(section, cardIds.indexOf(first.cardId) + 1) : section));
       return;
     }
     if (!wabaId) {
@@ -115,8 +122,7 @@ export function useWaTemplateEditor(templateId?: number) {
     const ctx = { botId: wabaId, tucId: String(CURRENT_TUC_ID), updateBy: getUpdateBy() };
     try {
       if (isEdit && detail.data) {
-        const metaId = detail.data.meta_template_id;
-        await update.mutateAsync({ request: buildUpdateRequest(draft, ctx, metaId || String(templateId)), recreate: !metaId });
+        await update.mutateAsync(buildUpdateRequest(draft, ctx, detail.data.meta_template_id || String(templateId)));
         toast.success(T.updated);
         // The list opens on the WABA this template belongs to.
         setSelectedWaba(wabaId);
@@ -164,6 +170,8 @@ export function useWaTemplateEditor(templateId?: number) {
     dispatch,
     errors,
     sections,
+    activeCardId: activeCard,
+    setActiveCardId,
     media,
     languageLabel: WA_LANGUAGE_OPTIONS.find((o) => o.value === draft.language)?.label ?? draft.language,
     isSubmitting: create.isPending || update.isPending,

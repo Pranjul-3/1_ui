@@ -8,4 +8,6 @@ export interface WaPreviewProps {
   title?: string;
   /** The phone fills this element's height; give it a height (or flex: 1 in a sized column). */
   className?: string;
+  /** Setup step: loop a tap on the button and the screen it opens (Flows, Catalog). */
+  demo?: boolean;
 }

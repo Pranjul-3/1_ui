@@ -1,5 +1,5 @@
 import type { WaCategory } from "@/shared/api/wa-template";
-import { WA_BUTTON_MAX, WA_LIMITS, type WaAddableButtonType, type WaButton, type WaTemplateType } from "@/entities/wa-template";
+import { WA_BUTTON_MAX, WA_LIMITS, type WaAddableButtonType, type WaButton, type WaCardButtonType, type WaCarouselKind, type WaTemplateType } from "@/entities/wa-template";
 
 // warcs ButtonSection / ButtonOptions rules for the "Add button" menu.
 
@@ -30,4 +30,20 @@ export function addButtonBlocked(buttons: WaButton[]): "max" | "contactInfo" | n
   if (buttons.length >= WA_LIMITS.maxButtons) return "max";
   if (buttons.some((b) => b.type === "SHARE_CONTACT_INFO")) return "contactInfo";
   return null;
+}
+
+/* ---------- carousel cards (warcs button-section-wrapper: maxButtons 2; product cards: 1) ---------- */
+
+
+export const CARD_BUTTON_TYPES: Record<WaCarouselKind, WaCardButtonType[]> = {
+  media: ["QUICK_REPLY", "URL", "PHONE_NUMBER"],
+  product: ["SPM", "URL"],
+};
+
+/** Card button types at their limit (Quick reply 2, URL 2, Phone 1, never above the card maximum). */
+export function disabledCardButtonTypes(buttons: WaButton[], kind: WaCarouselKind): WaCardButtonType[] {
+  const max = kind === "product" ? WA_LIMITS.productCardMaxButtons : WA_LIMITS.cardMaxButtons;
+  const limits: Record<WaCardButtonType, number> = { QUICK_REPLY: max, URL: Math.min(2, max), PHONE_NUMBER: 1, SPM: 1 };
+  if (buttons.length >= max) return CARD_BUTTON_TYPES[kind];
+  return CARD_BUTTON_TYPES[kind].filter((t) => buttons.filter((b) => b.type === t).length >= limits[t]);
 }

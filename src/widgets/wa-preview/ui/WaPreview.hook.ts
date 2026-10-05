@@ -30,10 +30,17 @@ export function useWaPreview({ draft }: WaPreviewProps) {
     isAuth,
     isLto: draft.templateType === "Limited-Time Offer",
     isOrderDetails: draft.templateType === "Order Details",
-    showHeader: !isAuth && draft.templateType !== "Order Status" && draft.header.format !== "NONE",
+    isCarousel: draft.templateType === "Carousel",
+    catalogFormat: draft.templateType === "Catalog" ? draft.catalogFormat : null,
+    showHeader:
+      !isAuth &&
+      !["Order Status", "Carousel"].includes(draft.templateType) &&
+      (draft.templateType !== "Catalog" || draft.catalogFormat === "multi-product") &&
+      draft.header.format !== "NONE",
     body: isAuth ? authBody : draft.body,
-    footer: isAuth ? (draft.otp.expirationEnabled ? P.authExpires(draft.otp.expirationMinutes) : "") : draft.templateType === "Limited-Time Offer" ? "" : draft.footer,
-    buttons,
+    footer: isAuth ? (draft.otp.expirationEnabled ? P.authExpires(draft.otp.expirationMinutes) : "") : ["Limited-Time Offer", "Carousel"].includes(draft.templateType) ? "" : draft.footer,
+    // Carousel buttons live on the cards.
+    buttons: draft.templateType === "Carousel" ? [] : buttons,
     time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
   };
 }

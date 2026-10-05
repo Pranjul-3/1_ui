@@ -27,14 +27,6 @@ const encodeUpdate = (body: WaUpdateRequest): FormData => {
   return form;
 };
 
-/** Recreate (template not on Meta yet): same as update plus template_id / update_by fields. */
-const encodeRecreate = (body: WaUpdateRequest): FormData => {
-  const form = encodeUpdate(body);
-  form.append("template_id", body.template_id);
-  form.append("update_by", body.update_by);
-  return form;
-};
-
 /** POST templates/get_template/wa (paginated list; filters in the body) */
 export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<WaTemplateListResponse, WaTemplateListRequest>({
   key: "waTemplateList",
@@ -60,22 +52,13 @@ export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaCrea
   encode: encodeCreate,
 });
 
-/** PUT templates/wa (the template already has a Meta id) */
+/** PUT templates/wa (every edit) */
 export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaUpdateRequest>({
   key: "waTemplateUpdate",
   liveFirst: true,
   method: "PUT",
   path: () => "templates/wa",
   encode: encodeUpdate,
-});
-
-/** POST templates/recreate/wa (no Meta id yet) */
-export const WA_TEMPLATE_RECREATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaUpdateRequest>({
-  key: "waTemplateRecreate",
-  liveFirst: true,
-  method: "POST",
-  path: () => "templates/recreate/wa",
-  encode: encodeRecreate,
 });
 
 /** DELETE templates/wa with `{ id, update_by }` */

@@ -1,7 +1,7 @@
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
 import type { WaCategory } from "@/shared/api/wa-template";
 import { WA_LIMITS, WA_TTL_RULES } from "../config/rules";
-import type { WaButton, WaButtonType, WaDraft, WaTemplateType } from "./types";
+import type { WaButton, WaButtonType, WaCarouselCard, WaCarouselKind, WaCatalogFormat, WaDraft, WaTemplateType } from "./types";
 
 let nextButtonId = 0;
 export const newButtonId = () => `wa-btn-${++nextButtonId}`;
@@ -26,6 +26,28 @@ export function makeButton(type: WaButtonType, patch: Partial<WaButton> = {}): W
   };
 }
 
+let nextCardId = 0;
+
+/** A new carousel card (warcs default card: Image header + Quick reply + Visit website; product: View). */
+export function makeCard(kind: WaCarouselKind): WaCarouselCard {
+  return {
+    id: `wa-card-${++nextCardId}`,
+    headerFormat: "IMAGE",
+    handle: "",
+    previewUrl: "",
+    fileName: "",
+    body: "",
+    bodyExamples: {},
+    buttons: kind === "product" ? [makeButton("SPM")] : [makeButton("QUICK_REPLY"), makeButton("URL")],
+  };
+}
+
+export const defaultCards = (kind: WaCarouselKind) => Array.from({ length: WA_LIMITS.carouselMinCards }, () => makeCard(kind));
+
+/** The fixed button of each catalog format (warcs WhatsAppCatalogSetup). */
+export const catalogButtonFor = (format: WaCatalogFormat): WaButton =>
+  makeButton(format === "catalog" ? "CATALOG" : format === "multi-product" ? "MPM" : "SPM");
+
 /** Buttons a type starts with (warcs auto-adds them: Flows, LTO, Order Details). */
 export function defaultButtonsFor(type: WaTemplateType): WaButton[] {
   switch (type) {
@@ -35,6 +57,8 @@ export function defaultButtonsFor(type: WaTemplateType): WaButton[] {
       return [makeButton("COPY_CODE"), makeButton("URL")];
     case "Order Details":
       return [makeButton("ORDER_DETAILS")];
+    case "Catalog":
+      return [catalogButtonFor("catalog")];
     default:
       return [];
   }
@@ -70,5 +94,7 @@ export function createDraft(category: WaCategory, templateType: WaTemplateType):
     },
     // Authentication starts with TTL on at its default (warcs setCategory).
     ttl: { enabled: isAuth, seconds: String(WA_TTL_RULES[category].default) },
+    catalogFormat: "catalog",
+    carousel: { kind: "media", cards: templateType === "Carousel" ? defaultCards("media") : [] },
   };
 }

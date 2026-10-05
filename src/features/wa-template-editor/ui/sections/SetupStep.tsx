@@ -89,7 +89,7 @@ export function SetupStep({ editor: e }: { editor: WaTemplateEditorState }) {
       </div>
 
       <aside className={styles.previewColumn} aria-label={T.setup.previewTitle}>
-        <WaPreview title={T.setup.previewTitle} draft={sampleDraft(category, type)} businessName={e.wabaName} className={styles.preview} />
+        <WaPreview title={T.setup.previewTitle} draft={sampleDraft(category, type)} businessName={e.wabaName} className={styles.preview} demo />
       </aside>
     </div>
   );

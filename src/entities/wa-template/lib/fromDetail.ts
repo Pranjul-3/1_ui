@@ -1,7 +1,7 @@
 import type { WaMetaButton, WaMetaComponent, WaTemplateDetail } from "@/shared/api/wa-template";
 import { WA_LIMITS } from "../config/rules";
-import { createDraft, makeButton } from "../model/draft";
-import type { WaButton, WaButtonType, WaDraft, WaFlowIcon, WaHeaderFormat, WaOtpDelivery, WaTemplateType } from "../model/types";
+import { createDraft, makeButton, makeCard } from "../model/draft";
+import type { WaButton, WaButtonType, WaCardHeaderFormat, WaCarouselCard, WaCatalogFormat, WaDraft, WaFlowIcon, WaHeaderFormat, WaOtpDelivery, WaTemplateType } from "../model/types";
 
 // warcs whatsAppTemplateMapper + templateTypeAnalyzer: stored template → editor draft.
 
@@ -51,7 +51,7 @@ const codeOf = (example: WaMetaButton["example"]) => (Array.isArray(example) ? e
 function toButton(b: WaMetaButton): WaButton | null {
   const raw = upper(b.type);
   const type = (raw === "REQUEST_CONTACT_INFO" ? "SHARE_CONTACT_INFO" : raw) as WaButtonType;
-  const known: WaButtonType[] = ["QUICK_REPLY", "URL", "PHONE_NUMBER", "FLOW", "COPY_CODE", "SHARE_CONTACT_INFO", "ORDER_DETAILS"];
+  const known: WaButtonType[] = ["QUICK_REPLY", "URL", "PHONE_NUMBER", "FLOW", "COPY_CODE", "SHARE_CONTACT_INFO", "ORDER_DETAILS", "CATALOG", "MPM", "SPM"];
   if (!known.includes(type)) return null;
   const patch: Partial<WaButton> = { text: b.text ?? makeButton(type).text };
   if (type === "URL") {
@@ -113,6 +113,31 @@ function examplesOf(names: string[], positional: string[] | undefined, named: { 
   return map;
 }
 
+/** Carousel cards back into the editor (warcs mapper CAROUSEL branch). */
+function cardsFrom(component: WaMetaComponent | undefined, names: (text: string) => string[]): { kind: "media" | "product"; cards: WaCarouselCard[] } {
+  const cards = component?.cards ?? [];
+  const isProduct = cards.some((card) => card.components.some((c) => lower(c.type) === "header" && lower(c.format) === "product"));
+  const kind = isProduct ? "product" : "media";
+  return {
+    kind,
+    cards: cards.map((card) => {
+      const header = card.components.find((c) => lower(c.type) === "header");
+      const body = card.components.find((c) => lower(c.type) === "body");
+      const buttons = (card.components.find((c) => lower(c.type) === "buttons")?.buttons ?? []).map(toButton).filter((b): b is WaButton => !!b);
+      const text = body?.text ?? "";
+      const format = upper(header?.format);
+      return {
+        ...makeCard(kind),
+        headerFormat: (["IMAGE", "VIDEO", "GIF"].includes(format) ? format : "IMAGE") as WaCardHeaderFormat,
+        handle: header?.example?.header_handle?.[0] ?? "",
+        body: text,
+        bodyExamples: examplesOf(names(text), body?.example?.body_text?.[0], body?.example?.body_text_named_params),
+        buttons: buttons.length ? buttons : makeCard(kind).buttons,
+      };
+    }),
+  };
+}
+
 export function draftFromDetail(detail: WaTemplateDetail): WaDraft {
   const req = detail.request;
   const category = req?.category ?? "MARKETING";
@@ -165,11 +190,20 @@ export function draftFromDetail(detail: WaTemplateDetail): WaDraft {
   result.bodyExamples = examplesOf(names(result.body), body?.example?.body_text?.[0], body?.example?.body_text_named_params);
   result.footer = find(components, "footer")?.text ?? "";
 
+  if (templateType === "Carousel") result.carousel = cardsFrom(find(components, "carousel"), names);
+
   const lto = find(components, "limited_time_offer")?.limited_time_offer;
   if (lto) result.lto = { text: lto.text, hasExpiration: lto.has_expiration };
 
   const buttons = (find(components, "buttons")?.buttons ?? []).map(toButton).filter((b): b is WaButton => !!b);
   result.buttons = buttons.length ? buttons : draft.buttons;
+  if (templateType === "Catalog") {
+    const types = buttons.map((b) => b.type);
+    const format: WaCatalogFormat = types.includes("SPM") ? "single-product" : types.includes("MPM") ? "multi-product" : "catalog";
+    result.catalogFormat = format;
+    // The catalog header lives in the format, not in the generic header picker.
+    if (format !== "multi-product") result.header = { ...result.header, format: "NONE", text: "" };
+  }
   if (buttons.length) result.buttonsFirst = upper(buttons[0].type) === "QUICK_REPLY" ? "QR" : "CTA";
   return result;
 }

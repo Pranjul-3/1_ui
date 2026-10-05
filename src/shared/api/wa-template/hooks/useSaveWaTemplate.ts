@@ -4,10 +4,9 @@ import {
   WA_TEMPLATE_BY_ID_ENDPOINT,
   WA_TEMPLATE_CREATE_ENDPOINT,
   WA_TEMPLATE_LIST_ENDPOINT,
-  WA_TEMPLATE_RECREATE_ENDPOINT,
   WA_TEMPLATE_UPDATE_ENDPOINT,
 } from "../waTemplate.api";
-import type { WaCreateRequest, WaSaveResponse, WaUpdateBody } from "../waTemplate.types";
+import type { WaCreateRequest, WaSaveResponse, WaUpdateRequest } from "../waTemplate.types";
 import { logWaSubmission } from "./logWaSubmission";
 
 /** POST templates/wa; refreshes the list. */
@@ -22,14 +21,13 @@ export function useCreateWaTemplate() {
   });
 }
 
-/** PUT templates/wa when the template is on Meta, else POST templates/recreate/wa (warcs isRecreateFlow). */
+/** PUT templates/wa; refreshes the list and the template. */
 export function useUpdateWaTemplate() {
   const client = useQueryClient();
-  return useMutation<WaSaveResponse, ApiError, WaUpdateBody>({
-    mutationFn: ({ request, recreate }) =>
-      callEndpoint(recreate ? WA_TEMPLATE_RECREATE_ENDPOINT : WA_TEMPLATE_UPDATE_ENDPOINT, { body: request }),
-    onSuccess: (response, { request, recreate }) => {
-      logWaSubmission(recreate ? "POST recreate" : "PUT", request, response);
+  return useMutation<WaSaveResponse, ApiError, WaUpdateRequest>({
+    mutationFn: (body) => callEndpoint(WA_TEMPLATE_UPDATE_ENDPOINT, { body }),
+    onSuccess: (response, body) => {
+      logWaSubmission("PUT", body, response);
       void client.invalidateQueries({ queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT) });
       void client.invalidateQueries({ queryKey: apiEndpointKey(WA_TEMPLATE_BY_ID_ENDPOINT) });
     },

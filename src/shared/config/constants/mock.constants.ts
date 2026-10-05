@@ -74,6 +74,16 @@ export const MOCK_WA_TEXT = {
     order: { name: "order_shipped_update", body: "Your order {{1}} has been shipped and will be delivered by {{2}}.", footer: "Thank you for shopping with us", examples: ["#1042", "Friday"] },
     otp: { name: "login_otp" },
     lto: { name: "festive_flash_sale", body: "Hurry {{1}}! Our festive sale ends soon.", offer: "Flash sale!", code: "FEST50", visit: "Shop sale", url: "https://www.example.com/sale", examples: ["Rahul"] },
+    catalog: { name: "spring_catalog", body: "Our spring range is here. Tap below to browse the full catalog." },
+    carousel: {
+      name: "weekly_picks",
+      body: "Hi {{1}}, here are this week's picks for you.",
+      examples: ["Sara"],
+      cards: ["Classic sneakers in three colours.", "Lightweight running shoes."],
+      shop: "Shop now",
+      url: "https://example.com/shop",
+      more: "More like this",
+    },
     flow: { name: "book_appointment", body: "Book your next appointment in a few taps.", button: "Book now", flowId: "1234567890", screen: "WELCOME" },
   },
 } as const;

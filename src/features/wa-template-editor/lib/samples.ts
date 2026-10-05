@@ -49,7 +49,18 @@ export function sampleDraft(category: WaCategory, type: WaTemplateType): WaDraft
     case "Catalog":
       return { ...draft, body: S.catalog.body };
     case "Carousel":
-      return { ...draft, header: { ...draft.header, format: "IMAGE" }, body: S.carousel.body };
+      return {
+        ...draft,
+        body: S.carousel.body,
+        carousel: {
+          ...draft.carousel,
+          cards: draft.carousel.cards.map((card, i) => ({
+            ...card,
+            body: S.carousel.cards[i] ?? "",
+            buttons: [makeButton("QUICK_REPLY", { text: S.carousel.more }), makeButton("URL", { text: S.carousel.shop })],
+          })),
+        },
+      };
     case "One-time Passcode":
       return { ...draft, otp: { ...draft.otp, delivery: "copy-code", expirationEnabled: true } };
   }

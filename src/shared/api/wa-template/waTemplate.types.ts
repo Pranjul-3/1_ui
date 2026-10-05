@@ -67,6 +67,12 @@ export interface WaMetaComponent {
   limited_time_offer?: { text: string; has_expiration: boolean };
   add_security_recommendation?: boolean;
   code_expiration_minutes?: number;
+  /** CAROUSEL: 2–10 cards, each with its own header / body / buttons. */
+  cards?: WaMetaCard[];
+}
+
+export interface WaMetaCard {
+  components: WaMetaComponent[];
 }
 
 export interface WaMetaTemplate {
@@ -89,7 +95,7 @@ export interface WaCreateRequest {
   bot_id: string;
 }
 
-/** PUT templates/wa (Meta id known) or POST templates/recreate/wa (not yet on Meta). */
+/** PUT templates/wa. */
 export interface WaUpdateRequest {
   meta: WaMetaTemplate;
   bot_id: string;
@@ -108,12 +114,6 @@ export interface WaSaveResponse {
   category?: string;
   name?: string;
   message?: string;
-}
-
-/** Update call: `recreate` = the template has no Meta id yet (warcs isRecreateFlow). */
-export interface WaUpdateBody {
-  request: WaUpdateRequest;
-  recreate: boolean;
 }
 
 /* ---------- list ---------- */

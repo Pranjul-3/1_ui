@@ -28,6 +28,8 @@ interface DropdownBaseProps {
   /** Shown under the field in red; also marks the field invalid. */
   error?: string;
   helperText?: string;
+  /** Adds an ⓘ infotip next to the label. */
+  info?: ReactNode;
   /** Preferred menu height in px; shrinks automatically near viewport edges. Default 260. */
   maxMenuHeight?: number;
   emptyMessage?: string;

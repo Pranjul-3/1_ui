@@ -1,4 +1,4 @@
-import { Contact, Copy, ExternalLink, FileText, List, MessageSquare, Phone, Reply, Star, Workflow } from "lucide-react";
+import { Contact, Copy, ExternalLink, FileText, List, MessageSquare, Phone, Reply, ShoppingBag, Star, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
 import { WA_PREVIEW_TEXT as P } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
@@ -33,6 +33,10 @@ export function toPreviewButton(b: WaButton): PreviewButton {
       return { ...base, label: P.copyOfferCode, icon: <Copy size={14} /> };
     case "SHARE_CONTACT_INFO":
       return { ...base, label: P.contactInfo, icon: <Contact size={14} /> };
+    case "CATALOG":
+    case "MPM":
+    case "SPM":
+      return { ...base, label: b.text, icon: <ShoppingBag size={14} /> };
     default:
       return { ...base, label: b.text, icon: null };
   }

@@ -1,12 +1,14 @@
 import { WA_EDITOR_TEXT, WA_VALIDATION_TEXT as V } from "@/shared/config/constants";
 import { WA_LIMITS, WA_TTL_RULES, isMediaFormat, sectionsFor } from "../config/rules";
-import type { WaButton, WaDraft } from "../model/types";
+import type { WaButton, WaCarouselCard, WaDraft } from "../model/types";
 import { countVariables, variablesIn } from "./variables";
 
 // warcs Validation.ts, rule for rule. Errors are keyed by field so the editor can mark them.
 
 export type WaErrors = Record<string, string>;
 export const buttonErrorKey = (id: string, field: string) => `button.${id}.${field}`;
+/** Errors of a carousel card: card.<cardId>.<field> (buttons: card.<cardId>.button.<buttonId>.<field>). */
+export const cardErrorKey = (cardId: string, field: string) => `card.${cardId}.${field}`;
 
 /** warcs validateTemplateName (also used while typing). */
 export function validateTemplateName(name: string): string | null {
@@ -103,6 +105,35 @@ export function contactInfoConflict(draft: WaDraft): string | null {
 
 const missingExample = (names: string[], examples: Record<string, string>) => names.some((n) => !(examples[n] ?? "").trim());
 
+const typeSignature = (buttons: WaButton[]) => JSON.stringify([...new Set(buttons.map((b) => b.type))].sort());
+
+/** warcs getCardIssues / cardHasAnyIssue / hasCarouselMissingHeaderOrBody, per card. */
+function validateCards(draft: WaDraft, errors: WaErrors) {
+  const { kind, cards } = draft.carousel;
+  const expected = cards[0] ? typeSignature(cards[0].buttons) : null;
+  cards.forEach((card: WaCarouselCard) => {
+    const set = (field: string, message: string) => {
+      errors[cardErrorKey(card.id, field)] ??= message;
+    };
+    if (kind === "media") {
+      if (!card.handle) set("header", card.headerFormat === "GIF" ? V.cardGifMissing : V.cardMediaMissing(card.headerFormat.toLowerCase()));
+      if (!card.body.trim()) set("body", V.cardBodyRequired);
+      else if (card.body.length > WA_LIMITS.cardBody) set("body", V.cardBodyTooLong);
+      else if (missingExample(variablesIn(card.body, draft.parameterFormat), card.bodyExamples)) set("bodyExamples", V.bodyExamples);
+    }
+    // Button checks reuse the top-level rules, then are re-keyed under the card.
+    const local: WaErrors = {};
+    card.buttons.forEach((b) => {
+      validateButton(b, local);
+      if (b.type !== "SPM" && b.text.trim().length > WA_LIMITS.cardButtonText) local[buttonErrorKey(b.id, "text")] ??= V.cardButtonTextTooLong;
+    });
+    Object.entries(local).forEach(([key, message]) => (errors[`card.${card.id}.${key}`] ??= message));
+    duplicateNames(card.buttons, local);
+    if (local.buttons) set("buttons", local.buttons);
+    if (expected && typeSignature(card.buttons) !== expected) set("buttons", V.cardButtonTypesMatch);
+  });
+}
+
 /** Every rule warcs checks before submitting. `isMmLite` decides whether TTL is shown. */
 export function validateDraft(draft: WaDraft, isMmLite: boolean): WaErrors {
   const errors: WaErrors = {};
@@ -128,6 +159,17 @@ export function validateDraft(draft: WaDraft, isMmLite: boolean): WaErrors {
     else if (countVariables(draft.body) > WA_LIMITS.bodyVariables) errors.body = V.bodyMaxVariables;
     else if (missingExample(variablesIn(draft.body, draft.parameterFormat), draft.bodyExamples)) errors.bodyExamples = V.bodyExamples;
   }
+
+  // Catalog: multi-product needs a text header (warcs validateHeaderContent).
+  if (sections.catalog && draft.catalogFormat === "multi-product") {
+    const text = draft.header.text.trim();
+    if (!text) errors.header = V.multiProductHeader;
+    else if (text.length > WA_LIMITS.headerText) errors.header = V.headerTextTooLong;
+    else if (countVariables(draft.header.text) > WA_LIMITS.headerVariables) errors.header = V.headerOneVariable;
+    else if (missingExample(variablesIn(draft.header.text, draft.parameterFormat), draft.headerExamples)) errors.headerExamples = V.headerExamples;
+  }
+
+  if (sections.carousel) validateCards(draft, errors);
 
   if (sections.buttons) {
     draft.buttons.forEach((b) => validateButton(b, errors));
@@ -187,16 +229,26 @@ export function sectionOfError(key: string): WaErrorSection {
   if (key === "otp.expiration") return "authContent";
   if (key.startsWith("otp.")) return "codeDelivery";
   if (key === "buttons" || key.startsWith("button.")) return "buttons";
+  if (key.startsWith("card.")) return "carousel";
   return "content";
 }
 
 /** Form order of sections, so the first problem on the page is reported first. */
-const SECTION_ORDER: WaErrorSection[] = ["template", "codeDelivery", "authContent", "otpButtons", "lto", "content", "buttons", "ttl"];
+const SECTION_ORDER: WaErrorSection[] = ["template", "codeDelivery", "authContent", "otpButtons", "lto", "catalog", "content", "carousel", "buttons", "ttl"];
 
-export function firstError(errors: WaErrors): { key: string; section: WaErrorSection } | null {
+/** Carousel card id inside an error key, if any. */
+export const cardIdOfError = (key: string) => (key.startsWith("card.") ? key.split(".")[1] : null);
+
+/** First problem in form order; carousel problems also give the card (one card at a time, in card order). */
+export function firstError(errors: WaErrors, cardOrder: string[] = []): { key: string; section: WaErrorSection; cardId: string | null } | null {
   const keys = Object.keys(errors);
   if (!keys.length) return null;
+  const cardRank = (key: string) => {
+    const id = cardIdOfError(key);
+    return id ? cardOrder.indexOf(id) : -1;
+  };
   const ranked = keys.map((key, i) => ({ key, section: sectionOfError(key), i }));
-  ranked.sort((a, b) => SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section) || a.i - b.i);
-  return { key: ranked[0].key, section: ranked[0].section };
+  ranked.sort((a, b) => SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section) || cardRank(a.key) - cardRank(b.key) || a.i - b.i);
+  const top = ranked[0];
+  return { key: top.key, section: top.section, cardId: cardIdOfError(top.key) };
 }

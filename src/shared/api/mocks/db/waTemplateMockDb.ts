@@ -157,10 +157,63 @@ const seed: StoredTemplate[] = [
       WABA_B,
     ),
   },
+  {
+    status: "APPROVED",
+    quality: T.quality.high,
+    detail: makeDetail(
+      306,
+      "Catalog",
+      {
+        name: S.catalog.name,
+        language: "en",
+        category: "MARKETING",
+        components: [
+          { type: "body", text: S.catalog.body },
+          { type: "buttons", buttons: [{ type: "catalog", text: "View catalog" }] },
+        ],
+      },
+      "880006",
+      daysAgo(3),
+    ),
+  },
+  {
+    status: "PENDING",
+    quality: null,
+    detail: makeDetail(
+      307,
+      "Carousel",
+      {
+        name: S.carousel.name,
+        language: "en",
+        category: "MARKETING",
+        components: [
+          { type: "body", text: S.carousel.body, example: { body_text: [[...S.carousel.examples]] } },
+          {
+            type: "carousel",
+            cards: S.carousel.cards.map((text, i) => ({
+              components: [
+                { type: "header", format: "image", example: { header_handle: [`4::mock-card-${i + 1}`] } },
+                { type: "body", text },
+                {
+                  type: "buttons",
+                  buttons: [
+                    { type: "quick_reply", text: S.carousel.more },
+                    { type: "url", text: S.carousel.shop, url: S.carousel.url },
+                  ],
+                },
+              ],
+            })),
+          },
+        ],
+      },
+      "880007",
+      daysAgo(4),
+    ),
+  },
 ];
 
 const templates = new Map<number, StoredTemplate>(seed.map((t) => [t.detail.id, t]));
-let nextId = 306;
+let nextId = 308;
 
 const toListItem = (t: StoredTemplate): WaTemplateListItem => ({
   id: String(t.detail.id),

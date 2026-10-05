@@ -1,5 +1,6 @@
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { TextField, Toggle } from "@/shared/ui/reusablecomponent";
+import { TextField, Toggle, Tooltip } from "@/shared/ui/reusablecomponent";
+import { cx } from "@/shared/lib";
 import { WA_TTL_RULES } from "@/entities/wa-template";
 import { formatDuration } from "../../lib/formatDuration";
 import type { WaTemplateEditorState } from "../../model/useWaTemplateEditor";
@@ -15,7 +16,10 @@ export function TtlSection({ editor: e }: { editor: WaTemplateEditorState }) {
   return (
     <section className={styles.section}>
       <div>
-        <h3 className={styles.sectionTitle}>{T.sections.ttl}</h3>
+        <h3 className={cx(styles.sectionTitle, styles.titleWithTip)}>
+          {T.sections.ttl}
+          <Tooltip isInfotip ariaLabel={T.sections.ttl} content={T.tips.ttl} />
+        </h3>
         <p className={styles.sectionSubtitle}>{T.sections.ttlSubtitle}</p>
       </div>
       <Toggle

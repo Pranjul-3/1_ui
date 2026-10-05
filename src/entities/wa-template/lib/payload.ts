@@ -7,7 +7,7 @@ import type {
   WaUpdateRequest,
 } from "@/shared/api/wa-template";
 import { WA_LIMITS, WA_TTL_RULES, isMediaFormat } from "../config/rules";
-import type { WaButton, WaDraft } from "../model/types";
+import type { WaButton, WaCarouselCard, WaDraft } from "../model/types";
 import { phoneDigits } from "./validation";
 import { variablesIn } from "./variables";
 
@@ -83,12 +83,33 @@ function headerExample(draft: WaDraft): WaComponentExample | undefined {
     : { header_text: names.map((n) => draft.headerExamples[n] ?? "") };
 }
 
-function bodyExample(draft: WaDraft): WaComponentExample | undefined {
-  const names = variablesIn(draft.body, draft.parameterFormat);
+function examplesFor(text: string, examples: Record<string, string>, draft: WaDraft): WaComponentExample | undefined {
+  const names = variablesIn(text, draft.parameterFormat);
   if (!names.length) return undefined;
   return draft.parameterFormat === "NAMED"
-    ? { body_text_named_params: names.map((n) => ({ param_name: n, example: draft.bodyExamples[n] ?? "" })) }
-    : { body_text: [names.map((n) => draft.bodyExamples[n] ?? "")] };
+    ? { body_text_named_params: names.map((n) => ({ param_name: n, example: examples[n] ?? "" })) }
+    : { body_text: [names.map((n) => examples[n] ?? "")] };
+}
+
+const bodyExample = (draft: WaDraft) => examplesFor(draft.body, draft.bodyExamples, draft);
+
+/** A carousel card as warcs keeps it (addCarousel): header handle list, body example, buttons. */
+function stateCard(card: WaCarouselCard, draft: WaDraft): { components: WaMetaComponent[] } {
+  if (draft.carousel.kind === "product") {
+    return { components: [{ type: "HEADER", format: "product" }, { type: "BUTTONS", buttons: card.buttons.map(stateButton) }] };
+  }
+  const isNamed = draft.parameterFormat === "NAMED";
+  return {
+    components: [
+      { type: "HEADER", format: card.headerFormat, example: { header_handle: card.handle ? [card.handle] : [] } },
+      {
+        type: "BODY",
+        text: card.body,
+        example: examplesFor(card.body, card.bodyExamples, draft) ?? (isNamed ? { body_text_named_params: [] } : { body_text: [[]] }),
+      },
+      { type: "BUTTONS", buttons: card.buttons.map(stateButton) },
+    ],
+  };
 }
 
 export function toStateComponents(draft: WaDraft): WaMetaComponent[] {
@@ -102,8 +123,20 @@ export function toStateComponents(draft: WaDraft): WaMetaComponent[] {
     return components;
   }
 
+  if (draft.templateType === "Carousel") {
+    components.push(compact({ type: "BODY", text: draft.body, example: bodyExample(draft) }));
+    components.push({ type: "CAROUSEL", cards: draft.carousel.cards.map((card) => stateCard(card, draft)) });
+    return components;
+  }
+
   const { header } = draft;
-  if (draft.templateType !== "Order Status" && header.format !== "NONE") {
+  // Catalog: no header (catalog), text header (multi-product) or the product (single-product).
+  if (draft.templateType === "Catalog") {
+    if (draft.catalogFormat === "single-product") components.push({ type: "HEADER", format: "product" });
+    if (draft.catalogFormat === "multi-product") {
+      components.push(compact({ type: "HEADER", format: "TEXT", text: header.text || undefined, example: headerExample({ ...draft, header: { ...header, format: "TEXT" } }) }));
+    }
+  } else if (draft.templateType !== "Order Status" && header.format !== "NONE") {
     components.push(
       compact({
         type: "HEADER",
@@ -166,6 +199,7 @@ function prepareComponents(draft: WaDraft): WaMetaComponent[] {
       example: c.example,
       buttons: c.buttons?.length ? orderButtons(c.buttons, draft.buttonsFirst).map(prepareButton) : undefined,
       limited_time_offer: c.limited_time_offer,
+      cards: c.cards,
       add_security_recommendation: c.add_security_recommendation,
       code_expiration_minutes: c.code_expiration_minutes,
     }),
@@ -263,6 +297,73 @@ function createComponent(c: WaMetaComponent, isNamed: boolean): WaMetaComponent 
   return t;
 }
 
+/* ---------- carousel create (warcs buildMediaCarouselComponents) ---------- */
+
+/** warcs buildBodyExample: real examples, or EXAMPLE placeholders when a row is short. */
+function carouselBodyExample(text: string | undefined, existing: WaComponentExample | undefined, isNamed: boolean): WaComponentExample | undefined {
+  if (!text) return undefined;
+  if (isNamed) {
+    const vars = namedVars(text);
+    if (!vars.length) return existing?.body_text_named_params?.length ? { body_text_named_params: existing.body_text_named_params } : undefined;
+    const map = new Map((existing?.body_text_named_params ?? []).map((p) => [p.param_name, p.example]));
+    return { body_text_named_params: vars.map((v) => ({ param_name: v, example: map.get(v) || "EXAMPLE" })) };
+  }
+  if (/{{\s*\w+\s*}}/.test(text)) {
+    const max = maxPositional(text);
+    const row = existing?.body_text?.[0];
+    if (Array.isArray(row) && row.length >= max) return { body_text: [row] };
+    return { body_text: [Array.from({ length: Math.max(1, max) }, (_, i) => row?.[i] || `EXAMPLE${i + 1}`)] };
+  }
+  const first = existing?.body_text?.[0];
+  return Array.isArray(first) && first.length > 0 ? { body_text: existing?.body_text } : undefined;
+}
+
+/** warcs carousel cleanBtn. */
+function carouselButton(b: WaMetaButton): WaMetaButton {
+  const clean: WaMetaButton = { type: b.type.toLowerCase(), text: b.text };
+  if (b.url) {
+    if (b.urlType === "dynamic") {
+      const current = b.url.trim();
+      clean.url = current.endsWith("/") ? `${current}{{1}}` : `${current}/{{1}}`;
+      const examples = Array.isArray(b.example) ? b.example.filter((ex) => ex && ex.trim() !== "") : [];
+      if (examples.length) clean.example = examples;
+      clean.get_location = true;
+    } else if (b.urlType === "tracking") {
+      clean.url = b.url;
+      if (Array.isArray(b.example) && b.example.length) clean.example = b.example;
+      else if (typeof b.example === "string" && b.example) clean.example = [b.example];
+      clean.is_url_tracking = true;
+      clean.get_location = true;
+    } else {
+      clean.url = b.url;
+    }
+  }
+  if (clean.type === "phone_number" && b.phone_number) clean.phone_number = phoneDigits(b.phone_number);
+  if (b.icon && FLOW_ICONS.includes(b.icon.toUpperCase())) clean.icon = b.icon.toUpperCase();
+  return clean;
+}
+
+function carouselComponents(prepared: WaMetaComponent[], isNamed: boolean): WaMetaComponent[] {
+  const body = prepared.find((c) => c.type === "BODY");
+  const carousel = prepared.find((c) => c.type === "CAROUSEL");
+  const out: WaMetaComponent[] = [];
+  if (body) out.push(compact({ type: "body", text: body.text, example: carouselBodyExample(body.text, body.example, isNamed) }));
+  out.push({
+    type: "carousel",
+    cards: (carousel?.cards ?? []).map((card) => ({
+      components: card.components.map((cc): WaMetaComponent => {
+        const t = cc.type.toLowerCase();
+        if (t === "header") {
+          return { type: "header", format: (cc.format ?? "").toLowerCase(), ...(cc.example?.header_handle?.length ? { example: { header_handle: cc.example.header_handle } } : {}) };
+        }
+        if (t === "buttons") return { type: "buttons", buttons: (cc.buttons ?? []).map(carouselButton) };
+        return compact({ type: "body", text: cc.text, example: carouselBodyExample(cc.text, cc.example, isNamed) });
+      }),
+    })),
+  });
+  return out;
+}
+
 export interface WaRequestContext {
   botId: string;
   tucId: string;
@@ -272,7 +373,9 @@ export interface WaRequestContext {
 /** POST templates/wa "data". */
 export function buildCreateRequest(draft: WaDraft, ctx: WaRequestContext): WaCreateRequest {
   const isNamed = draft.parameterFormat === "NAMED";
-  const meta = baseMeta(draft, prepareComponents(draft).map((c) => createComponent(c, isNamed)));
+  const prepared = prepareComponents(draft);
+  const components = draft.templateType === "Carousel" ? carouselComponents(prepared, isNamed) : prepared.map((c) => createComponent(c, isNamed));
+  const meta = baseMeta(draft, components);
   return compact({
     meta,
     tuc_id: ctx.tucId || undefined,
@@ -283,9 +386,21 @@ export function buildCreateRequest(draft: WaDraft, ctx: WaRequestContext): WaCre
   });
 }
 
-/** PUT templates/wa / POST templates/recreate/wa "data" (only buttons are normalised, as in warcs). */
+/** PUT templates/wa "data" (only buttons are normalised, as in warcs). */
 export function buildUpdateRequest(draft: WaDraft, ctx: WaRequestContext, templateId: string): WaUpdateRequest {
-  const components = prepareComponents(draft).map((c) => (c.type === "BUTTONS" && c.buttons ? { ...c, buttons: c.buttons.map(normalizeButton) } : c));
+  // Only buttons are normalised (top-level and inside carousel cards), as in warcs.
+  const components = prepareComponents(draft).map((c) => {
+    if (c.type === "BUTTONS" && c.buttons) return { ...c, buttons: c.buttons.map(normalizeButton) };
+    if (c.type === "CAROUSEL" && c.cards) {
+      return {
+        ...c,
+        cards: c.cards.map((card) => ({
+          components: card.components.map((cc) => (cc.type === "BUTTONS" && cc.buttons ? { ...cc, type: "buttons", buttons: cc.buttons.map(normalizeButton) } : cc)),
+        })),
+      };
+    }
+    return c;
+  });
   return compact({
     meta: baseMeta(draft, components),
     bot_id: ctx.botId,

@@ -6,8 +6,8 @@ import { Button, Dropdown, FieldFooter, PhoneInput, TextField, type DropdownOpti
 import {
   WA_LIMITS,
   buttonErrorKey,
-  type WaAddableButtonType,
   type WaButton,
+  type WaButtonType,
   type WaFlowAction,
   type WaFlowIcon,
   type WaUrlType,
@@ -18,13 +18,21 @@ import styles from "../WaTemplateEditor.module.scss";
 export interface ButtonCardProps {
   button: WaButton;
   index: number;
-  /** Call-to-action types this button may switch to. */
-  ctaTypes: WaAddableButtonType[];
+  /** Types this button may switch to (the "Type of Action" dropdown). */
+  ctaTypes: WaButtonType[];
   /** Types at their maximum (switching to them is disabled). */
-  disabledTypes: WaAddableButtonType[];
+  disabledTypes: WaButtonType[];
+  /** Label of a type in the dropdown / card title. */
+  typeLabel?: (type: WaButtonType) => string;
+  /** Carousel cards: every button (also Quick reply) can switch type. */
+  switchAll?: boolean;
+  /** Button text limit (carousel cards: 25). */
+  textLimit?: number;
   errors: Record<string, string>;
   /** Limited-Time Offer: fixed type, can't be removed. */
   locked?: boolean;
+  /** False hides the remove × (e.g. the last button of a carousel card). */
+  removable?: boolean;
   /** Extra message for this button (e.g. Share Contact Info conflicts). */
   conflict?: string;
   onChange: (patch: Partial<WaButton>) => void;
@@ -40,15 +48,31 @@ const FLOW_ICONS: DropdownOption[] = [
 ];
 
 /** One button's settings (warcs ButtonConfig). */
-export function ButtonCard({ button: b, index, ctaTypes, disabledTypes, errors, locked, conflict, onChange, onRemove }: ButtonCardProps) {
+const defaultLabel = (type: WaButtonType) => (T.buttonOptions as Partial<Record<WaButtonType, string>>)[type] ?? DEFAULT_TEXT[type] ?? type;
+
+export function ButtonCard({
+  button: b,
+  index,
+  ctaTypes,
+  disabledTypes,
+  typeLabel = defaultLabel,
+  switchAll,
+  textLimit = WA_LIMITS.buttonText,
+  errors,
+  locked,
+  removable = true,
+  conflict,
+  onChange,
+  onRemove,
+}: ButtonCardProps) {
   const domains = useDomainOptions(CURRENT_TUC_ID);
   const domainList = domains.data ?? [];
   const err = (field: string) => errors[buttonErrorKey(b.id, field)];
   const field = (name: string) => buttonErrorKey(b.id, name);
   const isQuickReply = b.type === "QUICK_REPLY";
 
-  const typeOptions: DropdownOption[] = ctaTypes.map((t) => ({ value: t, label: T.buttonOptions[t], disabled: t !== b.type && disabledTypes.includes(t) }));
-  const switchType = (type: WaAddableButtonType) => onChange({ type, text: DEFAULT_TEXT[type] ?? "" });
+  const typeOptions: DropdownOption[] = ctaTypes.map((t) => ({ value: t, label: typeLabel(t), disabled: t !== b.type && disabledTypes.includes(t) }));
+  const switchType = (type: WaButtonType) => onChange({ type, text: DEFAULT_TEXT[type] ?? "" });
 
   const setUrlType = (urlType: WaUrlType) => {
     if (urlType === "tracking") {
@@ -63,25 +87,25 @@ export function ButtonCard({ button: b, index, ctaTypes, disabledTypes, errors, 
 
   const text = (placeholder: string, readOnly = false) => (
     <div data-field={field("text")}>
-      <TextField label={T.buttonText} value={b.text} onChange={(value) => onChange({ text: value })} placeholder={placeholder} maxLength={WA_LIMITS.buttonText} required readOnly={readOnly} name={field("text")} error={err("text")} />
-      {!readOnly && <FieldFooter count={b.text.length} max={WA_LIMITS.buttonText} />}
+      <TextField label={T.buttonText} value={b.text} onChange={(value) => onChange({ text: value })} placeholder={placeholder} maxLength={textLimit} required readOnly={readOnly} name={field("text")} error={err("text")} />
+      {!readOnly && <FieldFooter count={b.text.length} max={textLimit} />}
     </div>
   );
 
   return (
     <fieldset className={styles.buttonCard}>
       <legend className={styles.buttonCardHead}>
-        <span>{`${index + 1}. ${T.buttonOptions[b.type as WaAddableButtonType] ?? b.type}`}</span>
-        {!locked && <Button variant="ghost" size="xs" icon={<X size={14} />} aria-label={T.removeButton} onClick={onRemove} />}
+        <span>{`${index + 1}. ${typeLabel(b.type)}`}</span>
+        {!locked && removable && <Button variant="ghost" size="xs" icon={<X size={14} />} aria-label={T.removeButton} onClick={onRemove} />}
       </legend>
 
       <div className={styles.grid2}>
-        {!isQuickReply && b.type !== "SHARE_CONTACT_INFO" && (
+        {(switchAll || (!isQuickReply && b.type !== "SHARE_CONTACT_INFO")) && (
           <Dropdown
             label={T.typeOfAction}
             options={typeOptions}
             value={b.type}
-            onChange={(value) => value && switchType(value as WaAddableButtonType)}
+            onChange={(value) => value && switchType(value as WaButtonType)}
             clearable={false}
             disabled={locked}
             disabledReason={T.ltoLocked}
@@ -91,6 +115,7 @@ export function ButtonCard({ button: b, index, ctaTypes, disabledTypes, errors, 
 
         {isQuickReply && text(DEFAULT_TEXT.QUICK_REPLY ?? "")}
         {b.type === "SHARE_CONTACT_INFO" && text(DEFAULT_TEXT.SHARE_CONTACT_INFO ?? "", true)}
+        {b.type === "SPM" && text(DEFAULT_TEXT.SPM ?? "", true)}
 
         {b.type === "URL" && (
           <>

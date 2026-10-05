@@ -35,6 +35,7 @@ export function Dropdown(props: DropdownProps) {
         <span id={`${d.id}-label`} className={styles.label}>
           {label}
           {required && <span className={styles.required} aria-hidden> *</span>}
+          {props.info && <Tooltip isInfotip ariaLabel={label} content={props.info} />}
         </span>
       )}
 

@@ -2,6 +2,9 @@ import { ArrowLeft, BadgeCheck, BatteryFull, MoreVertical, Phone, Signal, Video,
 import { WA_PREVIEW_TEXT as P } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
 import { Buttons } from "./parts/Buttons";
+import { CarouselCards } from "./parts/CarouselCards";
+import { CatalogBanner, ProductTile } from "./parts/CatalogParts";
+import { DemoScreen } from "./parts/DemoScreen";
 import { LtoBlock, OrderCard } from "./parts/Extras";
 import { HeaderMedia } from "./parts/HeaderMedia";
 import { RichText } from "./parts/RichText";
@@ -14,6 +17,7 @@ export function WaPreview(props: WaPreviewProps) {
   const { draft, title, className } = props;
   const businessName = props.businessName || P.businessName;
   const p = useWaPreview(props);
+  const demo = props.demo && (draft.templateType === "Flows" || draft.templateType === "Catalog") ? draft.templateType : null;
 
   return (
     <div className={cx(styles.preview, className)}>
@@ -46,6 +50,8 @@ export function WaPreview(props: WaPreviewProps) {
               <span className={styles.dateChip}>{P.today}</span>
               <div className={styles.message}>
                 <div className={styles.bubble}>
+                  {p.catalogFormat === "catalog" && <CatalogBanner businessName={businessName} />}
+                  {p.catalogFormat === "single-product" && <ProductTile />}
                   {p.showHeader && <HeaderMedia draft={draft} />}
                   {p.isLto && <LtoBlock draft={draft} />}
                   <p className={styles.body}>
@@ -55,9 +61,13 @@ export function WaPreview(props: WaPreviewProps) {
                   {p.footer && <p className={styles.footer}>{p.footer}</p>}
                   <span className={styles.time}>{p.time}</span>
                 </div>
-                <Buttons buttons={p.buttons} />
+                <div className={demo ? styles.tapTarget : undefined}>
+                  <Buttons buttons={p.buttons} />
+                </div>
               </div>
+              {p.isCarousel && <CarouselCards draft={draft} />}
             </div>
+            {demo && <DemoScreen kind={demo} businessName={businessName} />}
           </div>
         </div>
       </div>

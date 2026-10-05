@@ -13,9 +13,25 @@ export type WaTemplateType =
 export type WaParameterFormat = "POSITIONAL" | "NAMED";
 export type WaHeaderFormat = "NONE" | "TEXT" | "IMAGE" | "VIDEO" | "GIF" | "DOCUMENT" | "LOCATION";
 export type WaMediaFormat = "IMAGE" | "VIDEO" | "GIF" | "DOCUMENT";
-export type WaButtonType = "QUICK_REPLY" | "URL" | "PHONE_NUMBER" | "FLOW" | "COPY_CODE" | "SHARE_CONTACT_INFO" | "OTP" | "ORDER_DETAILS";
+export type WaButtonType =
+  | "QUICK_REPLY"
+  | "URL"
+  | "PHONE_NUMBER"
+  | "FLOW"
+  | "COPY_CODE"
+  | "SHARE_CONTACT_INFO"
+  | "OTP"
+  | "ORDER_DETAILS"
+  | "CATALOG"
+  | "MPM"
+  | "SPM";
 /** Buttons the user can add from the "Add button" menu. */
-export type WaAddableButtonType = Exclude<WaButtonType, "OTP" | "ORDER_DETAILS">;
+export type WaAddableButtonType = Exclude<WaButtonType, "OTP" | "ORDER_DETAILS" | "CATALOG" | "MPM" | "SPM">;
+/** Buttons a carousel card can have (media: quick reply / URL / phone; product: View (SPM) / URL). */
+export type WaCardButtonType = "QUICK_REPLY" | "URL" | "PHONE_NUMBER" | "SPM";
+export type WaCatalogFormat = "catalog" | "multi-product" | "single-product";
+export type WaCarouselKind = "media" | "product";
+export type WaCardHeaderFormat = "IMAGE" | "VIDEO" | "GIF";
 export type WaUrlType = "static" | "dynamic" | "tracking";
 export type WaFlowAction = "navigate" | "data_exchange";
 export type WaFlowIcon = "DOCUMENT" | "PROMOTION" | "REVIEW";
@@ -68,6 +84,18 @@ export interface WaOtpDraft {
   expirationMinutes: number;
 }
 
+/** One carousel card (media cards: header media + body + buttons; product cards: product header + one button). */
+export interface WaCarouselCard {
+  id: string;
+  headerFormat: WaCardHeaderFormat;
+  handle: string;
+  previewUrl: string;
+  fileName: string;
+  body: string;
+  bodyExamples: Record<string, string>;
+  buttons: WaButton[];
+}
+
 export interface WaDraft {
   name: string;
   language: string;
@@ -86,4 +114,8 @@ export interface WaDraft {
   lto: { text: string; hasExpiration: boolean };
   otp: WaOtpDraft;
   ttl: { enabled: boolean; seconds: string };
+  /** Catalog type: which message format. */
+  catalogFormat: WaCatalogFormat;
+  /** Carousel type: media or product cards (2–10). */
+  carousel: { kind: WaCarouselKind; cards: WaCarouselCard[] };
 }

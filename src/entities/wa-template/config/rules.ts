@@ -1,5 +1,5 @@
 import type { WaCategory } from "@/shared/api/wa-template";
-import type { WaButtonType, WaHeaderFormat, WaMediaFormat, WaTemplateType } from "../model/types";
+import type { WaAddableButtonType, WaHeaderFormat, WaMediaFormat, WaTemplateType } from "../model/types";
 
 // Every number here is the same as warcs-ui (Validation.ts, MediaUpload.tsx, ButtonSection.tsx, types.ts).
 
@@ -23,12 +23,19 @@ export const WA_LIMITS = {
   maxApps: 5,
   codeExpiration: { min: 1, max: 90, default: 10 },
   maxButtons: 10,
+  /** Carousel (warcs media-card-carousel-setup / button-section-wrapper). */
+  carouselMinCards: 2,
+  carouselMaxCards: 10,
+  cardBody: 160,
+  cardButtonText: 25,
+  cardMaxButtons: 2,
+  productCardMaxButtons: 1,
   /** Buttons shown under the bubble before "See all options". */
   previewVisibleButtons: 2,
 } as const;
 
 /** Max of each button type (LTO allows exactly one Copy code + one URL). */
-export const WA_BUTTON_MAX: Record<Exclude<WaButtonType, "OTP" | "ORDER_DETAILS">, number> = {
+export const WA_BUTTON_MAX: Record<WaAddableButtonType, number> = {
   QUICK_REPLY: 10,
   URL: 2,
   PHONE_NUMBER: 1,
@@ -69,7 +76,7 @@ export const WA_TYPES_BY_CATEGORY: Record<WaCategory, WaTemplateType[]> = {
 };
 
 /** Not built yet (phase 2): shown disabled on the setup page. */
-export const WA_TYPES_COMING_SOON: WaTemplateType[] = ["Catalog", "Carousel"];
+export const WA_TYPES_COMING_SOON: WaTemplateType[] = [];
 
 export const WA_CATEGORIES: WaCategory[] = ["MARKETING", "UTILITY", "AUTHENTICATION"];
 
@@ -88,13 +95,17 @@ export function headerFormatsFor(category: WaCategory, type: WaTemplateType, isM
 /** Which editor sections a type shows (warcs renderEditContent). */
 export function sectionsFor(category: WaCategory, type: WaTemplateType, isMmLite: boolean) {
   const isAuth = category === "AUTHENTICATION";
+  const isCarousel = type === "Carousel";
   return {
     content: !isAuth,
-    header: !isAuth && type !== "Order Status",
-    footer: !isAuth && type !== "Limited-Time Offer",
+    // Catalog shows its own header per format; carousel has none (cards have media).
+    header: !isAuth && type !== "Order Status" && type !== "Catalog" && !isCarousel,
+    footer: !isAuth && type !== "Limited-Time Offer" && !isCarousel,
     lto: type === "Limited-Time Offer",
-    buttons: !isAuth && type !== "Order Status" && type !== "Order Details",
+    buttons: !isAuth && type !== "Order Status" && type !== "Order Details" && type !== "Catalog" && !isCarousel,
     fixedOrderButton: type === "Order Details",
+    catalog: type === "Catalog",
+    carousel: isCarousel,
     auth: isAuth,
     // Marketing "Custom" only offers TTL on MM Lite WABAs; every other type always does.
     ttl: !(category === "MARKETING" && type === "Custom") || isMmLite,
