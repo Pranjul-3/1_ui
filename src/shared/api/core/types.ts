@@ -48,7 +48,7 @@ export interface Endpoint<TResponse, TBody = undefined, TParams = undefined> {
    * Turns the typed body into what goes over the wire (e.g. FormData for file uploads).
    * Mocks always receive the typed body, never the encoded one.
    */
-  encode?: (body: TBody) => FormData | object;
+  encode?: (body: TBody) => FormData | Blob | object;
   /** Backend that serves this endpoint (see API_SERVERS in config.ts). Default: "main". */
   server?: ApiServerName;
 }

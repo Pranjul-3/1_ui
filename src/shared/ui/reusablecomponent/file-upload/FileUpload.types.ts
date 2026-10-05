@@ -25,6 +25,13 @@ export interface FileUploadProps {
   error?: string;
   required?: boolean;
   disabled?: boolean;
+  /**
+   * `"dropzone"` (default): the drag-and-drop area. `"button"`: just a button that opens the picker
+   * (same accept / size / validation rules), e.g. "Upload more files" under a file list.
+   */
+  variant?: "dropzone" | "button";
+  /** Button text in `"button"` mode. */
+  buttonLabel?: string;
   /** Adds an ⓘ infotip next to the label. */
   info?: ReactNode;
   className?: string;

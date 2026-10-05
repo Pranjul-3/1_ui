@@ -58,6 +58,7 @@ export const FILE_UPLOAD_TEXT = {
   dropHere: "Drag & drop a file here",
   dropHereMultiple: "Drag & drop files here",
   orBrowse: "or click to browse",
+  browse: "Choose files",
   dropNow: "Drop to upload",
   remove: (name: string) => `Remove ${name}`,
   accepted: (types: string) => `Accepted: ${types}`,

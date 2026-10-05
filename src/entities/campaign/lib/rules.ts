@@ -1,0 +1,32 @@
+import { CAMPAIGN_EDITOR_TEXT } from "@/shared/config/constants";
+import type { CampaignChannelKey } from "@/shared/api/campaign";
+import type { CampaignDraftFile, CampaignDraftState } from "@/shared/slices";
+
+/** Channel order (warcs lists RCS first); the first one is preselected for a new campaign. */
+export const CAMPAIGN_CHANNELS: CampaignChannelKey[] = ["rcs", "whatsapp"];
+
+const pad = (n: number, size = 2) => String(n).padStart(size, "0");
+
+/** warcs generateUniqueCampaignTitle: "Campaign_2026-10-06T02:03:22.000Z" from the browser's local time. */
+export function defaultCampaignTitle(now: Date = new Date()): string {
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}.${pad(now.getMilliseconds(), 3)}`;
+  return `${CAMPAIGN_EDITOR_TEXT.titlePrefix}_${date}T${time}Z`;
+}
+
+export const CAMPAIGN_NAME_MIN = 3;
+
+/** Statuses whose campaigns can still be edited or deleted (warcs CampaignCard). */
+export const CAMPAIGN_EDITABLE_STATUSES = ["draft", "created", "tested"];
+export const isCampaignEditable = (status: string | undefined) => CAMPAIGN_EDITABLE_STATUSES.includes((status ?? "").toLowerCase());
+
+/** Launch starts one minute from now when "send immediately" (warcs). */
+export const START_NOW_DELAY_MS = 60_000;
+
+export const primaryFile = (draft: Pick<CampaignDraftState, "files">): CampaignDraftFile | undefined => draft.files.find((f) => f.isPrimary);
+
+/** Sum of valid numbers over the processed files. */
+export const validCountOf = (draft: Pick<CampaignDraftState, "counts">) => (draft.counts ?? []).reduce((sum, c) => sum + c.validCount, 0);
+
+export const isTitleConfirmed = (draft: Pick<CampaignDraftState, "title" | "checkedTitle" | "campaignId">) =>
+  !!draft.campaignId && draft.checkedTitle === draft.title.trim();

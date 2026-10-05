@@ -1,0 +1,129 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+
+  &[data-invalid] {
+    border-color: t.$danger;
+  }
+
+  // The lock tooltip's anchor is inline: stretch it over the whole header.
+  > span:first-child {
+    display: flex;
+    width: 100%;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+// Header bar: its own grey band; darker with a line under it when open.
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 16px;
+  background: t.$gray-50;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color t.$transition;
+
+  &:hover {
+    background: t.$gray-100;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+  &[data-open] {
+    border-bottom: 1px solid t.$gray-200;
+    background: t.$gray-100;
+  }
+
+  [data-locked] > & ,
+  [data-locked] > span > & {
+    cursor: not-allowed;
+    opacity: 0.75;
+
+    &:hover {
+      background: t.$gray-50;
+    }
+  }
+
+  @include t.below-sm {
+    padding: 0 12px;
+  }
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: t.$danger;
+  font-size: 11px;
+  font-weight: 600;
+  color: t.$white;
+}
+
+.chevron {
+  flex-shrink: 0;
+  margin-left: 4px;
+  color: t.$gray-500;
+  transition: transform t.$transition;
+
+  &[data-open] {
+    transform: rotate(180deg);
+  }
+}
+
+.lock {
+  flex-shrink: 0;
+  color: t.$gray-400;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+
+  @include t.below-sm {
+    padding: 12px;
+  }
+}
+
+.footer {
+  padding: 0 16px 16px;
+
+  .body + & {
+    padding-top: 0;
+  }
+  .head + &,
+  span + & {
+    padding-top: 12px;
+  }
+}

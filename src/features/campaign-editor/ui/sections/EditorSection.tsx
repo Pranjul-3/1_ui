@@ -1,0 +1,44 @@
+import type { ReactNode } from "react";
+import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { Accordion } from "@/shared/ui/reusablecomponent";
+import type { CAMPAIGN_STEPS } from "@/entities/campaign";
+import styles from "../CampaignEditor.module.scss";
+
+type Step = (typeof CAMPAIGN_STEPS)[number];
+
+interface EditorSectionProps {
+  section: Step;
+  issues: string[];
+  /** Closed with a lock until the title is checked (warcs AccordionSection isEnabled). */
+  locked: boolean;
+  children: ReactNode;
+}
+
+/** A campaign step as the shared Accordion, with its launch issues listed under it. */
+export function EditorSection({ section, issues, locked, children }: EditorSectionProps) {
+  const title = T.sections[section];
+  return (
+    <div data-section={section} data-locked={locked || undefined}>
+      <Accordion
+        title={title}
+        toggleLabel={T.toggleSection(title)}
+        info={T.subtitles[section]}
+        count={issues.length}
+        invalid={issues.length > 0}
+        locked={locked}
+        lockedReason={T.checkFirst}
+        footer={
+          issues.length > 0 && (
+            <ul className={styles.issues}>
+              {issues.map((issue) => (
+                <li key={issue}>{issue}</li>
+              ))}
+            </ul>
+          )
+        }
+      >
+        {children}
+      </Accordion>
+    </div>
+  );
+}

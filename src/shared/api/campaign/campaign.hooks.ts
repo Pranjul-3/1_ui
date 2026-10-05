@@ -1,0 +1,142 @@
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
+import { apiEndpointKey, apiQueryKey, callEndpoint, skipToken, useApiQuery, type ApiError } from "../core";
+import {
+  CAMPAIGN_BY_ID_ENDPOINT,
+  CAMPAIGN_CLONE_ENDPOINT,
+  CAMPAIGN_DELETE_ENDPOINT,
+  CAMPAIGN_FILE_PRIMARY_ENDPOINT,
+  CAMPAIGN_FILE_PROCESS_ENDPOINT,
+  CAMPAIGN_FILE_REMOVE_ENDPOINT,
+  CAMPAIGN_FILE_UPLOAD_ENDPOINT,
+  CAMPAIGN_LIST_ENDPOINT,
+  CAMPAIGN_NAME_CHECK_ENDPOINT,
+  CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
+  CAMPAIGN_SCHEDULE_ENDPOINT,
+  CAMPAIGN_UPDATE_ENDPOINT,
+  CAMPAIGN_WA_TEMPLATES_ENDPOINT,
+  PHONEBOOK_GROUP_COUNT_ENDPOINT,
+  PHONEBOOK_GROUPS_ENDPOINT,
+} from "./campaign.api";
+import type {
+  CampaignActionParams,
+  CampaignCloneParams,
+  CampaignDeleteRequest,
+  CampaignFileParams,
+  CampaignFileRef,
+  CampaignFileType,
+  CampaignFileUploadResponse,
+  CampaignMessageResponse,
+  CampaignNameCheckRequest,
+  CampaignNameCheckResponse,
+  CampaignProcessingRequest,
+  CampaignProcessingResponse,
+  CampaignUpdateBody,
+} from "./campaign.types";
+
+export const CAMPAIGN_STATUS_ALL = "All";
+
+export const useCampaignList = (tucId: number) => useApiQuery(CAMPAIGN_LIST_ENDPOINT, { tucId, status: CAMPAIGN_STATUS_ALL });
+
+export const useCampaignDetail = (id: string | null) => useApiQuery(CAMPAIGN_BY_ID_ENDPOINT, id ? { id } : skipToken, { staleTime: 0 });
+
+export const useWaCampaignTemplates = (wabaId: string | null, channelId: number | undefined) =>
+  useApiQuery(CAMPAIGN_WA_TEMPLATES_ENDPOINT, wabaId && channelId ? { wabaId, channelId } : skipToken);
+
+export const useRcsCampaignTemplates = (tucId: number, profile: string | null, messageType: string | undefined) =>
+  useApiQuery(CAMPAIGN_RCS_TEMPLATES_ENDPOINT, profile && messageType ? { tucId, profile, messageType } : skipToken);
+
+/** Refreshes the campaign list after a change. */
+function useRefreshList() {
+  const client = useQueryClient();
+  return () => void client.invalidateQueries({ queryKey: apiEndpointKey(CAMPAIGN_LIST_ENDPOINT) });
+}
+
+/** A free name creates the campaign ("Created") on the backend, so the list is refreshed too. */
+export function useCheckCampaignName() {
+  const refresh = useRefreshList();
+  return useMutation<CampaignNameCheckResponse, ApiError, CampaignNameCheckRequest>({
+    mutationFn: (body) => callEndpoint(CAMPAIGN_NAME_CHECK_ENDPOINT, { body }),
+    onSuccess: (response) => {
+      if (!response.already_exists) refresh();
+    },
+  });
+}
+
+/** PUT campaigns/{id}; `launch` sets the is-launch-campaign header (warcs updateCampaign). */
+export function useSaveCampaign() {
+  const refresh = useRefreshList();
+  return useMutation<CampaignMessageResponse, ApiError, CampaignUpdateBody>({
+    mutationFn: ({ request, launch }) =>
+      callEndpoint(CAMPAIGN_UPDATE_ENDPOINT, {
+        params: { id: request.campaign_id },
+        body: request,
+        headers: { "is-launch-campaign": String(launch) },
+      }),
+    onSuccess: refresh,
+  });
+}
+
+export function useScheduleCampaign() {
+  const refresh = useRefreshList();
+  return useMutation<CampaignMessageResponse, ApiError, CampaignActionParams>({
+    mutationFn: (params) => callEndpoint(CAMPAIGN_SCHEDULE_ENDPOINT, { params }),
+    onSuccess: refresh,
+  });
+}
+
+export function useDeleteCampaign() {
+  const refresh = useRefreshList();
+  return useMutation<CampaignMessageResponse, ApiError, CampaignDeleteRequest>({
+    mutationFn: (body) => callEndpoint(CAMPAIGN_DELETE_ENDPOINT, { body }),
+    onSuccess: refresh,
+  });
+}
+
+export function useCloneCampaign() {
+  const refresh = useRefreshList();
+  return useMutation<CampaignMessageResponse, ApiError, CampaignCloneParams>({
+    mutationFn: (params) => callEndpoint(CAMPAIGN_CLONE_ENDPOINT, { params }),
+    onSuccess: refresh,
+  });
+}
+
+/* ---------- files ---------- */
+
+export const useUploadCampaignFile = () =>
+  useMutation<CampaignFileUploadResponse, ApiError, { params: CampaignFileParams; file: File }>({
+    mutationFn: ({ params, file }) =>
+      callEndpoint(CAMPAIGN_FILE_UPLOAD_ENDPOINT, { params, body: file, headers: { "Content-Type": "application/octet-stream" } }),
+  });
+
+export const useSetPrimaryCampaignFile = () =>
+  useMutation<CampaignMessageResponse, ApiError, CampaignFileRef>({
+    mutationFn: (params) => callEndpoint(CAMPAIGN_FILE_PRIMARY_ENDPOINT, { params }),
+  });
+
+export const useRemoveCampaignFile = () =>
+  useMutation<CampaignMessageResponse, ApiError, CampaignFileRef & { fileType: CampaignFileType }>({
+    mutationFn: (params) => callEndpoint(CAMPAIGN_FILE_REMOVE_ENDPOINT, { params }),
+  });
+
+export const useProcessCampaignFiles = () =>
+  useMutation<CampaignProcessingResponse, ApiError, CampaignProcessingRequest>({
+    mutationFn: (body) => callEndpoint(CAMPAIGN_FILE_PROCESS_ENDPOINT, { body }),
+  });
+
+/* ---------- phonebook ---------- */
+
+export const usePhonebookGroups = (tucId: number, enabled: boolean) => useApiQuery(PHONEBOOK_GROUPS_ENDPOINT, enabled ? { tucId } : skipToken);
+
+/** Total contacts of the chosen groups (one GET getCount/{id} per group, like warcs). */
+export function usePhonebookCount(groupIds: number[]) {
+  const results = useQueries({
+    queries: groupIds.map((groupId) => ({
+      queryKey: apiQueryKey(PHONEBOOK_GROUP_COUNT_ENDPOINT, { groupId }),
+      queryFn: ({ signal }: { signal: AbortSignal }) => callEndpoint(PHONEBOOK_GROUP_COUNT_ENDPOINT, { params: { groupId }, signal }),
+    })),
+  });
+  return {
+    count: results.reduce((sum, r) => sum + (r.data?.count ?? 0), 0),
+    isLoading: results.some((r) => r.isLoading),
+  };
+}

@@ -10,4 +10,7 @@ export const NAV_LABELS = {
   templateWhatsappCreate: "Create",
   templateWhatsappEdit: (id: string) => `Edit #${id}`,
   campaign: "Campaign",
+  campaignCreate: "Create",
+  campaignEdit: "Edit",
+  campaignClone: "Clone",
 } as const;

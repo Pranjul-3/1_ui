@@ -1,0 +1,70 @@
+import { CAMPAIGN_VALIDATION_TEXT as V } from "@/shared/config/constants";
+import type { CampaignDraftState } from "@/shared/slices";
+import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
+import { CAMPAIGN_NAME_MIN, isTitleConfirmed, primaryFile, validCountOf } from "./rules";
+
+/** "details" = title + channel card; the rest are the numbered sections, in warcs order. */
+export type CampaignSection = "details" | "recipients" | "sender" | "variables" | "schedule";
+
+export const CAMPAIGN_STEPS: Exclude<CampaignSection, "details">[] = ["recipients", "sender", "variables", "schedule"];
+
+export interface CampaignIssue {
+  section: CampaignSection;
+  message: string;
+}
+
+export function titleIssue(draft: CampaignDraftState): string | null {
+  const title = draft.title.trim();
+  if (!title) return V.nameRequired;
+  if (title.length < CAMPAIGN_NAME_MIN) return V.nameShort;
+  if (!isTitleConfirmed(draft)) return V.nameUnchecked;
+  return null;
+}
+
+/** Everything that must be right before launching, in section order. A draft only needs a confirmed name. */
+export function validateCampaign(draft: CampaignDraftState, now: Date = new Date()): CampaignIssue[] {
+  const issues: CampaignIssue[] = [];
+  const add = (section: CampaignSection, message: string) => issues.push({ section, message });
+
+  const title = titleIssue(draft);
+  if (title) add("details", title);
+  if (!draft.channel) add("details", V.channelRequired);
+
+  if (draft.channel === "whatsapp") {
+    if (!draft.sender.wabaId) add("sender", V.wabaRequired);
+    else if (!draft.sender.phoneNumbers.length) add("sender", V.phoneRequired);
+  }
+  if (draft.channel === "rcs") {
+    if (!draft.sender.profileName) add("sender", V.profileRequired);
+    else if (draft.sender.messageTypeId === null) add("sender", V.messageTypeRequired);
+  }
+
+  if (!draft.template.id) add("sender", V.templateRequired);
+
+  const ready = draft.files.filter((f) => f.status === "ready");
+  if (draft.method === "phonebook") {
+    if (!draft.phonebook.groupIds.length) add("recipients", V.groupsRequired);
+  } else if (!draft.files.length) add("recipients", draft.method === "copypaste" ? V.pasteRequired : V.filesRequired);
+  else if (ready.length !== draft.files.length) add("recipients", V.filesBusy);
+  else {
+    ready.filter((f) => f.recipientColumn === null).forEach((f) => add("recipients", V.recipientColumnRequired(f.name)));
+    if (!draft.counts) add("recipients", V.processRequired);
+    else if (validCountOf(draft) === 0) add("recipients", V.noValidNumbers);
+  }
+
+  // Phonebook has no columns: variables use fixed text.
+  const hasPrimary = draft.method !== "phonebook" && !!primaryFile(draft);
+  draft.template.slots.forEach((slot, i) => {
+    if (!slot.variable) return;
+    const v = draft.variables[i];
+    const filled = v && (v.mode === "static" ? v.value.trim() !== "" : hasPrimary && v.column !== null);
+    if (!filled) add("variables", V.variableRequired(slot.variable));
+  });
+
+  if (!draft.schedule.startNow) {
+    const at = fromLocalDateTime(draft.schedule.time);
+    if (!at) add("schedule", V.scheduleRequired);
+    else if (at.getTime() <= now.getTime()) add("schedule", V.schedulePast);
+  }
+  return issues;
+}

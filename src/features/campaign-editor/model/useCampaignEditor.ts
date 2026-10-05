@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useState } from "react";
+import { CAMPAIGN_EDITOR_TEXT as T, CAMPAIGN_VALIDATION_TEXT as V } from "@/shared/config/constants";
+import { isApiError } from "@/shared/api/core";
+import { useCampaignDetail, useCheckCampaignName, useSaveCampaign, useScheduleCampaign } from "@/shared/api/campaign";
+import { CURRENT_TUC_ID, getUpdateBy } from "@/shared/config/session";
+import {
+  campaignDraftActions as A,
+  createInitialCampaignDraft,
+  useCampaignDraft,
+  useCampaignDraftDispatch,
+  useToast,
+  type CampaignEditorMode,
+} from "@/shared/slices";
+import {
+  CAMPAIGN_CHANNELS,
+  CAMPAIGN_NAME_MIN,
+  buildCampaignUpdateRequest,
+  defaultCampaignTitle,
+  draftFromDetail,
+  isTitleConfirmed,
+  validateCampaign,
+  type CampaignIssue,
+} from "@/entities/campaign";
+import { useCampaignFiles } from "./useCampaignFiles";
+import { useCampaignSender } from "./useCampaignSender";
+
+export interface CampaignEditorTarget {
+  mode: CampaignEditorMode;
+  /** The campaign to edit, or the new campaign a clone created. */
+  campaignId: string | null;
+}
+
+export type NameStatus = "idle" | "checking" | "taken" | "error";
+
+/**
+ * One editor for create, edit and clone. The draft lives in Redux: create starts empty,
+ * edit / clone read GET campaigns/{id} into it. Every request is built from it.
+ */
+export function useCampaignEditor(target: CampaignEditorTarget, onDone: () => void) {
+  const draft = useCampaignDraft();
+  const dispatch = useCampaignDraftDispatch();
+  const toast = useToast();
+  const sender = useCampaignSender();
+  const files = useCampaignFiles(sender.channelId);
+  const detail = useCampaignDetail(target.mode === "create" ? null : target.campaignId);
+  const checkName = useCheckCampaignName();
+  const save = useSaveCampaign();
+  const schedule = useScheduleCampaign();
+  const [nameStatus, setNameStatus] = useState<NameStatus>("idle");
+  // After the first Launch attempt the issues follow the draft live, so each fix clears its own message.
+  const [showIssues, setShowIssues] = useState(false);
+  const issues = useMemo<CampaignIssue[]>(() => (showIssues ? validateCampaign(draft) : []), [showIssues, draft]);
+  const [confirmLaunch, setConfirmLaunch] = useState(false);
+
+  // Start the session: empty for create, the saved campaign for edit / clone. Cleared on close.
+  useEffect(() => {
+    // New campaign: prefilled title and the first channel, like warcs.
+    if (target.mode === "create") dispatch(A.draftStarted({ ...createInitialCampaignDraft("create"), title: defaultCampaignTitle(), channel: CAMPAIGN_CHANNELS[0] }));
+    return () => {
+      dispatch(A.draftCleared());
+    };
+  }, [target.mode, dispatch]);
+  useEffect(() => {
+    if (target.mode !== "create" && detail.data) dispatch(A.draftStarted(draftFromDetail(detail.data, target.mode)));
+  }, [target.mode, detail.data, dispatch]);
+
+  const isSaved = target.mode !== "create";
+  const nameLocked = isSaved;
+  const channelLocked = isSaved || draft.files.length > 0;
+
+  const title = draft.title.trim();
+  const titleConfirmed = isTitleConfirmed(draft);
+
+  /** The "Check" button (warcs): a free title gives the campaign its id and unlocks the sections. */
+  const checkTitle = async () => {
+    if (nameLocked || title.length < CAMPAIGN_NAME_MIN || titleConfirmed) return;
+    setNameStatus("checking");
+    try {
+      const response = await checkName.mutateAsync({ id: draft.campaignId ?? "", title, tuc_id: CURRENT_TUC_ID });
+      if (response.already_exists) return setNameStatus("taken");
+      dispatch(A.titleConfirmed({ title, campaignId: response.campaign_id }));
+      setNameStatus("idle");
+      toast.success(T.nameFree);
+    } catch {
+      setNameStatus("error");
+      toast.error(T.nameCheckFailed);
+    }
+  };
+
+  // Typing again clears the old "taken" result.
+  useEffect(() => setNameStatus((s) => (s === "taken" ? "idle" : s)), [draft.title]);
+
+  // Only "taken" is shown under the field; length rules are explained by the Check button's tooltip.
+  const nameError = nameStatus === "taken" ? V.nameTaken : undefined;
+
+  const send = async (launch: boolean) => {
+    if (!draft.campaignId || sender.channelId === undefined) return;
+    const request = buildCampaignUpdateRequest(draft, { channelId: sender.channelId, tucId: CURRENT_TUC_ID, updateBy: getUpdateBy() });
+    try {
+      await save.mutateAsync({ request, launch });
+    } catch (error) {
+      toast.error(isApiError(error) ? error.message : T.saveFailed);
+      return;
+    }
+    if (!launch) {
+      toast.success(T.saved);
+      return onDone();
+    }
+    try {
+      await schedule.mutateAsync({ tucId: CURRENT_TUC_ID, campaignId: draft.campaignId });
+      toast.success(T.launched);
+      onDone();
+    } catch (error) {
+      toast.error(isApiError(error) ? error.message : T.launchFailed);
+    }
+  };
+
+  const requestLaunch = () => {
+    const found = validateCampaign(draft);
+    setShowIssues(true);
+    if (found.length) return void toast.error(T.fixErrors(found.length));
+    setConfirmLaunch(true);
+  };
+
+  return {
+    target,
+    draft,
+    dispatch,
+    sender,
+    files,
+    isLoading: target.mode !== "create" && (detail.isPending || draft.campaignId !== target.campaignId),
+    loadFailed: detail.isError,
+    nameStatus,
+    nameError,
+    nameLocked,
+    channelLocked,
+    checkTitle,
+    titleConfirmed,
+    /** Until the title is checked every section stays closed and locked (warcs). */
+    sectionsLocked: !titleConfirmed,
+    canCheckTitle: !nameLocked && !titleConfirmed && title.length >= CAMPAIGN_NAME_MIN,
+    issues,
+    issuesOf: (section: CampaignIssue["section"]) => issues.filter((i) => i.section === section).map((i) => i.message),
+    canSaveDraft: isTitleConfirmed(draft) && sender.channelId !== undefined,
+    isSaving: save.isPending || schedule.isPending,
+    saveDraft: () => void send(false),
+    requestLaunch,
+    confirmLaunch,
+    closeLaunch: () => setConfirmLaunch(false),
+    launch: () => {
+      setConfirmLaunch(false);
+      void send(true);
+    },
+  };
+}
+
+export type CampaignEditorState = ReturnType<typeof useCampaignEditor>;

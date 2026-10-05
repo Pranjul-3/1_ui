@@ -68,7 +68,8 @@ export async function httpRequest({ method, path, query, body, headers, signal, 
   signal?.addEventListener("abort", onCallerAbort);
 
   try {
-    const isForm = body instanceof FormData;
+    // FormData and raw files (Blob) go as they are; anything else is JSON.
+    const isForm = body instanceof FormData || body instanceof Blob;
     const response = await fetch(url, {
       method,
       signal: controller.signal,
@@ -78,7 +79,7 @@ export async function httpRequest({ method, path, query, body, headers, signal, 
         ...defaultHeaders(),
         ...headers,
       },
-      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? (body as BodyInit) : JSON.stringify(body),
     });
     const data = await readBody(response);
     if (!response.ok) {

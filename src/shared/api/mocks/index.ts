@@ -6,3 +6,4 @@
 import "./whatsapp.mocks";
 import "./rcs.mocks";
 import "./waTemplate.mocks";
+import "./campaign.mocks";

@@ -222,6 +222,13 @@ export const rcsMockDb = {
     return business;
   },
 
+  /** Templates of a sender profile + message type (lower-case name), with their status (campaign template list). */
+  forSender(profile: string, messageType: string): Array<{ detail: RcsTemplateDetail; status: string }> {
+    return [...templates.values()]
+      .filter((t) => t.detail.sender_profile === profile && t.detail.message_type === messageType)
+      .map((t) => ({ detail: t.detail, status: t.status }));
+  },
+
   getTemplate(id: number): RcsTemplateDetail {
     return templates.get(id)?.detail ?? mockError(404, T.templateNotFound(id));
   },

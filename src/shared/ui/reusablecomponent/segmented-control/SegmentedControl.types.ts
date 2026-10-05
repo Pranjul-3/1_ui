@@ -16,7 +16,7 @@ export interface SegmentedControlProps<TValue extends string> {
   onChange: (value: TValue) => void;
   /** Accessible name of the group. */
   ariaLabel: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
   className?: string;
 }

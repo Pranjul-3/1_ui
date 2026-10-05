@@ -98,11 +98,11 @@ export function useTextField(props: TextFieldProps) {
       const result = await action.onClick(value);
       if (!isMounted.current) return;
       if (result === false) throw new Error(action.failMessage ?? TEXT_FIELD_TEXT.actionFailed);
-      setActionState("success");
+      setActionState(action.showResult === false ? "idle" : "success");
       action.onSuccess?.(value);
     } catch (err) {
       if (!isMounted.current) return;
-      setActionState("fail");
+      setActionState(action.showResult === false ? "idle" : "fail");
       action.onFail?.(err);
     }
   };

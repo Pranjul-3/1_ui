@@ -355,19 +355,9 @@
   align-self: flex-start;
 }
 
+// Panel chrome comes from the shared Popover; only the inner spacing here.
 .addMenu {
-  position: fixed;
-  z-index: 1100;
-  display: flex;
-  flex-direction: column;
-  width: 280px;
-  max-width: calc(100vw - 16px);
   padding: 6px;
-  overflow-y: auto;
-  border: 1px solid t.$gray-200;
-  border-radius: t.$radius;
-  background: t.$white;
-  box-shadow: t.$shadow-lg;
 }
 
 .addMenuGroup {

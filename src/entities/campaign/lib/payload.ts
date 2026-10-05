@@ -1,0 +1,169 @@
+import type {
+  CampaignHeaderMapping,
+  CampaignPayload,
+  CampaignRecipients,
+  CampaignSchedule,
+  CampaignSender,
+  CampaignUpdateRequest,
+  CampaignVariable,
+  CampaignVariableValue,
+} from "@/shared/api/campaign";
+import type { CampaignDraftState, CampaignDraftVariable } from "@/shared/slices";
+import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
+import { primaryFile, START_NOW_DELAY_MS, validCountOf } from "./rules";
+
+// Redux draft → the exact request warcs sends (features/campaign/lib/payloadCreator + updateCampaign).
+
+export interface CampaignRequestContext {
+  /** Numeric channel id from GET channels. */
+  channelId: number;
+  tucId: number;
+  updateBy: string;
+  userName?: string;
+  /** Injected for tests; defaults to the current time. */
+  now?: Date;
+}
+
+function senderOf(draft: CampaignDraftState): CampaignSender {
+  const { sender } = draft;
+  if (draft.channel === "whatsapp") {
+    return { waba_id: sender.wabaId ?? "", phone_numbers: sender.phoneNumbers, number_pool_id: null, is_number_pool: false };
+  }
+  return { message_type_id: sender.messageTypeId !== null ? String(sender.messageTypeId) : "", sender_profile: sender.profileName ?? "", is_sender_pool: false };
+}
+
+/** Primary file first with every column; other files with only their mapped columns (warcs header_mapping). */
+function headerMappingOf(draft: CampaignDraftState): CampaignHeaderMapping[] {
+  const primary = primaryFile(draft);
+  if (!primary) return [];
+  const others = draft.files
+    .filter((f) => !f.isPrimary)
+    .map<CampaignHeaderMapping>((file) => ({
+      file_name: file.name,
+      is_primary: false,
+      recipient_column_number: file.recipientColumn ?? 0,
+      columns: file.mapping.flatMap((source, primaryIndex) =>
+        source === null ? [] : [{ column_name: file.columns[source] ?? "", primary_file_index: primaryIndex, index: source }],
+      ),
+    }));
+  return [
+    {
+      file_name: primary.name,
+      is_primary: true,
+      recipient_column_number: primary.recipientColumn ?? 0,
+      columns: primary.columns.map((column_name, index) => ({ column_name, primary_file_index: index, index })),
+    },
+    ...others,
+  ];
+}
+
+/** Upload / Copy Paste send their files + header mapping; Phonebook sends the groups (warcs payloadCreator). */
+function recipientsOf(draft: CampaignDraftState): CampaignRecipients {
+  const common = {
+    input_method: draft.method,
+    use_default_country_code: draft.options.useDefaultCountryCode,
+    country_code: draft.options.countryCode,
+  };
+  const tail = { exclude_numbers_files: [], exclude_numbers: false, remove_duplicates: draft.options.removeDuplicates };
+  if (draft.method === "phonebook") {
+    return {
+      ...common,
+      phonebook_group: draft.phonebook.groupIds,
+      phonebook_list: [],
+      phonebook_group_names: draft.phonebook.groupNames,
+      phonebook_group_count: draft.phonebook.count,
+      ...tail,
+    };
+  }
+  return {
+    ...common,
+    uploaded_files: draft.files
+      .filter((f) => f.status === "ready")
+      .map((f) => ({
+        id: f.id,
+        name: f.name,
+        file_size: f.size,
+        file_type: f.type,
+        upload_status: "completed",
+        upload_progress: 100,
+        is_primary: f.isPrimary,
+        total_lines: f.totalLines,
+      })),
+    header_mapping: headerMappingOf(draft),
+    ...tail,
+  };
+}
+
+/** Numbers the single batch sends: processed valid numbers, or the phonebook total. */
+export const recipientCountOf = (draft: CampaignDraftState) => (draft.method === "phonebook" ? draft.phonebook.count : validCountOf(draft));
+
+function valueOf(variable: CampaignDraftVariable | undefined, primaryColumns: string[]): CampaignVariableValue | undefined {
+  if (!variable) return undefined;
+  if (variable.mode === "static") return variable.value.trim() ? { type: "static", variable_value: variable.value, primary_file_index: -1 } : undefined;
+  if (variable.column === null) return undefined;
+  return { type: "dynamic", variable_value: primaryColumns[variable.column] ?? "", primary_file_index: variable.column };
+}
+
+/** Every slot of the template, with its value when the user filled it (unnamed slots are sent as they are). */
+function variablesOf(draft: CampaignDraftState): CampaignVariable[] {
+  const columns = primaryFile(draft)?.columns ?? [];
+  return draft.template.slots.map((slot, i) => {
+    const value = slot.variable ? valueOf(draft.variables[i], columns) : undefined;
+    return value ? { ...slot, value } : { ...slot };
+  });
+}
+
+function scheduleOf(draft: CampaignDraftState, now: Date): CampaignSchedule {
+  // The time is picked in the browser's own time; the backend gets UTC plus the browser's zone name.
+  const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (draft.schedule.startNow) {
+    return { start_immediately: true, schedule_time: new Date(now.getTime() + START_NOW_DELAY_MS).toISOString(), is_recurring: false, time_zone };
+  }
+  const at = fromLocalDateTime(draft.schedule.time);
+  return { start_immediately: false, schedule_time: at ? at.toISOString() : "", is_recurring: false, time_zone };
+}
+
+export function buildCampaignPayload(draft: CampaignDraftState, ctx: CampaignRequestContext): CampaignPayload {
+  const now = ctx.now ?? new Date();
+  return {
+    campaign_id: draft.campaignId ?? "",
+    channel_id: String(ctx.channelId),
+    title: draft.title.trim(),
+    sender: senderOf(draft),
+    recipients: recipientsOf(draft),
+    template: {
+      template_id: draft.template.id ?? "",
+      template_name: draft.template.name,
+      channel: draft.channel ?? "",
+      variables: variablesOf(draft),
+    },
+    // One batch with every valid number (warcs default when batching is not configured).
+    batches: [
+      { batch_index: 1, batch_name: "batch1", batch_size: recipientCountOf(draft), batch_schedule_interval: "00:00:00", batches_type: "initial", method: "all" },
+    ],
+    campaign_schedule: scheduleOf(draft, now),
+    settings: {
+      url_shortener: { enabled: false, domain: "", track_location: false, place_holders: [] },
+      expiry: { enabled: false, ttl: "", expireTime: "" },
+    },
+    preview: { enabled: false },
+    test: { enabled: false, numbers: [], variables: [], direct_send_variables: [] },
+    estimate: { enabled: false },
+    is_direct_send: false,
+  };
+}
+
+/** PUT campaigns/{id} body (warcs updateCampaign adds these fields around the payload). */
+export function buildCampaignUpdateRequest(draft: CampaignDraftState, ctx: CampaignRequestContext): CampaignUpdateRequest {
+  const now = (ctx.now ?? new Date()).toISOString();
+  return {
+    ...buildCampaignPayload(draft, ctx),
+    campaign_status: "Draft",
+    updated_on: now,
+    created_on: now,
+    update_by: ctx.updateBy,
+    tuc_id: ctx.tucId,
+    tenant_id: ctx.tucId,
+    aux_data: { tuc_username: ctx.userName },
+  };
+}

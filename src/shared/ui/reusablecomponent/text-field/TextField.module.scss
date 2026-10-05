@@ -51,6 +51,26 @@
   }
 }
 
+// Field with a bottom bar: the bar wraps onto its own line inside the border, edge to edge.
+.attached {
+  flex-wrap: wrap;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.bottomBar {
+  display: flex;
+  flex: 0 0 calc(100% + 18px);
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  // Cancel the field's side padding (12px left, 6px right) so the bar reaches both borders.
+  margin: 8px -6px 0 -12px;
+  padding: 4px 6px 4px 12px;
+  border-top: 1px solid t.$gray-200;
+  background: t.$gray-50;
+}
+
 .textbox {
   align-items: flex-start;
   padding-top: 8px;

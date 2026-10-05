@@ -1,11 +1,21 @@
-import type { RouteObject } from "react-router";
+import { Outlet, type RouteObject } from "react-router";
 import { NAV_LABELS } from "@/shared/config/constants";
 import { ROUTE_PATHS, type RouteHandle } from "@/shared/config/navigation";
+
+// Same shape as the template routes: the list, then create / edit / clone pages ("Campaign › Create").
+const loadEditor = (name: "CampaignCreatePage" | "CampaignEditPage" | "CampaignClonePage") => () =>
+  import("@/pages/campaign-editor").then((m) => ({ Component: m[name] }));
 
 export const campaignRoutes: RouteObject[] = [
   {
     path: ROUTE_PATHS.campaign,
-    lazy: () => import("@/pages/campaign").then((m) => ({ Component: m.CampaignPage })),
+    element: <Outlet />,
     handle: { breadcrumb: NAV_LABELS.campaign } satisfies RouteHandle,
+    children: [
+      { index: true, lazy: () => import("@/pages/campaign").then((m) => ({ Component: m.CampaignPage })) },
+      { path: ROUTE_PATHS.campaignCreate, lazy: loadEditor("CampaignCreatePage"), handle: { breadcrumb: NAV_LABELS.campaignCreate } satisfies RouteHandle },
+      { path: ROUTE_PATHS.campaignEdit, lazy: loadEditor("CampaignEditPage"), handle: { breadcrumb: NAV_LABELS.campaignEdit } satisfies RouteHandle },
+      { path: ROUTE_PATHS.campaignClone, lazy: loadEditor("CampaignClonePage"), handle: { breadcrumb: NAV_LABELS.campaignClone } satisfies RouteHandle },
+    ],
   },
 ];

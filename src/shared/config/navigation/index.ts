@@ -1,4 +1,4 @@
-export { ROUTE_PATHS, DEFAULT_ROUTE, rcsTemplateEditPath, waTemplateEditPath, type RoutePath } from "./routePaths";
+export { ROUTE_PATHS, DEFAULT_ROUTE, campaignClonePath, campaignEditPath, rcsTemplateEditPath, waTemplateEditPath, type RoutePath } from "./routePaths";
 export { NAVIGATION_TREE } from "./navigationTree";
 export { resolveNavigation, isPathWithin } from "./resolveNavigation";
 export type { ActiveNavigation, NavItem, NavTab } from "./navigation.types";

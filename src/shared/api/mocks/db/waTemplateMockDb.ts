@@ -250,6 +250,11 @@ export const waTemplateMockDb = {
     return { page_details: { pageNo: req.page_no, limit: req.limit, total_count: items.length }, data: items.slice(start, start + req.limit) };
   },
 
+  /** Every template of a WABA with its status (campaign template list). */
+  forBot(botId: string): Array<{ detail: WaTemplateDetail; status: WaTemplateStatus }> {
+    return [...templates.values()].filter((t) => t.detail.bot_id === botId).map((t) => ({ detail: t.detail, status: t.status }));
+  },
+
   get(id: number): WaTemplateDetail {
     const found = templates.get(id);
     if (!found) return mockError(404, T.notFound(id));

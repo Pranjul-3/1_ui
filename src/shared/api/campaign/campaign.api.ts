@@ -1,0 +1,138 @@
+import { defineEndpoint } from "../core";
+import type {
+  CampaignActionParams,
+  CampaignCloneParams,
+  CampaignDeleteRequest,
+  CampaignDetail,
+  CampaignFileParams,
+  CampaignFileRef,
+  CampaignFileType,
+  CampaignFileUploadResponse,
+  CampaignMessageResponse,
+  CampaignNameCheckRequest,
+  CampaignNameCheckResponse,
+  CampaignProcessingRequest,
+  CampaignProcessingResponse,
+  CampaignTemplatesResponse,
+  CampaignUpdateRequest,
+  PhonebookGroup,
+  PhonebookGroupCount,
+} from "./campaign.types";
+
+// Real warcs paths (one backend for everything). Dummy responses: shared/api/mocks/campaign.mocks.ts.
+
+const enc = encodeURIComponent;
+
+/** GET campaigns/{tucId}/{status} ("All" = every campaign). */
+export const CAMPAIGN_LIST_ENDPOINT = defineEndpoint<CampaignDetail[], undefined, { tucId: number; status: string }>({
+  key: "campaignList",
+  method: "GET",
+  path: ({ tucId, status }) => `campaigns/${tucId}/${status}`,
+  parse: (raw) => (Array.isArray(raw) ? (raw as CampaignDetail[]) : []),
+});
+
+/** GET campaigns/{id} (edit and clone read the campaign from here). */
+export const CAMPAIGN_BY_ID_ENDPOINT = defineEndpoint<CampaignDetail, undefined, { id: string }>({
+  key: "campaignById",
+  method: "GET",
+  path: ({ id }) => `campaigns/${id}`,
+});
+
+/** POST campaigns/check_unqiue_name (sic): a free name gives the campaign its id. */
+export const CAMPAIGN_NAME_CHECK_ENDPOINT = defineEndpoint<CampaignNameCheckResponse, CampaignNameCheckRequest>({
+  key: "campaignNameCheck",
+  method: "POST",
+  path: () => "campaigns/check_unqiue_name",
+});
+
+/** PUT campaigns/{id}: saves the whole campaign (create and edit). */
+export const CAMPAIGN_UPDATE_ENDPOINT = defineEndpoint<CampaignMessageResponse, CampaignUpdateRequest, { id: string }>({
+  key: "campaignUpdate",
+  method: "PUT",
+  path: ({ id }) => `campaigns/${id}`,
+});
+
+/** GET campaign/schedule/{tucId}/{campaignId}: starts a launched campaign. */
+export const CAMPAIGN_SCHEDULE_ENDPOINT = defineEndpoint<CampaignMessageResponse, undefined, CampaignActionParams>({
+  key: "campaignSchedule",
+  method: "GET",
+  path: ({ tucId, campaignId }) => `campaign/schedule/${tucId}/${campaignId}`,
+});
+
+/** DELETE campaigns/delete */
+export const CAMPAIGN_DELETE_ENDPOINT = defineEndpoint<CampaignMessageResponse, CampaignDeleteRequest>({
+  key: "campaignDelete",
+  method: "DELETE",
+  path: () => "campaigns/delete",
+});
+
+/** GET clone/start/{tucId}/{sourceId}/{newId}: copies a campaign (and its files) to the new id. */
+export const CAMPAIGN_CLONE_ENDPOINT = defineEndpoint<CampaignMessageResponse, undefined, CampaignCloneParams>({
+  key: "campaignClone",
+  method: "GET",
+  path: ({ tucId, sourceId, newId }) => `clone/start/${tucId}/${sourceId}/${newId}`,
+});
+
+/* ---------- files ---------- */
+
+/** POST file/upload/...: the raw file is the body (application/octet-stream). */
+export const CAMPAIGN_FILE_UPLOAD_ENDPOINT = defineEndpoint<CampaignFileUploadResponse, File, CampaignFileParams>({
+  key: "campaignFileUpload",
+  method: "POST",
+  path: (p) => `file/upload/${p.fileType}/${p.isPrimary}/${p.tucId}/${p.campaignId}/${enc(p.fileName)}/${p.channelId}`,
+  encode: (file) => file,
+});
+
+/** GET file/set_primary/{tucId}/{campaignId}/{fileName} */
+export const CAMPAIGN_FILE_PRIMARY_ENDPOINT = defineEndpoint<CampaignMessageResponse, undefined, CampaignFileRef>({
+  key: "campaignFilePrimary",
+  method: "GET",
+  path: (p) => `file/set_primary/${p.tucId}/${p.campaignId}/${enc(p.fileName)}`,
+});
+
+/** DELETE file/remove/{fileType}/{tucId}/{campaignId}/{fileName} */
+export const CAMPAIGN_FILE_REMOVE_ENDPOINT = defineEndpoint<CampaignMessageResponse, undefined, CampaignFileRef & { fileType: CampaignFileType }>({
+  key: "campaignFileRemove",
+  method: "DELETE",
+  path: (p) => `file/remove/${p.fileType}/${p.tucId}/${p.campaignId}/${enc(p.fileName)}`,
+});
+
+/** POST file/start_processing: counts valid / excluded numbers per file. */
+export const CAMPAIGN_FILE_PROCESS_ENDPOINT = defineEndpoint<CampaignProcessingResponse, CampaignProcessingRequest>({
+  key: "campaignFileProcess",
+  method: "POST",
+  path: () => "file/start_processing",
+});
+
+/* ---------- templates ---------- */
+
+/** GET templates/bot/{wabaId}/channel/{channelId} (WhatsApp). */
+export const CAMPAIGN_WA_TEMPLATES_ENDPOINT = defineEndpoint<CampaignTemplatesResponse, undefined, { wabaId: string; channelId: number }>({
+  key: "campaignWaTemplates",
+  method: "GET",
+  path: ({ wabaId, channelId }) => `templates/bot/${wabaId}/channel/${channelId}`,
+});
+
+/** GET templates/tuc/{tucId}/sender_profile/{profile}/msg_type/{messageType} (RCS). */
+export const CAMPAIGN_RCS_TEMPLATES_ENDPOINT = defineEndpoint<CampaignTemplatesResponse, undefined, { tucId: number; profile: string; messageType: string }>({
+  key: "campaignRcsTemplates",
+  method: "GET",
+  path: ({ tucId, profile, messageType }) => `templates/tuc/${tucId}/sender_profile/${enc(profile)}/msg_type/${enc(messageType)}`,
+});
+
+/* ---------- phonebook ---------- */
+
+/** GET groups/tucId/{tucId}/phonebookGroups */
+export const PHONEBOOK_GROUPS_ENDPOINT = defineEndpoint<PhonebookGroup[], undefined, { tucId: number }>({
+  key: "phonebookGroups",
+  method: "GET",
+  path: ({ tucId }) => `groups/tucId/${tucId}/phonebookGroups`,
+  parse: (raw) => (Array.isArray(raw) ? (raw as PhonebookGroup[]) : []),
+});
+
+/** GET getCount/{groupId}: contacts in one group. */
+export const PHONEBOOK_GROUP_COUNT_ENDPOINT = defineEndpoint<PhonebookGroupCount, undefined, { groupId: number }>({
+  key: "phonebookGroupCount",
+  method: "GET",
+  path: ({ groupId }) => `getCount/${groupId}`,
+});

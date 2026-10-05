@@ -22,6 +22,11 @@ export interface TextFieldAction {
   onClick: (value: string) => void | boolean | Promise<void | boolean>;
   onSuccess?: (value: string) => void;
   onFail?: (error: unknown) => void;
+  /**
+   * Default `true`: after running, the button and field show success / failure (green tick or error).
+   * `false`: they go back to normal; the caller reports the result itself (e.g. with a toast).
+   */
+  showResult?: boolean;
   /** Message shown under the field after success / failure. */
   successMessage?: string;
   failMessage?: string;
@@ -71,6 +76,8 @@ interface TextFieldBaseProps {
 
   onEnter?: (value: string) => void;
   onBlur?: () => void;
+  /** Strip joined to the bottom edge of the field (shared border), e.g. a count and buttons. */
+  bottomBar?: ReactNode;
   onFocus?: () => void;
   /** Escape pressed (e.g. close a suggestion list). */
   onEscape?: () => void;

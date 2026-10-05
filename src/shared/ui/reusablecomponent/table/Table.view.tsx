@@ -20,7 +20,8 @@ export function TableView<TData>({ table }: TableViewProps<TData>) {
 
   return (
     <div className={cx(styles.root, props.className)}>
-      <TableToolbar table={table} />
+      {/* No empty toolbar strip when the table has no search / filter / download / extra content. */}
+      {(ui.showSearchInput || ui.showFilterButton || ui.showDownloadButton || props.toolbarContent || props.selectionActions) && <TableToolbar table={table} />}
 
       <div className={styles.layout}>
         <div className={styles.main} style={props.style}>

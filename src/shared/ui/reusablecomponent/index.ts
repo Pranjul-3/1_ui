@@ -1,4 +1,5 @@
 // Reusable UI kit. Import from here: `import { Button, Dropdown } from "@/shared/ui/reusablecomponent";`
+export * from "./accordion";
 export * from "./breadcrumb";
 export * from "./button";
 export * from "./checkbox";
@@ -13,6 +14,7 @@ export * from "./file-upload";
 export * from "./image-cropper";
 export * from "./modal";
 export * from "./phone-input";
+export * from "./popover";
 export * from "./radio-group";
 export * from "./segmented-control";
 export * from "./table";

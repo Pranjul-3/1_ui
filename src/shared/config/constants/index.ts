@@ -8,3 +8,4 @@ export * from "./mock.constants";
 export * from "./whatsapp.constants";
 export * from "./rcs.constants";
 export * from "./wa-template.constants";
+export * from "./campaign.constants";

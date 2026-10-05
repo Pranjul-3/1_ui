@@ -1,0 +1,374 @@
+@use "@/shared/styles/tokens" as t;
+
+/* ---------- included files ---------- */
+.included {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.includedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.includedTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: t.$gray-700;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// One card per file.
+.strips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  transition: border-color t.$transition, box-shadow t.$transition;
+
+  &:hover {
+    border-color: t.$gray-300;
+    box-shadow: t.$shadow-sm;
+  }
+  &[data-status="failed"] {
+    border-color: rgba(t.$danger, 0.4);
+  }
+}
+
+// Fixed columns (badge | name | recipient column | actions) so every file lines up the same,
+// whatever actions a row has.
+.stripRow {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 170px 76px auto;
+  align-items: center;
+  gap: 10px;
+
+  @include t.below-sm {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+
+    .stripColumn {
+      grid-column: 1 / 3;
+      grid-row: 2;
+    }
+    .mapSlot {
+      grid-column: 3;
+      grid-row: 2;
+    }
+  }
+}
+
+// File-type symbol: page icon with a coloured label (CSV blue, XLS green, TXT grey).
+.badge {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 30px;
+  height: 34px;
+  align-items: flex-start;
+  justify-content: center;
+  --kind: #2f5aa8;
+  color: var(--kind);
+
+  &[data-kind="xlsx"] {
+    --kind: #2e8b3e;
+  }
+  &[data-kind="txt"],
+  &[data-kind="other"] {
+    --kind: #6b7280;
+  }
+}
+
+.badgeLabel {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--kind);
+  transform: translateX(-50%);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 12px;
+  color: t.$white;
+}
+
+.stripText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.stripName {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  color: t.$gray-700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stripMeta {
+  overflow: hidden;
+  font-size: 10.5px;
+  color: t.$gray-400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  [data-status="failed"] & {
+    color: t.$danger;
+  }
+}
+
+// Recipient column picker (phone icon on the value). The tooltip wrapper is stretched to the slot.
+.stripColumn {
+  display: flex;
+  min-width: 0;
+
+  > span {
+    display: flex;
+    width: 100%;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+}
+
+.phoneIcon {
+  flex-shrink: 0;
+  color: t.$brand;
+}
+
+/* ---------- action group: primary | preview | delete ---------- */
+// Right-aligned in its fixed column; the slots keep their place (see .actionSlot).
+.actionGroup {
+  display: inline-flex;
+  justify-self: end;
+  align-items: center;
+  height: 32px;
+  padding: 0 3px;
+  border: 1px solid t.$gray-200;
+  border-radius: 999px;
+  background: t.$gray-50;
+}
+
+.actionDivider {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: t.$gray-200;
+}
+
+// Shared Button (ghost, icon-only) sized for the pill; grey until hovered, delete turns red.
+.actionGroup .actionBtn {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  color: t.$gray-500;
+
+  &:hover:not(:disabled) {
+    background: t.$white;
+    color: t.$gray-800;
+    box-shadow: t.$shadow-sm;
+  }
+  &[data-tone="danger"]:hover:not(:disabled) {
+    color: t.$danger;
+  }
+}
+
+// The primary file's marker: a filled brand circle (icon only) in place of the button.
+.primaryMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: t.$brand;
+  color: t.$white;
+}
+
+.mapSlot {
+  display: flex;
+  justify-content: center;
+}
+
+// Same size as the mapping button, brand tint.
+.primaryTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid t.$brand-border;
+  border-radius: 999px;
+  background: t.$brand-tint;
+  font-size: 11px;
+  font-weight: 600;
+  color: t.$brand;
+}
+
+/* ---------- upload bar (only while uploading) ---------- */
+.progress {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: t.$gray-100;
+
+  > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #7aa2f0, #2f5bd3);
+    animation: slide 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress > span {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* ---------- header mapping: button in the action group + floating panel ---------- */
+// Shared Button (outline, xs, pill) tinted by state: amber until every column is matched, then green.
+.mapSlot .mapButton {
+  min-width: 56px;
+  border-color: rgba(t.$warning, 0.45);
+  background: rgba(t.$warning, 0.06);
+  color: t.$warning;
+
+  &[data-complete] {
+    border-color: rgba(t.$success, 0.45);
+    background: rgba(t.$success, 0.06);
+    color: t.$success;
+  }
+}
+
+.mapPanelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid t.$gray-100;
+  background: t.$gray-50;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: t.$gray-700;
+  }
+  small {
+    font-size: 11px;
+    color: t.$gray-500;
+  }
+}
+
+.mapRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+}
+
+.mapRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px minmax(0, 0.8fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.mapArrow {
+  color: t.$gray-400;
+}
+
+.mapRow[data-locked] {
+  padding: 2px 0;
+  border-radius: 6px;
+}
+
+.mapTarget {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  color: t.$gray-600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+/* ---------- preview modal ---------- */
+.previewTotal {
+  margin: 0 0 0 auto;
+  font-size: 13px;
+  color: t.$gray-500;
+
+  strong {
+    color: t.$gray-700;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: t.$gray-500;
+}

@@ -12,6 +12,10 @@ export const ROUTE_PATHS = {
   /** Route pattern; build real links with `waTemplateEditPath(id)`. */
   templateWhatsappEdit: "/template/whatsapp/:id/edit",
   campaign: "/campaign",
+  campaignCreate: "/campaign/create",
+  /** Route patterns; build real links with `campaignEditPath(id)` / `campaignClonePath(id)`. */
+  campaignEdit: "/campaign/:id/edit",
+  campaignClone: "/campaign/:id/clone",
 } as const;
 
 export type RoutePath = (typeof ROUTE_PATHS)[keyof typeof ROUTE_PATHS];
@@ -21,3 +25,5 @@ export const rcsTemplateEditPath = (id: number | string) => ROUTE_PATHS.template
 /** First page a user lands on. */
 export const DEFAULT_ROUTE = ROUTE_PATHS.embeddedSignup;
 export const waTemplateEditPath = (id: number | string) => ROUTE_PATHS.templateWhatsappEdit.replace(":id", String(id));
+export const campaignEditPath = (id: string) => ROUTE_PATHS.campaignEdit.replace(":id", encodeURIComponent(id));
+export const campaignClonePath = (id: string) => ROUTE_PATHS.campaignClone.replace(":id", encodeURIComponent(id));

@@ -1,0 +1,416 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+// Sticky action bar at the bottom of the page (same as the template editors).
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 12px 0 0;
+  background: t.$gray-50;
+}
+
+// Form | sticky template preview (stacks under 1100px, like the template editors).
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 20px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - #{t.$app-bar-height} - 150px);
+  max-height: 820px;
+  min-height: 520px;
+  padding: 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: linear-gradient(180deg, t.$white, t.$gray-50);
+
+  @media (max-width: 1100px) {
+    position: static;
+    order: -1;
+    height: 600px;
+  }
+}
+
+.preview {
+  flex: 1;
+  min-height: 0;
+}
+
+.previewEmpty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.previewTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: t.$gray-900;
+}
+
+.previewPlaceholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  border: 1px dashed t.$gray-300;
+  border-radius: 28px;
+  text-align: center;
+  color: t.$gray-400;
+
+  p {
+    margin: 0;
+    max-width: 220px;
+    font-size: 13px;
+    color: t.$gray-500;
+  }
+}
+
+// Title + channel card above the accordions.
+.titleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid t.$brand-border;
+  border-radius: t.$radius;
+  // Ultra-light brand wash fading to white.
+  background: linear-gradient(135deg, rgba(t.$brand, 0.06) 0%, rgba(t.$brand, 0.02) 55%, t.$white 100%);
+
+  &[data-invalid] {
+    border-color: t.$danger;
+  }
+
+  @include t.below-sm {
+    padding: 12px;
+  }
+}
+
+.state {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  color: t.$gray-500;
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px 8px 26px;
+  border-radius: 6px;
+  background: #fef2f2;
+  font-size: 12px;
+  color: #991b1b;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: t.$gray-50;
+  font-size: 13px;
+  color: t.$gray-600;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+
+  @include t.below-sm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+/* ---------- files ---------- */
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+
+  &[data-primary] {
+    border-color: t.$brand-border;
+    background: t.$brand-tint;
+  }
+}
+
+.fileHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fileIndex {
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$gray-500;
+}
+
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileMeta {
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed t.$gray-300;
+}
+
+.mappingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+
+  @include t.below-sm {
+    grid-template-columns: minmax(0, 1fr);
+
+    > :nth-child(2) {
+      display: none;
+    }
+  }
+}
+
+.mappingSource {
+  overflow: hidden;
+  padding: 8px 10px;
+  border: 1px solid t.$gray-200;
+  border-radius: 6px;
+  background: t.$white;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  color: t.$gray-400;
+  text-align: center;
+}
+
+/* ---------- variables ---------- */
+.variable {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.6fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid t.$gray-100;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  @include t.below-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.variableName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+  }
+  small {
+    font-size: 11px;
+    color: t.$gray-500;
+  }
+}
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+
+  @include t.below-sm {
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+/* ---------- title card ---------- */
+// Buttons ignore clicks; hover still reaches the tooltip around it.
+.lockedToggle {
+  opacity: 0.6;
+
+  button {
+    pointer-events: none;
+  }
+}
+
+// Channel tooltip wrapper (inline by default) spans the card.
+.titleCard > span {
+  display: flex;
+  width: 100%;
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+
+/* ---------- recipient options: one panel, a row per option ---------- */
+.options {
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding: 10px 14px;
+
+  & + & {
+    border-top: 1px solid t.$gray-200;
+  }
+
+  @include t.below-sm {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+}
+
+// Lines up with the label text (checkbox width + gap).
+.optionHint {
+  margin: 0 0 0 26px;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.countrySelect {
+  flex-shrink: 0;
+  width: 220px;
+
+  @include t.below-sm {
+    width: 100%;
+  }
+}
+
+/* ---------- copy paste: count + Clear / Add in the box's bottom bar ---------- */
+.pasteCount {
+  display: inline-flex;
+  flex: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pasteActions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+}

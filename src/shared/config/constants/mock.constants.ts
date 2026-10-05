@@ -81,3 +81,24 @@ export const MOCK_WA_TEXT = {
     flow: { name: "book_appointment", body: "Book your next appointment in a few taps.", button: "Book now", flowId: "1234567890", screen: "WELCOME" },
   },
 } as const;
+
+/** Dummy campaign backend: seed campaigns, templates and answers. */
+export const MOCK_CAMPAIGN_TEXT = {
+  seed: {
+    welcome: "Welcome offer – October",
+    reminder: "Payment reminder",
+    festive: "Festive sale launch",
+  },
+  files: { customers: "customers.csv", vip: "vip_list.csv" },
+  columns: ["mobile", "first_name", "city", "offer_code"],
+  vipColumns: ["phone", "name", "code"],
+  phonebookGroups: ["All customers", "VIP members", "Newsletter", "Pune store"],
+  saved: "Campaign saved",
+  scheduled: "Campaign scheduled",
+  deleted: "Campaign deleted",
+  cloned: "Campaign cloned",
+  removed: "File removed",
+  primarySet: "Primary file set",
+  notFound: (id: string) => `Campaign ${id} not found`,
+  emptyFile: "The file is empty",
+} as const;

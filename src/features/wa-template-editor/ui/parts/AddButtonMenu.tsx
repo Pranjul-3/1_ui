@@ -1,9 +1,7 @@
 import { ChevronDown, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useRef, useState } from "react";
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { useFloatingPosition } from "@/shared/lib/useFloatingPosition";
-import { Button } from "@/shared/ui/reusablecomponent";
+import { Button, Popover } from "@/shared/ui/reusablecomponent";
 import type { WaAddableButtonType } from "@/entities/wa-template";
 import styles from "../WaTemplateEditor.module.scss";
 
@@ -23,23 +21,7 @@ export interface AddButtonMenuProps {
 export function AddButtonMenu({ quickReply, callToAction, disabledTypes, blockedReason, onAdd }: AddButtonMenuProps) {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const position = useFloatingPosition(anchorRef, menuRef, { open, maxHeight: MENU_MAX_HEIGHT, minWidth: MENU_WIDTH });
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!menuRef.current?.contains(t) && !anchorRef.current?.contains(t)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
 
   const notes = T.buttonOptionNotes as Partial<Record<WaAddableButtonType, string>>;
   const item = (type: WaAddableButtonType) => {
@@ -80,21 +62,12 @@ export function AddButtonMenu({ quickReply, callToAction, disabledTypes, blocked
       >
         {T.addButton}
       </Button>
-      {open &&
-        createPortal(
-          <div
-            ref={menuRef}
-            role="menu"
-            className={styles.addMenu}
-            style={{ left: position?.left ?? 0, top: position?.top, bottom: position?.bottom, maxHeight: position?.maxHeight, visibility: position ? "visible" : "hidden" }}
-          >
-            {quickReply.length > 0 && <p className={styles.addMenuGroup}>{T.quickReplies}</p>}
-            {quickReply.map(item)}
-            {callToAction.length > 0 && <p className={styles.addMenuGroup}>{T.callToAction}</p>}
-            {callToAction.map(item)}
-          </div>,
-          document.body,
-        )}
+      <Popover open={open} onClose={close} anchorRef={anchorRef} role="menu" ariaLabel={T.addButton} width={MENU_WIDTH} maxHeight={MENU_MAX_HEIGHT} className={styles.addMenu}>
+        {quickReply.length > 0 && <p className={styles.addMenuGroup}>{T.quickReplies}</p>}
+        {quickReply.map(item)}
+        {callToAction.length > 0 && <p className={styles.addMenuGroup}>{T.callToAction}</p>}
+        {callToAction.map(item)}
+      </Popover>
     </>
   );
 }

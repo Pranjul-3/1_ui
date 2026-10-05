@@ -1,0 +1,14 @@
+@use "@/shared/styles/tokens" as t;
+
+.panel {
+  position: fixed;
+  z-index: t.$z-popover;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  box-shadow: t.$shadow-lg;
+}

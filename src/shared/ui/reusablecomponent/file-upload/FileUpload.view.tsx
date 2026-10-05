@@ -1,4 +1,4 @@
-import { File as FileIcon, FileText, Film, Music, UploadCloud, X } from "lucide-react";
+import { File as FileIcon, FileText, Film, Music, Upload, UploadCloud, X } from "lucide-react";
 import { FILE_UPLOAD_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
 import { Button } from "../button";
@@ -12,7 +12,7 @@ const iconFor = (file: File) =>
   file.type.startsWith("video/") ? Film : file.type.startsWith("audio/") ? Music : file.type === "application/pdf" || file.type.startsWith("text/") ? FileText : FileIcon;
 
 export function FileUpload(props: FileUploadProps) {
-  const { value, multiple = false, label, helperText, error, required, disabled, info, className } = props;
+  const { value, multiple = false, label, helperText, error, required, disabled, info, className, variant = "dropzone", buttonLabel } = props;
   const u = useFileUpload(props);
   const errorMessages = [error, ...u.rejections.map((r) => r.reason)].filter(Boolean);
 
@@ -28,6 +28,24 @@ export function FileUpload(props: FileUploadProps) {
         </div>
       )}
 
+      {variant === "button" ? (
+        <div className={styles.buttonMode}>
+          <Button variant="outline" icon={<Upload size={16} />} onClick={u.openPicker} disabled={disabled} aria-describedby={u.messageId}>
+            {buttonLabel ?? FILE_UPLOAD_TEXT.browse}
+          </Button>
+          <input
+            ref={u.inputRef}
+            id={u.inputId}
+            type="file"
+            className={styles.input}
+            accept={u.acceptAttr || undefined}
+            multiple={multiple}
+            disabled={disabled}
+            tabIndex={-1}
+            onChange={(e) => u.handleInputChange(e.target.files)}
+          />
+        </div>
+      ) : (
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
@@ -57,6 +75,7 @@ export function FileUpload(props: FileUploadProps) {
           onClick={(e) => e.stopPropagation()}
         />
       </div>
+      )}
 
       <div id={u.messageId}>
         {errorMessages.length > 0 ? (

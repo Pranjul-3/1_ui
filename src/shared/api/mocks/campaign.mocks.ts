@@ -1,0 +1,38 @@
+import { registerMock } from "../core";
+import {
+  CAMPAIGN_BY_ID_ENDPOINT,
+  CAMPAIGN_CLONE_ENDPOINT,
+  CAMPAIGN_DELETE_ENDPOINT,
+  CAMPAIGN_FILE_PRIMARY_ENDPOINT,
+  CAMPAIGN_FILE_PROCESS_ENDPOINT,
+  CAMPAIGN_FILE_REMOVE_ENDPOINT,
+  CAMPAIGN_FILE_UPLOAD_ENDPOINT,
+  CAMPAIGN_LIST_ENDPOINT,
+  CAMPAIGN_NAME_CHECK_ENDPOINT,
+  CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
+  CAMPAIGN_SCHEDULE_ENDPOINT,
+  CAMPAIGN_UPDATE_ENDPOINT,
+  CAMPAIGN_WA_TEMPLATES_ENDPOINT,
+  PHONEBOOK_GROUP_COUNT_ENDPOINT,
+  PHONEBOOK_GROUPS_ENDPOINT,
+} from "../campaign";
+import { campaignMockDb as db } from "./db/campaignMockDb";
+
+registerMock(CAMPAIGN_LIST_ENDPOINT, ({ params }) => db.list(params.tucId));
+registerMock(CAMPAIGN_BY_ID_ENDPOINT, ({ params }) => db.get(params.id));
+registerMock(CAMPAIGN_NAME_CHECK_ENDPOINT, ({ body }) => db.checkName(body));
+registerMock(CAMPAIGN_UPDATE_ENDPOINT, ({ params, body }) => db.save(params.id, body));
+registerMock(CAMPAIGN_SCHEDULE_ENDPOINT, ({ params }) => db.schedule(params.campaignId));
+registerMock(CAMPAIGN_DELETE_ENDPOINT, ({ body }) => db.remove(String(body.campaign_id)));
+registerMock(CAMPAIGN_CLONE_ENDPOINT, ({ params }) => db.clone(params.sourceId, params.newId));
+
+registerMock(CAMPAIGN_FILE_UPLOAD_ENDPOINT, ({ params, body }) => db.upload(params.campaignId, body));
+registerMock(CAMPAIGN_FILE_REMOVE_ENDPOINT, ({ params }) => db.removeFile(params.campaignId, params.fileName));
+registerMock(CAMPAIGN_FILE_PRIMARY_ENDPOINT, () => db.setPrimary());
+registerMock(CAMPAIGN_FILE_PROCESS_ENDPOINT, ({ body }) => db.process(body));
+
+registerMock(CAMPAIGN_WA_TEMPLATES_ENDPOINT, ({ params }) => db.waTemplates(params.wabaId));
+registerMock(CAMPAIGN_RCS_TEMPLATES_ENDPOINT, ({ params }) => db.rcsTemplates(params.profile, params.messageType));
+
+registerMock(PHONEBOOK_GROUPS_ENDPOINT, () => db.phonebookGroups());
+registerMock(PHONEBOOK_GROUP_COUNT_ENDPOINT, ({ params }) => db.groupCount(params.groupId));

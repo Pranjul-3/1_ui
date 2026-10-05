@@ -1,0 +1,71 @@
+import { ArrowLeft, Rocket, Save } from "lucide-react";
+import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { Button, ConfirmationModal, TitleBar } from "@/shared/ui/reusablecomponent";
+import { useCampaignEditor, type CampaignEditorTarget } from "../model/useCampaignEditor";
+import { CampaignTemplatePreview } from "./CampaignTemplatePreview";
+import { DetailsSection } from "./sections/DetailsSection";
+import { RecipientsSection } from "./sections/RecipientsSection";
+import { ScheduleSection } from "./sections/ScheduleSection";
+import { SenderSection } from "./sections/SenderSection";
+import { VariablesSection } from "./sections/VariablesSection";
+import styles from "./CampaignEditor.module.scss";
+
+export interface CampaignEditorProps {
+  target: CampaignEditorTarget;
+  /** Back to the list (cancel, or after saving / launching). */
+  onClose: () => void;
+}
+
+/** Create, edit and clone page (like the RCS template editor): form + template preview, sticky actions. */
+export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
+  const e = useCampaignEditor(target, onClose);
+
+  return (
+    <div className={styles.root}>
+      <TitleBar title={T.titles[target.mode]} leading={<Button variant="ghost" size="sm" icon={<ArrowLeft size={16} />} aria-label={T.back} onClick={onClose} />} />
+
+      {e.loadFailed ? (
+        <p className={styles.state}>{T.loadFailed}</p>
+      ) : e.isLoading ? (
+        <p className={styles.state}>{T.loading}</p>
+      ) : (
+        // Form on the left, the chosen template's phone preview on the right (warcs NewCampaignPage).
+        <div className={styles.layout}>
+          <div className={styles.body}>
+            <DetailsSection editor={e} />
+            <RecipientsSection editor={e} />
+            <SenderSection editor={e} />
+            <VariablesSection editor={e} />
+            <ScheduleSection editor={e} />
+          </div>
+          <aside className={styles.previewColumn}>
+            <CampaignTemplatePreview sender={e.sender} />
+          </aside>
+        </div>
+      )}
+
+      <footer className={styles.actions}>
+        <div className={styles.footer}>
+          <Button variant="outline" onClick={onClose} disabled={e.isSaving} disabledReason={T.saving}>
+            {T.cancel}
+          </Button>
+          <Button variant="outline" icon={<Save size={16} />} onClick={e.saveDraft} disabled={!e.canSaveDraft || e.isLoading} disabledReason={T.draftNeedsName} loading={e.isSaving}>
+            {T.saveDraft}
+          </Button>
+          <Button icon={<Rocket size={16} />} onClick={e.requestLaunch} disabled={e.isLoading || e.isSaving} disabledReason={T.saving}>
+            {T.launch}
+          </Button>
+        </div>
+      </footer>
+
+      <ConfirmationModal
+        isOpen={e.confirmLaunch}
+        onClose={e.closeLaunch}
+        onConfirm={e.launch}
+        title={T.launchTitle}
+        message={T.launchMessage(e.draft.title)}
+        confirmLabel={T.confirmLaunch}
+      />
+    </div>
+  );
+}

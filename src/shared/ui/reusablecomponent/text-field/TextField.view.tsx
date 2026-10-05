@@ -87,6 +87,7 @@ export function TextField(props: TextFieldProps) {
         className={cx(
           styles.field,
           props.isTextbox && styles.textbox,
+          props.bottomBar !== undefined && styles.attached,
           styles[f.status],
           disabled && styles.disabled,
           readOnly && styles.readOnly,
@@ -137,6 +138,8 @@ export function TextField(props: TextFieldProps) {
             </Button>
           )}
         </span>
+        {/* Inside the field's border: one box, one focus ring. */}
+        {props.bottomBar !== undefined && <div className={styles.bottomBar}>{props.bottomBar}</div>}
       </div>
 
       {(f.message || (showCount && maxLength !== undefined)) && (
