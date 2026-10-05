@@ -11,7 +11,7 @@ import type {
   WaUpdateRequest,
 } from "./waTemplate.types";
 
-// Real warcs paths. `liveFirst`: the real request is always sent; while the backend is not reachable the mock answers.
+// Real warcs paths. The real request is always sent; while the backend is not reachable the mock answers.
 
 /** Create: multipart, "data" = the JSON text (warcs createMetaTemplate). */
 const encodeCreate = (body: WaCreateRequest): FormData => {
@@ -30,7 +30,6 @@ const encodeUpdate = (body: WaUpdateRequest): FormData => {
 /** POST templates/get_template/wa (paginated list; filters in the body) */
 export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<WaTemplateListResponse, WaTemplateListRequest>({
   key: "waTemplateList",
-  liveFirst: true,
   method: "POST",
   path: () => "templates/get_template/wa",
 });
@@ -38,7 +37,6 @@ export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<WaTemplateListResponse, 
 /** GET templates/{id} */
 export const WA_TEMPLATE_BY_ID_ENDPOINT = defineEndpoint<WaTemplateDetail, undefined, WaTemplateIdParams>({
   key: "waTemplateById",
-  liveFirst: true,
   method: "GET",
   path: ({ id }) => `templates/${id}`,
 });
@@ -46,7 +44,6 @@ export const WA_TEMPLATE_BY_ID_ENDPOINT = defineEndpoint<WaTemplateDetail, undef
 /** POST templates/wa */
 export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaCreateRequest>({
   key: "waTemplateCreate",
-  liveFirst: true,
   method: "POST",
   path: () => "templates/wa",
   encode: encodeCreate,
@@ -55,7 +52,6 @@ export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaCrea
 /** PUT templates/wa (every edit) */
 export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaUpdateRequest>({
   key: "waTemplateUpdate",
-  liveFirst: true,
   method: "PUT",
   path: () => "templates/wa",
   encode: encodeUpdate,
@@ -64,7 +60,6 @@ export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaUpda
 /** DELETE templates/wa with `{ id, update_by }` */
 export const WA_TEMPLATE_DELETE_ENDPOINT = defineEndpoint<WaTemplateDeleteResponse, WaTemplateDeleteRequest>({
   key: "waTemplateDelete",
-  liveFirst: true,
   method: "DELETE",
   path: () => "templates/wa",
 });

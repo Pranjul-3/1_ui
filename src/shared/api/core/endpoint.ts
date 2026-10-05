@@ -10,8 +10,8 @@ export const defineEndpoint = <TResponse, TBody = undefined, TParams = undefined
 
 /**
  * Calls an endpoint. Callers never know which one answered:
- * - mocks on, endpoint has a mock: the mock (or, for `liveFirst` endpoints, the real backend first, mock if it fails)
- * - otherwise: the real backend
+ * - the real request is ALWAYS sent first (so every call shows in the browser's Network tab)
+ * - if it fails while mocks are on and the endpoint has a mock, the mock answers instead
  */
 export async function callEndpoint<TResponse, TBody, TParams>(
   endpoint: Endpoint<TResponse, TBody, TParams>,
@@ -21,10 +21,9 @@ export async function callEndpoint<TResponse, TBody, TParams>(
   const params = args.params as TParams;
   const body = args.body as TBody;
 
+  // Only used as a fallback (mocks off → never).
   const mock = findMock(endpoint);
   const useMock = () => runMock(() => (mock as NonNullable<typeof mock>)({ params, body, query: args.query }), args.signal);
-  if (mock && !endpoint.liveFirst) return useMock();
-
   try {
     const raw = await httpRequest({
       method: endpoint.method,
@@ -40,7 +39,7 @@ export async function callEndpoint<TResponse, TBody, TParams>(
   } catch (error) {
     if (error instanceof ApiError && error.status === 404 && endpoint.onNotFound) return endpoint.onNotFound();
     // Real backend not reachable / failing yet: answer with the mock (never for caller cancellations).
-    if (mock && endpoint.liveFirst && !args.signal?.aborted) {
+    if (mock && !args.signal?.aborted) {
       console.warn(API_TEXT.mockFallback(endpoint.method, endpoint.key), error);
       return useMock();
     }

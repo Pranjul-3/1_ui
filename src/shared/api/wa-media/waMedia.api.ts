@@ -12,7 +12,6 @@ export interface WaMediaUploadResponse {
 
 export const WA_MEDIA_UPLOAD_ENDPOINT = defineEndpoint<WaMediaUploadResponse, WaMediaUploadBody>({
   key: "waMediaUpload",
-  liveFirst: true,
   method: "POST",
   path: () => "meta_media_handler",
   encode: ({ wabaId, file }) => {

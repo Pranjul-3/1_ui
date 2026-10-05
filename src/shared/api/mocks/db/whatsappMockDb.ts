@@ -2,55 +2,12 @@ import type { WabaDetail } from "../../waba-details";
 import { mockError } from "../../core";
 import { MOCK_API_TEXT } from "@/shared/config/constants";
 import type { WhatsAppPhoneNumber } from "../../phone-numbers/phoneNumbers.types";
-import type { ProviderDetail } from "../../provider-detail/providerDetail.types";
-import type { TucDetail } from "../../tuc-detail/tucDetail.types";
 
 /**
  * In-memory dummy backend. It holds data across calls, so a successful signup
  * shows up in the following GET requests, the same way the real backend behaves.
  */
 const MOCK_PROVIDER_ID = 7;
-const env = import.meta.env;
-
-const tucs = new Map<number, TucDetail>([
-  [
-    2001,
-    {
-      id: 2001,
-      name: MOCK_API_TEXT.tucName,
-      is_child_tuc: 0,
-      channels: [
-        { id: 1, status: 1, channel_name: "SMS", is_embedded: false, providers: [3] },
-        { id: 2, status: 1, channel_name: "WHATSAPP", is_embedded: true, providers: [MOCK_PROVIDER_ID], is_primary_provider: MOCK_PROVIDER_ID },
-      ],
-    },
-  ],
-]);
-
-const providers = new Map<number, ProviderDetail>([
-  [
-    MOCK_PROVIDER_ID,
-    {
-      id: MOCK_PROVIDER_ID,
-      provider_name: MOCK_API_TEXT.providerName,
-      channel_id: 2,
-      status: 1,
-      is_direct_meta: true,
-      connectivity_id: 3,
-      data: {
-        // Put your real Meta app values in .env.local so the real Facebook popup works in demo mode.
-        app_id: env.VITE_FB_APP_ID ?? "",
-        spbm_id: "mock-spbm",
-        app_secret: "mock-secret",
-        solution_id: env.VITE_FB_SOLUTION_ID ?? "",
-        bearer_token: "mock-token",
-        system_user_id: ["mock-system-user"],
-        configuration_id: env.VITE_FB_CONFIG_ID ?? "",
-        is_bsp: env.VITE_FB_IS_BSP === "true",
-      },
-    },
-  ],
-]);
 
 /** Dummy WABAs of the demo TUC (the first one is an MM Lite WABA). */
 export const MOCK_WABA_IDS = ["104512345678901", "104512345678902", "104512345678903"] as const;
@@ -121,14 +78,6 @@ export const whatsappMockDb = {
       updated_on: "2026-01-01T00:00:00Z",
       data: {},
     }));
-  },
-
-  getTuc(tucId: number): TucDetail {
-    return tucs.get(tucId) ?? mockError(404, MOCK_API_TEXT.tucNotFound(tucId));
-  },
-
-  getProvider(providerId: number): ProviderDetail {
-    return providers.get(providerId) ?? mockError(404, MOCK_API_TEXT.providerNotAvailable);
   },
 
   getWabaIds(tucId: number): string[] {

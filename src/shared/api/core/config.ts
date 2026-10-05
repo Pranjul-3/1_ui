@@ -1,13 +1,13 @@
 const env = import.meta.env;
 
 /**
- * Every backend the app talks to (same split as warcs-ui).
+ * The backend the app talks to. ONE address serves every API (templates, campaigns, WABA, onboarding...).
  *
- * TO GO LIVE: put the real address in `placeholder` below (or set the `.env.local` variable named
- * in `envVar`, which wins). Nothing else changes: endpoints only say which server they use.
+ * TO GO LIVE: replace `placeholder` below with the real backend, e.g. "http://10.0.0.5:8080/"
+ * (or set VITE_API_BASE_URL in `1_ui/.env`, which wins). Nothing else changes.
  *
  * The placeholders are unused local ports, so requests fail at once (connection refused) and
- * "liveFirst" endpoints fall back to their mock response.
+ * every endpoint falls back to its mock response.
  *
  * To add a server: add one entry here, then use `server: "<name>"` on its endpoints.
  */
@@ -23,7 +23,7 @@ const envString = (name: string): string | undefined => {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 };
 
-/** Resolved base URL per server: `.env.local` value, else the placeholder above. */
+/** Resolved base URL per server: `.env` value, else the placeholder above. */
 const serverUrls = Object.fromEntries(
   (Object.keys(API_SERVERS) as ApiServerName[]).map((name) => [
     name,

@@ -14,17 +14,11 @@ export const MOCK_HAS_UNREAD_NOTIFICATIONS = true;
 
 /** Names and server messages used by the dummy (mock) backend. */
 export const MOCK_API_TEXT = {
-  tucName: "Demo TUC",
-  providerName: "Meta Direct",
   businessName: "Demo Business",
   newBusinessName: "New Business",
   wabaName: (suffix: string) => `WABA ${suffix}`,
   wabaNames: ["Relaycast Retail", "Relaycast Support", "Relaycast Middle East"],
-  tucNotFound: (tucId: number) => `TUC ${tucId} not found`,
   // Must contain the same phrases warcs maps to friendly messages.
-  providerNotAvailable: "provider_id is not available",
-  providerNotAssigned: (providerId: number, channelId: number) =>
-    `provider_id ${providerId} is not assigned to channel_id ${channelId}`,
   noPhoneNumbers: (tucId: number, wabaId: string) =>
     `No phone numbers found for TUC ${tucId} and WABA ${wabaId}`,
   required: (field: string) => `${field} is required`,

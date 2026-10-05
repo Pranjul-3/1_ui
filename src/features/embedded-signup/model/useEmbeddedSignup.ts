@@ -5,13 +5,13 @@ import { toSignupErrorMessage } from "../lib/errorMessage";
 import { signupSdk } from "../lib/facebook";
 import { buildLoginOptions } from "../lib/loginOptions";
 import { initialSignupState, isReadyToSubmit, signupReducer } from "./signupMachine";
-import { useEmbeddedSignupConfig } from "./useEmbeddedSignupConfig";
+import { getEmbeddedSignupConfig } from "./embeddedSignupConfig";
 
 type SdkStatus = "idle" | "loading" | "ready" | "error";
 
-/** Whole embedded-signup flow for one TUC: config → SDK → Meta popup/events → POST → refresh. */
+/** Whole embedded-signup flow for one TUC: META_APP_CONFIG → SDK → Meta popup/events → POST → refresh. */
 export function useEmbeddedSignup(tucId: number | undefined) {
-  const configState = useEmbeddedSignupConfig(tucId);
+  const configState = getEmbeddedSignupConfig();
   const config = configState.status === "ready" ? configState.config : null;
   const [state, dispatch] = useReducer(signupReducer, initialSignupState);
   const [sdkStatus, setSdkStatus] = useState<SdkStatus>("idle");
@@ -73,9 +73,7 @@ export function useEmbeddedSignup(tucId: number | undefined) {
 
   const S = EMBEDDED_SIGNUP_TEXT.status;
   const statusMessage =
-    configState.status === "loading"
-      ? S.loadingConfig
-      : sdkStatus === "loading"
+    sdkStatus === "loading"
         ? S.loadingSdk
         : state.status === "authenticating"
           ? S.authenticating

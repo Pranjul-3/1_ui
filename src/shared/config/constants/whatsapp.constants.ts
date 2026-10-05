@@ -11,7 +11,6 @@ export const EMBEDDED_SIGNUP_TEXT = {
   mockModeNotice: "Demo mode: the API responses are simulated (the Facebook popup is real). Set VITE_USE_MOCK_API=false to use the real backend.",
 
   status: {
-    loadingConfig: "Loading configuration…",
     loadingSdk: "Loading Facebook SDK…",
     authenticating: "Waiting for Meta login…",
     awaitingDetails: "Finish the steps in the Meta window…",
@@ -21,13 +20,10 @@ export const EMBEDDED_SIGNUP_TEXT = {
 
   errors: {
     notReady: "Embedded signup is not ready yet. Please wait a moment.",
-    configLoading: "Configuration is still loading, please wait...",
-    noEmbeddedChannel: "No embedded WhatsApp channel or primary provider found",
-    tucFailed: "Failed to fetch TUC details",
-    providerFailed: "Failed to fetch provider configuration",
-    noAppId: "Facebook App ID not available. In demo mode set VITE_FB_APP_ID in .env.local.",
-    noConfigId: "Facebook configuration not available",
-    noSolutionId: "Solution ID not available",
+    noAppId: "Meta App ID is not set (META_APP_CONFIG.appId in embeddedSignup.config.ts).",
+    noConfigId: "Embedded Signup configuration ID is not set (META_APP_CONFIG.configurationId).",
+    noSolutionId: "Solution ID is not set (META_APP_CONFIG.solutionId), or set isBsp to true.",
+    noProviderId: "Provider ID is not set (META_APP_CONFIG.providerId).",
     sdkLoadFailed: "Could not load the Facebook SDK. Please check your connection.",
     sdkNotReady: "Please wait, Facebook SDK is initializing",
     loginCancelled: "Meta login was cancelled or not authorised.",
