@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useClickOutside } from "@/shared/lib";
-import { TOOLTIP_DEFAULT_HIDE_DELAY, TOOLTIP_DEFAULT_SHOW_DELAY } from "./Tooltip.config";
+import { TOOLTIP_DEFAULT_HIDE_DELAY, TOOLTIP_DEFAULT_SHOW_DELAY, TOOLTIP_MAX_HEIGHT } from "./Tooltip.config";
 import type { TooltipCoords, TooltipProps } from "./Tooltip.types";
 import { computeTooltipCoords } from "./lib/placement";
 
@@ -16,6 +16,9 @@ export function useTooltip({
   const tooltipId = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  /** Content is taller than TOOLTIP_MAX_HEIGHT: scrollbar + fade (warcs tooltipScrollable). */
+  const [isScrollable, setScrollable] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   const [isOpen, setOpen] = useState(false);
@@ -75,6 +78,7 @@ export function useTooltip({
       return;
     }
     reposition();
+    setScrollable((contentRef.current?.scrollHeight ?? 0) > TOOLTIP_MAX_HEIGHT);
     window.addEventListener("scroll", reposition, true);
     window.addEventListener("resize", reposition);
     return () => {
@@ -87,6 +91,8 @@ export function useTooltip({
     tooltipId,
     anchorRef,
     tipRef,
+    contentRef,
+    isScrollable,
     isOpen: isOpen && enabled,
     coords,
     triggerHandlers: {

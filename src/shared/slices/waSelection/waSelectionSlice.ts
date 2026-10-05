@@ -1,5 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { ROUTE_PATHS } from "@/shared/config/navigation";
 import type { WaCategory } from "@/shared/api/wa-template";
+import { routeChanged } from "../navigation/navigationSlice";
 
 export interface WaSelectionState {
   /** WABA whose templates are listed / created (sent as bot_id). */
@@ -23,6 +25,12 @@ export const waSelectionSlice = createSlice({
       state.category = action.payload.category;
       state.templateType = action.payload.templateType;
     },
+  },
+  // Kept inside the WhatsApp tab (list → create → edit, refresh); cleared when the user leaves it.
+  extraReducers: (builder) => {
+    builder.addCase(routeChanged, (_state, action) => {
+      if (!action.payload.pathname.startsWith(ROUTE_PATHS.templateWhatsapp)) return initialState;
+    });
   },
   selectors: {
     selectWabaId: (state) => state.wabaId,

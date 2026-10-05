@@ -96,14 +96,17 @@ export function useEmbeddedSignup(tucId: number | undefined) {
           ? state.error ?? EMBEDDED_SIGNUP_TEXT.errors.sessionError
           : undefined;
 
+  const canStart = !!config && sdkStatus === "ready" && (state.status === "idle" || state.status === "completed" || state.status === "error");
+
   return {
     configState,
     status: state.status,
     error,
     statusMessage,
     connectedWabaId: state.connectedWabaId,
-    canStart:
-      !!config && sdkStatus === "ready" && (state.status === "idle" || state.status === "completed" || state.status === "error"),
+    canStart,
+    /** Why "Add WABA" can't be clicked right now (shown in its tooltip). */
+    disabledReason: canStart ? undefined : error ?? statusMessage ?? EMBEDDED_SIGNUP_TEXT.errors.notReady,
     isBusy: state.status === "authenticating" || state.status === "awaitingDetails" || state.status === "submitting",
     start,
   };

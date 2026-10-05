@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { TOOLTIP_TEXT } from "@/shared/config/constants";
 import { Info } from "lucide-react";
 import { cx } from "@/shared/lib";
-import { INFOTIP_DEFAULT_ICON_SIZE, TOOLTIP_DEFAULT_MAX_WIDTH } from "./Tooltip.config";
+import { INFOTIP_DEFAULT_ICON_SIZE, TOOLTIP_DEFAULT_MAX_WIDTH, TOOLTIP_MAX_HEIGHT } from "./Tooltip.config";
 import { useTooltip } from "./Tooltip.hook";
 import type { TooltipProps } from "./Tooltip.types";
 import styles from "./Tooltip.module.scss";
@@ -53,7 +53,10 @@ export function Tooltip(props: TooltipProps) {
             }}
             {...t.tipHandlers}
           >
-            {content}
+            {/* Inner box scrolls when the content is taller than TOOLTIP_MAX_HEIGHT. */}
+            <div ref={t.contentRef} className={styles.content} data-scrollable={t.isScrollable || undefined} style={{ maxHeight: TOOLTIP_MAX_HEIGHT }}>
+              {content}
+            </div>
           </div>,
           document.body,
         )}

@@ -51,6 +51,13 @@ export const MOCK_API_TEXT = {
   seedCardDescription:
     "Flat 20% off on all cards this week. Offer valid till Sunday.",
   seedCardReply: "Shop now",
+  seedRejectedName: "loan_offer_blast",
+  seedRejectedText: "Get an instant loan approved in 5 minutes! No documents needed. Click now.",
+  seedRejectedReason: "Template content violates the promotional messaging policy.",
+  seedRejectedLongName: "kyc_update_reminder",
+  seedRejectedLongText: "Dear customer, update your KYC today to keep your account active.",
+  seedRejectedLongReason:
+    "The template was rejected by the operator.\n\n1. Variables must not be placed at the start or end of the message.\n2. The message mentions account suspension, which needs a registered header for banking alerts.\n3. URLs must use the registered domain for this sender.\n4. Abbreviations such as KYC must be expanded once in the message.\n5. Promotional words are not allowed in transactional templates.\n\nPlease edit the template and submit it again for review.",
 } as const;
 
 /** Dummy WhatsApp template data (texts the mock backend answers with). */

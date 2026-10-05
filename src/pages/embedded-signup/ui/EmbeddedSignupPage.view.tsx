@@ -1,5 +1,5 @@
 import { CirclePlus, Info, Loader2, RefreshCw } from "lucide-react";
-import { EMBEDDED_SIGNUP_TEXT } from "@/shared/config/constants";
+import { BUTTON_TEXT, EMBEDDED_SIGNUP_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
 import { Button, Dropdown, Table, TitleBar } from "@/shared/ui/reusablecomponent";
 import { useEmbeddedSignupPage } from "./EmbeddedSignupPage.hook";
@@ -19,10 +19,10 @@ export function EmbeddedSignupPage() {
         subtitle={T.pageSubtitle}
         actions={
           <>
-            <Button variant="outline" icon={<RefreshCw size={16} className={cx(p.isRefreshing && styles.spin)} />} onClick={p.refresh} disabled={p.isRefreshing}>
+            <Button variant="outline" icon={<RefreshCw size={16} className={cx(p.isRefreshing && styles.spin)} />} onClick={p.refresh} disabled={p.isRefreshing} disabledReason={BUTTON_TEXT.loading}>
               {T.refresh}
             </Button>
-            <Button icon={<CirclePlus size={18} />} onClick={signup.start} loading={signup.isBusy} disabled={!signup.canStart}>
+            <Button icon={<CirclePlus size={18} />} onClick={signup.start} loading={signup.isBusy} disabled={!signup.canStart} disabledReason={signup.disabledReason}>
               {T.connect}
             </Button>
           </>
@@ -53,6 +53,7 @@ export function EmbeddedSignupPage() {
           clearable={false}
           searchable
           disabled={p.wabaOptions.length === 0}
+          disabledReason={T.noWabas}
           helperText={p.hasNoWabas ? T.noWabas : undefined}
         />
       </div>

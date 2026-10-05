@@ -20,6 +20,7 @@ export const EMBEDDED_SIGNUP_TEXT = {
   },
 
   errors: {
+    notReady: "Embedded signup is not ready yet. Please wait a moment.",
     configLoading: "Configuration is still loading, please wait...",
     noEmbeddedChannel: "No embedded WhatsApp channel or primary provider found",
     tucFailed: "Failed to fetch TUC details",

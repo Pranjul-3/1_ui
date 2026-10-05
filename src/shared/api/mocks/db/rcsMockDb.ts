@@ -64,6 +64,8 @@ export const mockDomains = ["https://ox1.in", "https://rclk.in"];
 interface StoredTemplate {
   detail: RcsTemplateDetail;
   status: RcsTemplateStatus;
+  /** Shown as the rejection reason (data.reason) in the list. */
+  reason?: string;
 }
 
 const SAMPLE_IMAGE = "https://picsum.photos/seed/relaycast/1440/720";
@@ -153,6 +155,34 @@ const templates = new Map<number, StoredTemplate>([
       ),
     },
   ],
+  [
+    103,
+    {
+      status: "Rejected",
+      reason: T.seedRejectedReason,
+      detail: makeDetail(
+        103,
+        "bot_bank_promo",
+        { name: T.seedRejectedName, type: "text_message", textMessageContent: T.seedRejectedText, templateState: "Create", suggestions: [] },
+        [],
+        "REJECTED",
+      ),
+    },
+  ],
+  [
+    104,
+    {
+      status: "Rejected",
+      reason: T.seedRejectedLongReason,
+      detail: makeDetail(
+        104,
+        "bot_bank_txn",
+        { name: T.seedRejectedLongName, type: "text_message", textMessageContent: T.seedRejectedLongText, templateState: "Create", suggestions: [] },
+        [],
+        "REJECTED",
+      ),
+    },
+  ],
 ]);
 
 /** Uploaded files get a local URL so previews of saved templates work in demo mode. */
@@ -176,14 +206,14 @@ function attachUploadUrls(data: RcsRichTemplateData, files: File[]): RcsRichTemp
   }
 }
 
-const toListItem = ({ detail, status }: StoredTemplate): RcsTemplateListItem => ({
+const toListItem = ({ detail, status, reason }: StoredTemplate): RcsTemplateListItem => ({
   id: String(detail.id),
   template_name: detail.template_name,
   status: [status],
   created_on: detail.created_on,
   updated_on: detail.updated_on,
   type: detail.template_type,
-  data: null,
+  data: reason ? { reason } : null,
 });
 
 export const rcsMockDb = {
