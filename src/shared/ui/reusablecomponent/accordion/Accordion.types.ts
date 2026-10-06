@@ -4,6 +4,8 @@ export interface AccordionProps {
   title: ReactNode;
   /** ⓘ next to the title (e.g. what the section is for). */
   info?: ReactNode;
+  /** Small content on the right of the header, before the count (e.g. a chip). */
+  aside?: ReactNode;
   /** Small red count in the header (e.g. errors in the section). */
   count?: number;
   /** Closed, can't be opened, lock icon; `lockedReason` is the tooltip. */

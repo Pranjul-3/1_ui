@@ -1,5 +1,13 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Clock, Layers, Minus, Plus, Trash2, Users } from "lucide-react";
+import {
+  CircleCheck,
+  Clock,
+  Layers,
+  Minus,
+  Plus,
+  Trash2,
+  Users,
+} from "lucide-react";
 import {
   CAMPAIGN_EDITOR_TEXT as T,
   DURATION_FIELD_TEXT,
@@ -11,6 +19,7 @@ import {
 } from "@/shared/slices";
 import {
   Button,
+  Chip,
   DateTimePicker,
   DurationField,
   SegmentedControl,
@@ -147,6 +156,18 @@ export function BatchingSection({
       lockedReason={e.sectionsLocked ? undefined : T.batching.needsRecipients}
       open={e.isSectionOpen("batching")}
       onOpenChange={(o) => e.setSectionOpen("batching", o)}
+      // What every method splits: the valid count (contacts for a phonebook), in the header.
+      aside={
+        total > 0 && (
+          <Chip
+            size="sm"
+            tone="neutral"
+            icon={<CircleCheck size={12} />}
+            label={T.batching.validChip(total)}
+            title={T.batching.validChipTitle}
+          />
+        )
+      }
     >
       <SegmentedControl
         ariaLabel={T.batching.method}
@@ -187,7 +208,8 @@ export function BatchingSection({
       {/* Split: only the number of batches (stepper) and the gap (presets); a plan card, never a table. */}
       {batching.method === "split" && (
         <>
-          <div className={styles.grid2}>
+          {/* Number of batches + gap together in one panel. */}
+          <div className={styles.splitPanel}>
             <div className={styles.stack}>
               <span className={styles.fieldLabel}>
                 {T.batching.countLabel}

@@ -7,7 +7,7 @@ import styles from "./Accordion.module.scss";
 
 /** Collapsible card: a header bar (title, ⓘ, count, chevron / lock) with the content opening below it. */
 export function Accordion(props: AccordionProps) {
-  const { title, info, count = 0, locked = false, lockedReason, defaultOpen = false, invalid, children, footer, toggleLabel, className } = props;
+  const { title, info, aside, count = 0, locked = false, lockedReason, defaultOpen = false, invalid, children, footer, toggleLabel, className } = props;
   const [ownOpen, setOwnOpen] = useState(defaultOpen && !locked);
   const controlled = props.open !== undefined;
   // A locked accordion is always closed.
@@ -50,6 +50,7 @@ export function Accordion(props: AccordionProps) {
         </span>
       )}
       <span className={styles.spacer} />
+      {aside}
       {count > 0 && <span className={styles.count}>{count}</span>}
       {locked ? <Lock size={16} className={styles.lock} aria-hidden /> : <ChevronDown size={18} className={styles.chevron} data-open={open || undefined} aria-hidden />}
     </div>

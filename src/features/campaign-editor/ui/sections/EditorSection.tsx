@@ -16,6 +16,8 @@ interface EditorSectionProps {
   /** Open state lives in the editor, so Launch can open the section with a problem. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Small content on the right of the header (e.g. a count chip). */
+  aside?: ReactNode;
   children: ReactNode;
 }
 
@@ -27,6 +29,7 @@ export function EditorSection({
   lockedReason = T.checkFirst,
   open,
   onOpenChange,
+  aside,
   children,
 }: EditorSectionProps) {
   const title = T.sections[section];
@@ -36,6 +39,7 @@ export function EditorSection({
         title={title}
         toggleLabel={T.toggleSection(title)}
         info={T.subtitles[section]}
+        aside={aside}
         count={issues.length}
         invalid={issues.length > 0}
         locked={locked}
