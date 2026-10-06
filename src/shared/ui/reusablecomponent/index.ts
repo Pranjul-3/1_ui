@@ -8,6 +8,7 @@ export * from "./confirmation-modal";
 export * from "./date-dropdown";
 export * from "./date-time-picker";
 export * from "./dropdown";
+export * from "./duration-field";
 export * from "./emoji-button";
 export * from "./field-footer";
 export * from "./file-upload";

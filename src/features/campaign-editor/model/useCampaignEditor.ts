@@ -103,10 +103,19 @@ export function useCampaignEditor(
         }),
       );
   }, [restored, target.mode, dispatch]);
+  // Edit / clone: load the campaign once, from a fresh fetch (never a cached copy from before the last
+  // save), and never again after that, so a background refetch can't wipe what the user changed.
+  const loaded = draft.campaignId === target.campaignId;
   useEffect(() => {
-    if (!restored && target.mode !== "create" && detail.data)
+    if (
+      !restored &&
+      target.mode !== "create" &&
+      !loaded &&
+      detail.data &&
+      !detail.isFetching
+    )
       dispatch(A.draftStarted(draftFromDetail(detail.data, target.mode)));
-  }, [restored, target.mode, detail.data, dispatch]);
+  }, [restored, target.mode, loaded, detail.data, detail.isFetching, dispatch]);
 
   const isSaved = target.mode !== "create";
   const nameLocked = isSaved;
@@ -206,9 +215,7 @@ export function useCampaignEditor(
     sender,
     files,
     isLoading:
-      !restored &&
-      target.mode !== "create" &&
-      (detail.isPending || draft.campaignId !== target.campaignId),
+      !restored && target.mode !== "create" && (detail.isPending || !loaded),
     loadFailed: !restored && detail.isError,
     nameStatus,
     nameError,

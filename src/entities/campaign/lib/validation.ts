@@ -7,7 +7,7 @@ import {
   primaryFile,
   validCountOf,
 } from "./rules";
-import { batchingIssues } from "./batches";
+import { batchingIssues, maxBatchesOf } from "./batches";
 import { repeatIssues } from "./repeat";
 import { recipientCountOf } from "./rules";
 import { settingsIssues } from "./settings";
@@ -113,14 +113,17 @@ export function validateCampaign(
       "batching",
       key === "manualSum"
         ? V.batching.manualSum(recipientCountOf(draft))
-        : V.batching[key],
+        : key === "manualTooMany"
+          ? V.batching.manualTooMany(maxBatchesOf(recipientCountOf(draft)))
+          : V.batching[key],
     ),
   );
   repeatIssues(draft.repeat, now).forEach((key) =>
     add("repeat", V.repeat[key]),
   );
 
-  if (!draft.schedule.startNow) {
+  // Set batches decide the start themselves (the Schedule section is locked then).
+  if (draft.batching.method !== "manual" && !draft.schedule.startNow) {
     const at = fromLocalDateTime(draft.schedule.time);
     if (!at) add("schedule", V.scheduleRequired);
     else if (at.getTime() <= now.getTime()) add("schedule", V.schedulePast);

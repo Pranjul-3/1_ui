@@ -83,3 +83,9 @@
     opacity: 1;
   }
 }
+
+// Not choosable (the tooltip says why).
+.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

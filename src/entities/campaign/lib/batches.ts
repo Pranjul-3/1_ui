@@ -15,6 +15,13 @@ import { recipientCountOf, START_NOW_DELAY_MS } from "./rules";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "HH:MM:SS" ↔ seconds. */
+/** At most this many batches (warcs): never more than the valid recipients either. */
+export const BATCH_LIMIT = 10;
+export const maxBatchesOf = (total: number) => Math.min(BATCH_LIMIT, total);
+
+/** Longest gap between split batches: 29 d 23 h 59 min. */
+export const BATCH_GAP_MAX_SECONDS = 29 * 86400 + 23 * 3600 + 59 * 60;
+
 export const intervalToSeconds = (interval: string) => {
   const [h = 0, m = 0, s = 0] = interval.split(":").map(Number);
   return (h || 0) * 3600 + (m || 0) * 60 + (s || 0);
@@ -31,21 +38,12 @@ export function startTimeOf(draft: CampaignDraftState, now: Date): Date {
   return new Date(now.getTime() + START_NOW_DELAY_MS);
 }
 
-/** Split sizes: by count (even, remainder to the first ones) or by size (full batches + remainder). */
+/** Split sizes: `count` even batches, the remainder going one each to the first ones. */
 export function splitSizes(
   total: number,
-  batching: Pick<CampaignDraftBatching, "splitBy" | "count" | "size">,
+  batching: Pick<CampaignDraftBatching, "count">,
 ): number[] {
   if (total <= 0) return [];
-  if (batching.splitBy === "size") {
-    const size = Math.max(1, Math.floor(batching.size));
-    const full = Math.floor(total / size);
-    const rest = total % size;
-    return [
-      ...Array.from({ length: full }, () => size),
-      ...(rest ? [rest] : []),
-    ];
-  }
   const count = Math.min(Math.max(1, Math.floor(batching.count)), total);
   const base = Math.floor(total / count);
   const rest = total % count;
@@ -67,6 +65,18 @@ const batch = (
   method,
   ...(time ? { batch_schedule_time: time } : {}),
 });
+
+/** Set batches: the earliest batch time is when the campaign starts (warcs execution time). */
+export function manualStartOf(
+  draft: Pick<CampaignDraftState, "batching">,
+): Date | null {
+  const times = draft.batching.manual
+    .map((b) => fromLocalDateTime(b.time))
+    .filter((t): t is Date => !!t);
+  return times.length
+    ? new Date(Math.min(...times.map((t) => t.getTime())))
+    : null;
+}
 
 /** The `batches` request field (warcs shapes for all / split / manual). */
 export function batchesPayload(
@@ -109,7 +119,6 @@ export function batchingFromPayload(
     return {
       ...base,
       method,
-      splitBy: "count",
       count: batches.length,
       interval: batches[1]?.batch_schedule_interval ?? base.interval,
     };
@@ -134,8 +143,11 @@ export function batchingIssues(
 ): Array<
   | "splitValue"
   | "interval"
+  | "intervalTooLong"
   | "manualEmpty"
   | "manualSum"
+  | "manualZero"
+  | "manualTooMany"
   | "manualTime"
   | "manualOrder"
 > {
@@ -143,14 +155,18 @@ export function batchingIssues(
   const total = recipientCountOf(draft);
   const out: ReturnType<typeof batchingIssues> = [];
   if (batching.method === "split") {
-    const value = batching.splitBy === "count" ? batching.count : batching.size;
-    if (!(value >= 1) || (batching.splitBy === "count" && value > total))
+    if (!(batching.count >= 2) || batching.count > maxBatchesOf(total))
       out.push("splitValue");
-    if (intervalToSeconds(batching.interval) <= 0) out.push("interval");
+    const gap = intervalToSeconds(batching.interval);
+    if (gap <= 0) out.push("interval");
+    else if (gap > BATCH_GAP_MAX_SECONDS) out.push("intervalTooLong");
   }
   if (batching.method === "manual") {
     if (!batching.manual.length) out.push("manualEmpty");
     else {
+      if (batching.manual.some((b) => b.size < 1)) out.push("manualZero");
+      if (batching.manual.length > maxBatchesOf(total))
+        out.push("manualTooMany");
       if (batching.manual.reduce((n, b) => n + b.size, 0) !== total)
         out.push("manualSum");
       const times = batching.manual.map((b) => fromLocalDateTime(b.time));

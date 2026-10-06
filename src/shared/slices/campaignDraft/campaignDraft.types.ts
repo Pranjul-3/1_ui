@@ -115,10 +115,8 @@ export interface CampaignDraftManualBatch {
 
 export interface CampaignDraftBatching {
   method: BatchMethod;
-  /** Split: by number of batches or by batch size (the batches themselves are computed, never stored). */
-  splitBy: "count" | "size";
+  /** Split: number of equal batches (the batches themselves are computed, never stored). */
   count: number;
-  size: number;
   /** Gap between split batches, "HH:MM:SS". */
   interval: string;
   manual: CampaignDraftManualBatch[];

@@ -13,7 +13,7 @@ import type {
   CampaignDraftVariable,
 } from "@/shared/slices";
 import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
-import { batchesPayload } from "./batches";
+import { batchesPayload, manualStartOf } from "./batches";
 import { recurrencePayload } from "./repeat";
 import { primaryFile, START_NOW_DELAY_MS } from "./rules";
 import { settingsPayload } from "./settings";
@@ -172,6 +172,16 @@ function scheduleOf(draft: CampaignDraftState, now: Date): CampaignSchedule {
   const repeat = draft.repeat.enabled
     ? { is_recurring: true, recurrence: recurrencePayload(draft.repeat) }
     : { is_recurring: false };
+  // Set batches: the schedule is the earliest batch time, never "now" (warcs).
+  if (draft.batching.method === "manual") {
+    const first = manualStartOf(draft);
+    return {
+      start_immediately: false,
+      schedule_time: first ? first.toISOString() : "",
+      time_zone,
+      ...repeat,
+    };
+  }
   if (draft.schedule.startNow) {
     return {
       start_immediately: true,

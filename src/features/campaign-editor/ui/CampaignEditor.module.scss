@@ -415,36 +415,86 @@
 }
 
 /* ---------- batching / repeat rows ---------- */
-.batchRows {
+// Set batches: one panel, a row per batch, "Add batch" at the foot (same panel look as the options).
+.batchList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 320px;
+  max-height: 360px;
   overflow-y: auto;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
 }
 
-// "Batch N" | size | start | remove.
+// (n) | recipients | starts at | ×: one grid for the header and every row, so the columns line up.
+.batchHead,
 .batchRow {
   display: grid;
-  grid-template-columns: 64px 140px minmax(0, 1fr) 32px;
-  align-items: end;
-  gap: 10px;
+  // Wide enough for the "BATCH" header; the number circle sits centred under it.
+  grid-template-columns: 52px minmax(90px, 120px) minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 12px;
 
-  @include t.below-sm {
-    grid-template-columns: minmax(0, 1fr) 32px;
-
-    > :nth-child(2),
-    > :nth-child(3) {
-      grid-column: 1 / -1;
-    }
+  > :first-child {
+    justify-self: center;
   }
 }
 
-.batchName {
-  padding-bottom: 10px;
+.batchHead {
+  padding-top: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid t.$gray-200;
+  background: t.$gray-50;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: t.$gray-500;
+  text-transform: uppercase;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.batchRow {
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+}
+
+// Batch number in a soft brand circle.
+.batchNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(t.$brand, 0.1);
   font-size: 12px;
   font-weight: 600;
-  color: t.$gray-600;
+  color: t.$brand;
+}
+
+// Quiet × that only turns red on hover.
+.batchRemove {
+  color: t.$gray-400;
+
+  &:hover:not(:disabled) {
+    color: t.$danger;
+  }
+}
+
+.batchListFoot {
+  padding: 6px 8px;
+  border-top: 1px solid t.$gray-200;
+  background: t.$gray-50;
 }
 
 .dateRow {
@@ -453,4 +503,138 @@
   align-items: center;
   gap: 8px;
   max-width: 420px;
+}
+
+/* ---------- batching: count stepper + plan card ---------- */
+// − [ count ] +, the input centred between two square buttons.
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+
+  input {
+    text-align: center;
+  }
+}
+
+// One small card whatever the number of batches (no table).
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+}
+
+.planStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.planStat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+
+  svg {
+    color: t.$gray-400;
+  }
+}
+
+// Slim bar: one segment per batch (white gaps between), or a plain bar for many batches.
+.planBar {
+  --segments: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    to right,
+    rgba(t.$brand, 0.55) 0 calc(100% / var(--segments) - 3px),
+    transparent calc(100% / var(--segments) - 3px) calc(100% / var(--segments))
+  );
+
+  &[data-plain] {
+    background: rgba(t.$brand, 0.55);
+  }
+}
+
+.planTimes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: t.$gray-500;
+
+  strong {
+    font-weight: 500;
+    color: t.$gray-700;
+  }
+}
+
+// Hover area around the bar (taller than the bar so it is easy to hit).
+.planTrack {
+  position: relative;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+// The hovered batch's segment: a light tint over the bar, same size, so it is barely heavier.
+.planMark {
+  position: absolute;
+  top: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(t.$white, 0.35);
+  pointer-events: none;
+}
+
+// The hovered batch, above the bar: name, recipients, start time.
+.planTip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 10px;
+
+  // One row per fact, each with its icon (same icons as the stats above).
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  svg {
+    color: t.$gray-400;
+  }
+  // Same light card as the shared Tooltip.
+  border: 1px solid t.$gray-200;
+  border-radius: 8px;
+  background: t.$white;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  font-size: 12px;
+  line-height: 1.4;
+  color: t.$gray-600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  strong {
+    font-weight: 600;
+    color: t.$gray-800;
+  }
+
+  // Near the ends: keep the bubble inside the card.
+  &[data-side="start"] {
+    transform: translateX(-12px);
+  }
+  &[data-side="end"] {
+    transform: translateX(calc(-100% + 12px));
+  }
 }

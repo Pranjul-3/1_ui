@@ -10,6 +10,7 @@ import type {
 import type {
   CampaignDraftFile,
   CampaignDraftBatching,
+  BatchMethod,
   CampaignDraftManualBatch,
   CampaignDraftOptions,
   CampaignDraftRepeat,
@@ -52,9 +53,7 @@ export const DEFAULT_SETTINGS: CampaignDraftSettings = {
 };
 export const DEFAULT_BATCHING: CampaignDraftBatching = {
   method: "all",
-  splitBy: "count",
   count: 2,
-  size: 1,
   interval: "00:30:00",
   manual: [],
 };
@@ -479,6 +478,26 @@ export const campaignDraftSlice = createSlice({
     ) {
       state.batching = { ...state.batching, ...action.payload };
     },
+    /**
+     * Another way to send: batching starts over from the defaults (nothing from the old method stays).
+     * Set batches starts with one batch holding every valid recipient at the given time.
+     */
+    batchMethodChosen(
+      state,
+      action: PayloadAction<{
+        method: BatchMethod;
+        total: number;
+        time: string;
+      }>,
+    ) {
+      const { method, total, time } = action.payload;
+      state.batching = {
+        ...DEFAULT_BATCHING,
+        method,
+        manual:
+          method === "manual" ? [{ id: "batch-1", size: total, time }] : [],
+      };
+    },
     manualBatchAdded(state, action: PayloadAction<CampaignDraftManualBatch>) {
       state.batching.manual.push(action.payload);
     },
@@ -494,10 +513,14 @@ export const campaignDraftSlice = createSlice({
       );
       if (batch) Object.assign(batch, action.payload.patch);
     },
+    /** Removing a batch gives its recipients to the batch above (the next one when it was the first). */
     manualBatchRemoved(state, action: PayloadAction<string>) {
-      state.batching.manual = state.batching.manual.filter(
-        (b) => b.id !== action.payload,
-      );
+      const list = state.batching.manual;
+      const i = list.findIndex((b) => b.id === action.payload);
+      if (i < 0) return;
+      const heir = list[i > 0 ? i - 1 : 1];
+      if (heir) heir.size += list[i].size;
+      list.splice(i, 1);
     },
 
     /* ---------- repeat ---------- */

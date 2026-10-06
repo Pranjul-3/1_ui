@@ -248,3 +248,17 @@ export const PHONE_INPUT_TEXT = {
   globe: "🌐",
   placeholder: "Phone number",
 } as const;
+
+export const DURATION_FIELD_TEXT = {
+  units: { d: "days", h: "hours", m: "minutes" },
+  short: { d: "d", h: "h", m: "min" },
+  presets: "Quick picks",
+  /** "1 h 30 min", "2 d", "15 min". */
+  format: (seconds: number) => {
+    const d = Math.floor(seconds / 86400);
+    const h = Math.floor((seconds % 86400) / 3600);
+    const m = Math.round((seconds % 3600) / 60);
+    const parts = [d && `${d} d`, h && `${h} h`, m && `${m} min`].filter(Boolean);
+    return parts.length ? parts.join(" ") : "0 min";
+  },
+} as const;

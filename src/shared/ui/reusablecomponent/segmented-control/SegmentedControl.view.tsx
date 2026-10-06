@@ -21,8 +21,10 @@ export function SegmentedControl<TValue extends string>({
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const index = options.findIndex((o) => o.value === value);
-    const next = options[(index + step + options.length) % options.length];
+    // Arrow keys skip disabled options.
+    const enabled = options.filter((o) => !o.disabled || o.value === value);
+    const index = enabled.findIndex((o) => o.value === value);
+    const next = enabled[(index + step + enabled.length) % enabled.length];
     onChange(next.value);
     event.currentTarget.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus();
   };
@@ -39,8 +41,9 @@ export function SegmentedControl<TValue extends string>({
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             data-value={option.value}
-            className={cx(styles.option, selected && styles.selected)}
-            onClick={() => onChange(option.value)}
+            aria-disabled={option.disabled || undefined}
+            className={cx(styles.option, selected && styles.selected, option.disabled && styles.disabled)}
+            onClick={() => !option.disabled && onChange(option.value)}
           >
             {option.icon}
             {option.label}
@@ -53,8 +56,9 @@ export function SegmentedControl<TValue extends string>({
             )}
           </button>
         );
-        return option.tooltip || option.info ? (
-          <Tooltip key={option.value} content={option.tooltip} disabled={infoHover === option.value}>
+        const tip = option.disabled ? option.disabledReason : option.tooltip;
+        return tip || option.info ? (
+          <Tooltip key={option.value} content={tip} disabled={infoHover === option.value}>
             {button}
           </Tooltip>
         ) : (

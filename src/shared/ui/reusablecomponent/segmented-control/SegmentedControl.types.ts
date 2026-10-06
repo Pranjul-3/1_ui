@@ -8,6 +8,9 @@ export interface SegmentedOption<TValue extends string> {
   tooltip?: ReactNode;
   /** ⓘ inside the option; hovering it shows this instead of `tooltip`. */
   info?: ReactNode;
+  /** Can't be chosen; the tooltip then shows `disabledReason` instead of `tooltip`. */
+  disabled?: boolean;
+  disabledReason?: ReactNode;
 }
 
 export interface SegmentedControlProps<TValue extends string> {
