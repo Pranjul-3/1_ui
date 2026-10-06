@@ -42,7 +42,7 @@ export function VariableGroup({
           size="sm"
           tone={done === items.length ? "success" : "warning"}
           label={T.vars.count(done, items.length)}
-          title={T.vars.groupMapped}
+          tooltip={T.vars.groupMapped}
         />
       </button>
       {open && (

@@ -16,7 +16,9 @@ export interface ChipProps {
   /** Shows a restore (↑) button. Ignored when `onRemove` is set. */
   onRestore?: () => void;
   disabled?: boolean;
-  /** Tooltip; defaults to the label (useful when it is truncated). */
+  /** Native browser tooltip; defaults to the label (useful when it is truncated). Ignored with `tooltip`. */
   title?: string;
+  /** Styled hover tooltip (the shared Tooltip) instead of the native one. */
+  tooltip?: ReactNode;
   className?: string;
 }

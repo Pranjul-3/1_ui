@@ -1,15 +1,16 @@
 import { ArrowUp, X } from "lucide-react";
 import { CHIP_TEXT } from "@/shared/config/constants";
+import { Tooltip } from "../tooltip";
 import { useChip } from "./Chip.hook";
 import type { ChipProps } from "./Chip.types";
 import styles from "./Chip.module.scss";
 
 export function Chip(props: ChipProps) {
-  const { label, icon, title, disabled } = props;
+  const { label, icon, title, tooltip, disabled } = props;
   const c = useChip(props);
 
-  return (
-    <span className={c.className} title={title ?? label}>
+  const chip = (
+    <span className={c.className} title={tooltip ? undefined : (title ?? label)}>
       {icon && <span className={styles.icon}>{icon}</span>}
       <span className={styles.label}>{label}</span>
       {c.action && (
@@ -25,4 +26,5 @@ export function Chip(props: ChipProps) {
       )}
     </span>
   );
+  return tooltip ? <Tooltip content={tooltip}>{chip}</Tooltip> : chip;
 }

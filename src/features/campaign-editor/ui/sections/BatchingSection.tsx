@@ -164,7 +164,7 @@ export function BatchingSection({
             tone="neutral"
             icon={<CircleCheck size={12} />}
             label={T.batching.validChip(total)}
-            title={T.batching.validChipTitle}
+            tooltip={T.batching.validChipTitle}
           />
         )
       }

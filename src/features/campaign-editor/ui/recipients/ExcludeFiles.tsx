@@ -46,12 +46,13 @@ export function ExcludeFiles({ editor: e }: { editor: CampaignEditorState }) {
               size="sm"
               tone="neutral"
               label={T.summary.filesChip(draft.excludeFiles.length)}
+              tooltip={T.summary.files}
             />
             <Chip
               size="sm"
               tone="danger"
               label={T.exclude.numbersChip(total)}
-              title={T.exclude.numbersTitle}
+              tooltip={T.exclude.numbersTitle}
             />
           </span>
         )}

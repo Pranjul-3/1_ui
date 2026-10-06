@@ -50,21 +50,21 @@ export function UploadBody({ editor: e }: { editor: CampaignEditorState }) {
             tone="neutral"
             icon={<Files size={12} />}
             label={T.summary.filesChip(draft.files.length)}
-            title={T.summary.files}
+            tooltip={T.summary.files}
           />
           <Chip
             size="sm"
             tone="neutral"
             icon={<Users size={12} />}
             label={T.summary.recipientsChip(total)}
-            title={T.summary.recipients}
+            tooltip={T.summary.recipients}
           />
           <Chip
             size="sm"
             tone="success"
             icon={<CircleCheck size={12} />}
             label={T.summary.validChip(valid)}
-            title={T.summary.valid}
+            tooltip={T.summary.valid}
           />
         </span>
       </div>

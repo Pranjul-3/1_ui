@@ -219,7 +219,7 @@ function PhonebookBody({ editor: e }: { editor: CampaignEditorState }) {
               tone="neutral"
               icon={<Users size={12} />}
               label={T.groupsChip(groupCount)}
-              title={T.groupsChipTitle}
+              tooltip={T.groupsChipTitle}
             />
             <Chip
               size="sm"
@@ -230,7 +230,7 @@ function PhonebookBody({ editor: e }: { editor: CampaignEditorState }) {
                   ? T.groupsLoading
                   : T.groupsTotal(draft.phonebook.count)
               }
-              title={T.contactsChipTitle}
+              tooltip={T.contactsChipTitle}
             />
           </span>
         )}
@@ -333,14 +333,14 @@ function Counts({ editor: e }: { editor: CampaignEditorState }) {
         tone="neutral"
         icon={<Users size={12} />}
         label={T.summary.recipientsChip(sum("totalCount"))}
-        title={T.summary.recipients}
+        tooltip={T.summary.recipients}
       />
       <Chip
         size="sm"
         tone="success"
         icon={<CircleCheck size={12} />}
         label={T.summary.validChip(sum("validCount"))}
-        title={T.summary.valid}
+        tooltip={T.summary.valid}
       />
       {sum("excludeCount") > 0 && (
         <Chip
@@ -348,7 +348,7 @@ function Counts({ editor: e }: { editor: CampaignEditorState }) {
           tone="warning"
           icon={<CircleSlash size={12} />}
           label={T.summary.invalidChip(sum("excludeCount"))}
-          title={T.summary.invalid}
+          tooltip={T.summary.invalid}
         />
       )}
     </span>
