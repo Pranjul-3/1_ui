@@ -42,7 +42,10 @@ export function useCampaignEditor(target: CampaignEditorTarget, onDone: () => vo
   const toast = useToast();
   const sender = useCampaignSender();
   const files = useCampaignFiles(sender.channelId);
-  const detail = useCampaignDetail(target.mode === "create" ? null : target.campaignId);
+  // A draft for this same page survives a refresh (persisted slice): keep it instead of starting over.
+  const [restored] = useState(() => draft.mode === target.mode && (target.mode === "create" ? draft.title !== "" : draft.campaignId === target.campaignId));
+  // A restored draft does not reload the campaign (it would overwrite unsaved changes).
+  const detail = useCampaignDetail(target.mode === "create" || restored ? null : target.campaignId);
   const checkName = useCheckCampaignName();
   const save = useSaveCampaign();
   const schedule = useScheduleCampaign();
@@ -52,17 +55,17 @@ export function useCampaignEditor(target: CampaignEditorTarget, onDone: () => vo
   const issues = useMemo<CampaignIssue[]>(() => (showIssues ? validateCampaign(draft) : []), [showIssues, draft]);
   const [confirmLaunch, setConfirmLaunch] = useState(false);
 
-  // Start the session: empty for create, the saved campaign for edit / clone. Cleared on close.
+
+  // Start the session: a restored draft as it was; else empty for create, the saved campaign for edit / clone.
+  // (The draft is cleared when the user leaves these pages, not on unmount, so a refresh keeps it.)
   useEffect(() => {
+    if (restored) return void dispatch(A.interruptedUploadsFailed());
     // New campaign: prefilled title and the first channel, like warcs.
     if (target.mode === "create") dispatch(A.draftStarted({ ...createInitialCampaignDraft("create"), title: defaultCampaignTitle(), channel: CAMPAIGN_CHANNELS[0] }));
-    return () => {
-      dispatch(A.draftCleared());
-    };
-  }, [target.mode, dispatch]);
+  }, [restored, target.mode, dispatch]);
   useEffect(() => {
-    if (target.mode !== "create" && detail.data) dispatch(A.draftStarted(draftFromDetail(detail.data, target.mode)));
-  }, [target.mode, detail.data, dispatch]);
+    if (!restored && target.mode !== "create" && detail.data) dispatch(A.draftStarted(draftFromDetail(detail.data, target.mode)));
+  }, [restored, target.mode, detail.data, dispatch]);
 
   const isSaved = target.mode !== "create";
   const nameLocked = isSaved;
@@ -128,8 +131,8 @@ export function useCampaignEditor(target: CampaignEditorTarget, onDone: () => vo
     dispatch,
     sender,
     files,
-    isLoading: target.mode !== "create" && (detail.isPending || draft.campaignId !== target.campaignId),
-    loadFailed: detail.isError,
+    isLoading: !restored && target.mode !== "create" && (detail.isPending || draft.campaignId !== target.campaignId),
+    loadFailed: !restored && detail.isError,
     nameStatus,
     nameError,
     nameLocked,

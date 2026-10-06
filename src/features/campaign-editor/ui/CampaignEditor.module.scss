@@ -403,6 +403,17 @@
   flex: 1;
 }
 
+// Label left, chips right, above a field (Copy Paste, Phonebook). The small right inset lines the
+// chips up with the field's rounded border instead of its outer edge.
+.fieldHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-right: 4px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -413,4 +424,9 @@
   display: inline-flex;
   flex-shrink: 0;
   gap: 6px;
+}
+
+.required {
+  margin-left: 2px;
+  color: t.$danger;
 }

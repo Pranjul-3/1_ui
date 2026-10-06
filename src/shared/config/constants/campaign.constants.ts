@@ -190,6 +190,8 @@ export const CAMPAIGN_EDITOR_TEXT = {
     filesChip: (count: number) => `${count} ${count === 1 ? "file" : "files"}`,
     recipientsChip: (count: number | null) => `${count === null ? "—" : count.toLocaleString()} recipients`,
     validChip: (count: number | null) => `${count === null ? "—" : count.toLocaleString()} valid`,
+    invalidChip: (count: number) => `${count.toLocaleString()} excluded`,
+    invalid: "Numbers left out (invalid or duplicate)",
   },
   fileCounts: (total: number | null, valid: number | null) =>
     total === null ? "Counting…" : `${total.toLocaleString()} total · ${(valid ?? 0).toLocaleString()} valid`,

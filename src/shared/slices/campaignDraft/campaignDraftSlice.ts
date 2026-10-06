@@ -1,4 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { ROUTE_PATHS } from "@/shared/config/navigation";
+import { routeChanged } from "../navigation/navigationSlice";
 import type { CampaignChannelKey, CampaignFileCount, CampaignInputMethod, CampaignVariableSlot } from "@/shared/api/campaign";
 import type {
   CampaignDraftFile,
@@ -264,6 +266,12 @@ export const campaignDraftSlice = createSlice({
       if (!file || action.payload.primaryColumn === primaryOf(state)?.recipientColumn) return;
       file.mapping[action.payload.primaryColumn] = action.payload.column;
     },
+    /** After a refresh: uploads that were running can't finish, so they show as failed (remove + upload again). */
+    interruptedUploadsFailed(state) {
+      [...state.files, ...state.excludeFiles].forEach((f) => {
+        if (f.status === "uploading") f.status = "failed";
+      });
+    },
     filesProcessed(state, action: PayloadAction<CampaignFileCount[]>) {
       state.counts = action.payload;
     },
@@ -275,6 +283,12 @@ export const campaignDraftSlice = createSlice({
     scheduleChanged(state, action: PayloadAction<Partial<CampaignDraftSchedule>>) {
       state.schedule = { ...state.schedule, ...action.payload };
     },
+  },
+  // Kept on the create / edit / clone pages (also across a refresh); cleared when the user leaves them.
+  extraReducers: (builder) => {
+    builder.addCase(routeChanged, (_state, action) => {
+      if (!action.payload.pathname.startsWith(`${ROUTE_PATHS.campaign}/`)) return createInitialCampaignDraft();
+    });
   },
   selectors: {
     selectCampaignDraft: (state) => state,
