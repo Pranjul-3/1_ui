@@ -10,7 +10,10 @@ import {
   type CampaignEditorTarget,
 } from "../model/useCampaignEditor";
 import { CampaignTemplatePreview } from "./CampaignTemplatePreview";
+import { BatchingSection } from "./sections/BatchingSection";
 import { DetailsSection } from "./sections/DetailsSection";
+import { RepeatSection } from "./sections/RepeatSection";
+import { SettingsSection } from "./sections/SettingsSection";
 import { RecipientsSection } from "./sections/RecipientsSection";
 import { ScheduleSection } from "./sections/ScheduleSection";
 import { SenderSection } from "./sections/SenderSection";
@@ -54,6 +57,9 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
             <RecipientsSection editor={e} />
             <SenderSection editor={e} />
             <VariablesSection editor={e} />
+            <SettingsSection editor={e} />
+            <BatchingSection editor={e} />
+            <RepeatSection editor={e} />
             <ScheduleSection editor={e} />
           </div>
           <aside className={styles.previewColumn}>

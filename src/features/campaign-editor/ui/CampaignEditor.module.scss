@@ -318,6 +318,22 @@
   background: t.$gray-50;
 }
 
+// A row plus, while ticked, its own fields underneath.
+.optionBlock + .optionBlock {
+  border-top: 1px solid t.$gray-200;
+}
+
+.optionDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 14px 40px;
+
+  @include t.below-sm {
+    padding: 0 12px 12px;
+  }
+}
+
 .optionRow {
   display: flex;
   align-items: center;
@@ -325,10 +341,6 @@
   gap: 8px 16px;
   min-height: 56px;
   padding: 10px 14px;
-
-  & + & {
-    border-top: 1px solid t.$gray-200;
-  }
 
   @include t.below-sm {
     flex-wrap: wrap;
@@ -400,4 +412,45 @@
 .required {
   margin-left: 2px;
   color: t.$danger;
+}
+
+/* ---------- batching / repeat rows ---------- */
+.batchRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+// "Batch N" | size | start | remove.
+.batchRow {
+  display: grid;
+  grid-template-columns: 64px 140px minmax(0, 1fr) 32px;
+  align-items: end;
+  gap: 10px;
+
+  @include t.below-sm {
+    grid-template-columns: minmax(0, 1fr) 32px;
+
+    > :nth-child(2),
+    > :nth-child(3) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.batchName {
+  padding-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$gray-600;
+}
+
+.dateRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
 }

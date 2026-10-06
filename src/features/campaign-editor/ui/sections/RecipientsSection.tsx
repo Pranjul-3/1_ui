@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo } from "react";
 import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import {
   BookUser,
@@ -21,7 +21,6 @@ import { CURRENT_TUC_ID } from "@/shared/config/session";
 import { campaignDraftActions as A } from "@/shared/slices";
 import {
   Button,
-  Checkbox,
   Chip,
   Dropdown,
   SegmentedControl,
@@ -37,6 +36,7 @@ import {
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import { EditorSection } from "./EditorSection";
 import { ExcludeFiles } from "../recipients/ExcludeFiles";
+import { OptionRow } from "../parts/OptionRow";
 import { UploadBody } from "../recipients/UploadBody";
 import styles from "../CampaignEditor.module.scss";
 
@@ -57,7 +57,13 @@ export function RecipientsSection({
 }) {
   const { draft, files } = e;
   return (
-    <EditorSection section="recipients" issues={e.issuesOf("recipients")} locked={e.sectionsLocked} open={e.isSectionOpen("recipients")} onOpenChange={(o) => e.setSectionOpen("recipients", o)}>
+    <EditorSection
+      section="recipients"
+      issues={e.issuesOf("recipients")}
+      locked={e.sectionsLocked}
+      open={e.isSectionOpen("recipients")}
+      onOpenChange={(o) => e.setSectionOpen("recipients", o)}
+    >
       {!files.canUpload ? (
         <p className={styles.notice}>
           {draft.channel ? T.nameFirst : T.selectChannelFirst}
@@ -308,54 +314,6 @@ function RecipientOptions({ editor: e }: { editor: CampaignEditorState }) {
           hint={T.removeDuplicatesHint}
         />
       )}
-    </div>
-  );
-}
-
-interface OptionRowProps {
-  name: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  title: string;
-  hint: string;
-  /** ⓘ right after the title. */
-  info?: string;
-  /** Control on the right (e.g. the country dropdown). */
-  children?: ReactNode;
-}
-
-/** Checkbox + title (+ ⓘ) with a one-line hint underneath, and an optional control on the right. */
-function OptionRow({
-  name,
-  checked,
-  onChange,
-  title,
-  hint,
-  info,
-  children,
-}: OptionRowProps) {
-  return (
-    <div className={styles.optionRow}>
-      <div className={styles.optionText}>
-        <Checkbox
-          checked={checked}
-          onChange={onChange}
-          name={name}
-          label={
-            <span className={styles.optionTitle}>
-              {title}
-              {info && (
-                // Inside the label: keep the ⓘ from toggling the checkbox.
-                <span onClick={(event) => event.preventDefault()}>
-                  <Tooltip isInfotip ariaLabel={title} content={info} />
-                </span>
-              )}
-            </span>
-          }
-        />
-        <p className={styles.optionHint}>{hint}</p>
-      </div>
-      {children}
     </div>
   );
 }

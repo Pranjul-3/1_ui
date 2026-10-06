@@ -42,14 +42,33 @@ export const isHttpUrl = (value: string) => {
 };
 
 /** Where the variable sits: header, body, a button, a carousel card, or anything else. */
-export type VariableGroup = { key: string; part: "header" | "body" | "button" | "card" | "other"; card?: number };
+export type VariableGroup = {
+  key: string;
+  part: "header" | "body" | "button" | "card" | "other";
+  card?: number;
+};
 
 export function groupOf(slot: CampaignVariableSlot): VariableGroup {
   const component = (slot.componentType ?? "").toLowerCase();
-  if (typeof slot.cardIndex === "number" && slot.cardIndex > 0) return { key: `card-${slot.cardIndex}`, part: "card", card: slot.cardIndex + 1 };
+  if (typeof slot.cardIndex === "number" && slot.cardIndex > 0)
+    return {
+      key: `card-${slot.cardIndex}`,
+      part: "card",
+      card: slot.cardIndex + 1,
+    };
   if (component.includes("header")) return { key: "header", part: "header" };
-  if (component.includes("button") || component.includes("suggestion") || component === "url") return { key: "button", part: "button" };
-  if (component.includes("body") || component.includes("standalone") || component.includes("text")) return { key: "body", part: "body" };
+  if (
+    component.includes("button") ||
+    component.includes("suggestion") ||
+    component === "url"
+  )
+    return { key: "button", part: "button" };
+  if (
+    component.includes("body") ||
+    component.includes("standalone") ||
+    component.includes("text")
+  )
+    return { key: "body", part: "body" };
   return { key: "other", part: "other" };
 }
 
@@ -65,33 +84,72 @@ export interface VariableItem {
 
 export const variableItems = (slots: CampaignVariableSlot[]): VariableItem[] =>
   slots.flatMap((slot, index) =>
-    slot.variable ? [{ index, slot, name: slot.variable, kind: variableKind(slot), media: mediaKindOf(slot), group: groupOf(slot) }] : [],
+    slot.variable
+      ? [
+          {
+            index,
+            slot,
+            name: slot.variable,
+            kind: variableKind(slot),
+            media: mediaKindOf(slot),
+            group: groupOf(slot),
+          },
+        ]
+      : [],
   );
 
-const GROUP_ORDER: VariableGroup["part"][] = ["header", "body", "button", "card", "other"];
+const GROUP_ORDER: VariableGroup["part"][] = [
+  "header",
+  "body",
+  "button",
+  "card",
+  "other",
+];
 
 /** Items grouped in template order: header, body, buttons, cards (by number), other. */
-export function groupVariables(items: VariableItem[]): Array<{ group: VariableGroup; items: VariableItem[] }> {
-  const groups = new Map<string, { group: VariableGroup; items: VariableItem[] }>();
+export function groupVariables(
+  items: VariableItem[],
+): Array<{ group: VariableGroup; items: VariableItem[] }> {
+  const groups = new Map<
+    string,
+    { group: VariableGroup; items: VariableItem[] }
+  >();
   items.forEach((item) => {
-    const entry = groups.get(item.group.key) ?? { group: item.group, items: [] };
+    const entry = groups.get(item.group.key) ?? {
+      group: item.group,
+      items: [],
+    };
     entry.items.push(item);
     groups.set(item.group.key, entry);
   });
   return [...groups.values()].sort(
-    (a, b) => GROUP_ORDER.indexOf(a.group.part) - GROUP_ORDER.indexOf(b.group.part) || (a.group.card ?? 0) - (b.group.card ?? 0),
+    (a, b) =>
+      GROUP_ORDER.indexOf(a.group.part) - GROUP_ORDER.indexOf(b.group.part) ||
+      (a.group.card ?? 0) - (b.group.card ?? 0),
   );
 }
 
 /** Filled: a column picked, or text / URL entered (and a valid http(s) URL for media and link variables). */
-export function isVariableFilled(item: VariableItem, variable: CampaignDraftVariable | undefined, canUseColumns: boolean): boolean {
+export function isVariableFilled(
+  item: VariableItem,
+  variable: CampaignDraftVariable | undefined,
+  canUseColumns: boolean,
+): boolean {
   if (!variable) return false;
-  if (variable.mode === "column") return canUseColumns && variable.column !== null;
+  if (variable.mode === "column")
+    return canUseColumns && variable.column !== null;
   const value = variable.value.trim();
   if (!value) return false;
   return item.kind === "text" || isHttpUrl(value);
 }
 
 /** Static value that is not a valid URL where one is needed. */
-export const hasBadUrl = (item: VariableItem, variable: CampaignDraftVariable | undefined) =>
-  !!variable && variable.mode === "static" && item.kind !== "text" && variable.value.trim() !== "" && !isHttpUrl(variable.value);
+export const hasBadUrl = (
+  item: VariableItem,
+  variable: CampaignDraftVariable | undefined,
+) =>
+  !!variable &&
+  variable.mode === "static" &&
+  item.kind !== "text" &&
+  variable.value.trim() !== "" &&
+  !isHttpUrl(variable.value);

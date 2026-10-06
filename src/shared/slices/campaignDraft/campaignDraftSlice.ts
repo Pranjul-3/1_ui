@@ -1,10 +1,19 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { ROUTE_PATHS } from "@/shared/config/navigation";
 import { routeChanged } from "../navigation/navigationSlice";
-import type { CampaignChannelKey, CampaignFileCount, CampaignInputMethod, CampaignVariableSlot } from "@/shared/api/campaign";
+import type {
+  CampaignChannelKey,
+  CampaignFileCount,
+  CampaignInputMethod,
+  CampaignVariableSlot,
+} from "@/shared/api/campaign";
 import type {
   CampaignDraftFile,
+  CampaignDraftBatching,
+  CampaignDraftManualBatch,
   CampaignDraftOptions,
+  CampaignDraftRepeat,
+  CampaignDraftSettings,
   CampaignDraftSchedule,
   CampaignDraftSender,
   CampaignDraftState,
@@ -12,14 +21,63 @@ import type {
   CampaignEditorMode,
 } from "./campaignDraft.types";
 
-const emptySender: CampaignDraftSender = { wabaId: null, phoneNumbers: [], profileName: null, messageTypeId: null };
+const emptySender: CampaignDraftSender = {
+  wabaId: null,
+  phoneNumbers: [],
+  profileName: null,
+  messageTypeId: null,
+};
 const emptyTemplate = { id: null, name: "", slots: [] };
-const emptyVariable = (): CampaignDraftVariable => ({ mode: "column", column: null, value: "" });
+const emptyVariable = (): CampaignDraftVariable => ({
+  mode: "column",
+  column: null,
+  value: "",
+});
+
+export const DEFAULT_SETTINGS: CampaignDraftSettings = {
+  shortener: {
+    enabled: false,
+    domain: "",
+    trackLocation: false,
+    scope: "all",
+    placeholders: [],
+  },
+  expiry: {
+    enabled: false,
+    mode: "duration",
+    amount: "",
+    unit: "h",
+    until: "",
+  },
+};
+export const DEFAULT_BATCHING: CampaignDraftBatching = {
+  method: "all",
+  splitBy: "count",
+  count: 2,
+  size: 1,
+  interval: "00:30:00",
+  manual: [],
+};
+export const DEFAULT_REPEAT: CampaignDraftRepeat = {
+  enabled: false,
+  frequency: "daily",
+  intervalType: "every",
+  intervalValue: 2,
+  days: [],
+  dates: [],
+  months: [],
+  specificDates: [],
+  end: "never",
+  occurrences: 2,
+  endDate: "",
+};
 
 export const DEFAULT_COUNTRY_CODE = "+91";
 export const DEFAULT_COUNTRY_ISO = "IN";
 
-export const createInitialCampaignDraft = (mode: CampaignEditorMode = "create"): CampaignDraftState => ({
+export const createInitialCampaignDraft = (
+  mode: CampaignEditorMode = "create",
+): CampaignDraftState => ({
   mode,
   campaignId: null,
   title: "",
@@ -34,12 +92,21 @@ export const createInitialCampaignDraft = (mode: CampaignEditorMode = "create"):
   excludeNumbers: false,
   excludeFiles: [],
   counts: null,
-  options: { removeDuplicates: true, useDefaultCountryCode: false, countryCode: DEFAULT_COUNTRY_CODE, countryIso: DEFAULT_COUNTRY_ISO },
+  options: {
+    removeDuplicates: true,
+    useDefaultCountryCode: false,
+    countryCode: DEFAULT_COUNTRY_CODE,
+    countryIso: DEFAULT_COUNTRY_ISO,
+  },
   variables: [],
+  settings: DEFAULT_SETTINGS,
+  batching: DEFAULT_BATCHING,
+  repeat: DEFAULT_REPEAT,
   schedule: { startNow: true, time: "" },
 });
 
-const primaryOf = (state: CampaignDraftState) => state.files.find((f) => f.isPrimary);
+const primaryOf = (state: CampaignDraftState) =>
+  state.files.find((f) => f.isPrimary);
 
 /** The primary file's columns changed: every mapping into it and every column variable is stale. */
 function resetMappings(state: CampaignDraftState) {
@@ -62,29 +129,38 @@ function syncRecipientMapping(state: CampaignDraftState) {
   const target = primary?.recipientColumn;
   if (!primary || target === null || target === undefined) return;
   state.files.forEach((f) => {
-    if (f.isPrimary || f.status !== "ready" || f.recipientColumn === null) return;
-    if (f.mapping.length < primary.columns.length) f.mapping = primary.columns.map((_, i) => f.mapping[i] ?? null);
+    if (f.isPrimary || f.status !== "ready" || f.recipientColumn === null)
+      return;
+    if (f.mapping.length < primary.columns.length)
+      f.mapping = primary.columns.map((_, i) => f.mapping[i] ?? null);
     // The recipient column is used once only: drop it from any other row.
-    f.mapping = f.mapping.map((m, i) => (i !== target && m === f.recipientColumn ? null : m));
+    f.mapping = f.mapping.map((m, i) =>
+      i !== target && m === f.recipientColumn ? null : m,
+    );
     f.mapping[target] = f.recipientColumn;
   });
 }
 
-const fileById = (state: CampaignDraftState, id: string) => state.files.find((f) => f.id === id);
+const fileById = (state: CampaignDraftState, id: string) =>
+  state.files.find((f) => f.id === id);
 
 export const campaignDraftSlice = createSlice({
   name: "campaignDraft",
   initialState: createInitialCampaignDraft(),
   reducers: {
     /** New editor session (create), or a saved campaign read back by fromDetail (edit / clone). */
-    draftStarted: (_state, action: PayloadAction<CampaignDraftState>) => action.payload,
+    draftStarted: (_state, action: PayloadAction<CampaignDraftState>) =>
+      action.payload,
     draftCleared: () => createInitialCampaignDraft(),
 
     titleChanged(state, action: PayloadAction<string>) {
       state.title = action.payload;
     },
     /** Name check passed: the title is free and the campaign has its id. */
-    titleConfirmed(state, action: PayloadAction<{ title: string; campaignId: string }>) {
+    titleConfirmed(
+      state,
+      action: PayloadAction<{ title: string; campaignId: string }>,
+    ) {
       state.checkedTitle = action.payload.title;
       state.campaignId = action.payload.campaignId;
     },
@@ -105,7 +181,9 @@ export const campaignDraftSlice = createSlice({
     senderChanged(state, action: PayloadAction<Partial<CampaignDraftSender>>) {
       const next = { ...state.sender, ...action.payload };
       const keyChanged =
-        next.wabaId !== state.sender.wabaId || next.profileName !== state.sender.profileName || next.messageTypeId !== state.sender.messageTypeId;
+        next.wabaId !== state.sender.wabaId ||
+        next.profileName !== state.sender.profileName ||
+        next.messageTypeId !== state.sender.messageTypeId;
       state.sender = next;
       if (keyChanged) {
         state.template = emptyTemplate;
@@ -113,7 +191,14 @@ export const campaignDraftSlice = createSlice({
       }
     },
 
-    templateChosen(state, action: PayloadAction<{ id: string; name: string; slots: CampaignVariableSlot[] }>) {
+    templateChosen(
+      state,
+      action: PayloadAction<{
+        id: string;
+        name: string;
+        slots: CampaignVariableSlot[];
+      }>,
+    ) {
       state.template = action.payload;
       state.variables = action.payload.slots.map(emptyVariable);
     },
@@ -122,7 +207,13 @@ export const campaignDraftSlice = createSlice({
       state.variables = [];
     },
     /** A variable holds only the value of its mode: a column, or fixed text / URL (switching mode clears the other). */
-    variableChanged(state, action: PayloadAction<{ index: number; patch: Partial<CampaignDraftVariable> }>) {
+    variableChanged(
+      state,
+      action: PayloadAction<{
+        index: number;
+        patch: Partial<CampaignDraftVariable>;
+      }>,
+    ) {
       const v = state.variables[action.payload.index];
       if (!v) return;
       const previousMode = v.mode;
@@ -130,7 +221,8 @@ export const campaignDraftSlice = createSlice({
       if (v.mode === "column") {
         v.value = "";
         delete v.fileName;
-        if (previousMode !== "column" && !("column" in action.payload.patch)) v.column = null;
+        if (previousMode !== "column" && !("column" in action.payload.patch))
+          v.column = null;
       } else {
         v.column = null;
         if (previousMode !== "static" && !("value" in action.payload.patch)) {
@@ -157,7 +249,10 @@ export const campaignDraftSlice = createSlice({
     pastedTextChanged(state, action: PayloadAction<string>) {
       state.pastedText = action.payload;
     },
-    phonebookGroupsChosen(state, action: PayloadAction<{ groupIds: string[]; groupNames: string[] }>) {
+    phonebookGroupsChosen(
+      state,
+      action: PayloadAction<{ groupIds: string[]; groupNames: string[] }>,
+    ) {
       state.phonebook = { ...state.phonebook, ...action.payload };
     },
     phonebookCounted(state, action: PayloadAction<number>) {
@@ -170,7 +265,12 @@ export const campaignDraftSlice = createSlice({
       state.excludeNumbers = action.payload;
       if (!action.payload) state.excludeFiles = [];
     },
-    excludeFileAdded(state, action: PayloadAction<Pick<CampaignDraftFile, "id" | "name" | "size" | "type">>) {
+    excludeFileAdded(
+      state,
+      action: PayloadAction<
+        Pick<CampaignDraftFile, "id" | "name" | "size" | "type">
+      >,
+    ) {
       state.excludeFiles.push({
         ...action.payload,
         status: "uploading",
@@ -184,7 +284,15 @@ export const campaignDraftSlice = createSlice({
         mappingConfirmed: true,
       });
     },
-    excludeFileUploaded(state, action: PayloadAction<{ id: string; columns: string[]; totalLines: number; preview: string[][] }>) {
+    excludeFileUploaded(
+      state,
+      action: PayloadAction<{
+        id: string;
+        columns: string[];
+        totalLines: number;
+        preview: string[][];
+      }>,
+    ) {
       const file = state.excludeFiles.find((f) => f.id === action.payload.id);
       if (!file) return;
       file.status = "ready";
@@ -197,13 +305,20 @@ export const campaignDraftSlice = createSlice({
       if (file) file.status = "failed";
     },
     excludeFileRemoved(state, action: PayloadAction<string>) {
-      state.excludeFiles = state.excludeFiles.filter((f) => f.id !== action.payload);
+      state.excludeFiles = state.excludeFiles.filter(
+        (f) => f.id !== action.payload,
+      );
     },
 
     /* ---------- files ---------- */
 
     /** Upload started. The first file becomes the primary one. */
-    fileAdded(state, action: PayloadAction<Pick<CampaignDraftFile, "id" | "name" | "size" | "type">>) {
+    fileAdded(
+      state,
+      action: PayloadAction<
+        Pick<CampaignDraftFile, "id" | "name" | "size" | "type">
+      >,
+    ) {
       state.files.push({
         ...action.payload,
         status: "uploading",
@@ -219,7 +334,16 @@ export const campaignDraftSlice = createSlice({
       state.counts = null;
     },
     /** Upload answered with the header row. */
-    fileUploaded(state, action: PayloadAction<{ id: string; columns: string[]; totalLines: number; preview: string[][]; recipientColumn: number }>) {
+    fileUploaded(
+      state,
+      action: PayloadAction<{
+        id: string;
+        columns: string[];
+        totalLines: number;
+        preview: string[][];
+        recipientColumn: number;
+      }>,
+    ) {
       const file = fileById(state, action.payload.id);
       if (!file) return;
       file.status = "ready";
@@ -229,12 +353,17 @@ export const campaignDraftSlice = createSlice({
       file.totalLines = action.payload.totalLines;
       file.preview = action.payload.preview;
       // Best guess; the user can change it inline.
-      file.recipientColumn = action.payload.columns.length ? action.payload.recipientColumn : null;
+      file.recipientColumn = action.payload.columns.length
+        ? action.payload.recipientColumn
+        : null;
       file.columnConfirmed = file.recipientColumn !== null;
       file.mappingConfirmed = true;
       const width = primaryOf(state)?.columns.length ?? 0;
       if (file.isPrimary) resetMappings(state);
-      else file.mapping = Array.from({ length: width }, (_, i) => autoMatch(primaryOf(state)?.columns[i], file.columns));
+      else
+        file.mapping = Array.from({ length: width }, (_, i) =>
+          autoMatch(primaryOf(state)?.columns[i], file.columns),
+        );
       syncRecipientMapping(state);
     },
     fileFailed(state, action: PayloadAction<string>) {
@@ -250,7 +379,10 @@ export const campaignDraftSlice = createSlice({
         resetMappings(state);
         const primary = primaryOf(state);
         state.files.forEach((f) => {
-          if (!f.isPrimary) f.mapping = f.mapping.map((_, i) => autoMatch(primary?.columns[i], f.columns));
+          if (!f.isPrimary)
+            f.mapping = f.mapping.map((_, i) =>
+              autoMatch(primary?.columns[i], f.columns),
+            );
         });
       }
       syncRecipientMapping(state);
@@ -264,12 +396,18 @@ export const campaignDraftSlice = createSlice({
       resetMappings(state);
       const primary = primaryOf(state);
       state.files.forEach((f) => {
-        if (!f.isPrimary) f.mapping = f.mapping.map((_, i) => autoMatch(primary?.columns[i], f.columns));
+        if (!f.isPrimary)
+          f.mapping = f.mapping.map((_, i) =>
+            autoMatch(primary?.columns[i], f.columns),
+          );
       });
       syncRecipientMapping(state);
     },
     /** Recipient column picked inline. */
-    recipientColumnChosen(state, action: PayloadAction<{ id: string; column: number }>) {
+    recipientColumnChosen(
+      state,
+      action: PayloadAction<{ id: string; column: number }>,
+    ) {
       const file = fileById(state, action.payload.id);
       if (!file) return;
       file.recipientColumn = action.payload.column;
@@ -278,10 +416,21 @@ export const campaignDraftSlice = createSlice({
       syncRecipientMapping(state);
     },
     /** Header mapping: `primaryColumn` of the primary file ← `column` of this file. */
-    columnMapped(state, action: PayloadAction<{ id: string; primaryColumn: number; column: number | null }>) {
+    columnMapped(
+      state,
+      action: PayloadAction<{
+        id: string;
+        primaryColumn: number;
+        column: number | null;
+      }>,
+    ) {
       const file = fileById(state, action.payload.id);
       // The recipient row is locked (kept by syncRecipientMapping).
-      if (!file || action.payload.primaryColumn === primaryOf(state)?.recipientColumn) return;
+      if (
+        !file ||
+        action.payload.primaryColumn === primaryOf(state)?.recipientColumn
+      )
+        return;
       file.mapping[action.payload.primaryColumn] = action.payload.column;
     },
     /** After a refresh: uploads that were running can't finish, so they show as failed (remove + upload again). */
@@ -294,18 +443,94 @@ export const campaignDraftSlice = createSlice({
       state.counts = action.payload;
     },
 
-    optionsChanged(state, action: PayloadAction<Partial<CampaignDraftOptions>>) {
+    optionsChanged(
+      state,
+      action: PayloadAction<Partial<CampaignDraftOptions>>,
+    ) {
       state.options = { ...state.options, ...action.payload };
       if ("removeDuplicates" in action.payload) state.counts = null;
     },
-    scheduleChanged(state, action: PayloadAction<Partial<CampaignDraftSchedule>>) {
+    /* ---------- additional settings ---------- */
+    shortenerChanged(
+      state,
+      action: PayloadAction<Partial<CampaignDraftSettings["shortener"]>>,
+    ) {
+      state.settings.shortener = {
+        ...state.settings.shortener,
+        ...action.payload,
+      };
+      // Off = nothing kept (warcs clears it).
+      if (!state.settings.shortener.enabled)
+        state.settings.shortener = { ...DEFAULT_SETTINGS.shortener };
+    },
+    expiryChanged(
+      state,
+      action: PayloadAction<Partial<CampaignDraftSettings["expiry"]>>,
+    ) {
+      state.settings.expiry = { ...state.settings.expiry, ...action.payload };
+      if (!state.settings.expiry.enabled)
+        state.settings.expiry = { ...DEFAULT_SETTINGS.expiry };
+    },
+
+    /* ---------- batching ---------- */
+    batchingChanged(
+      state,
+      action: PayloadAction<Partial<Omit<CampaignDraftBatching, "manual">>>,
+    ) {
+      state.batching = { ...state.batching, ...action.payload };
+    },
+    manualBatchAdded(state, action: PayloadAction<CampaignDraftManualBatch>) {
+      state.batching.manual.push(action.payload);
+    },
+    manualBatchChanged(
+      state,
+      action: PayloadAction<{
+        id: string;
+        patch: Partial<Omit<CampaignDraftManualBatch, "id">>;
+      }>,
+    ) {
+      const batch = state.batching.manual.find(
+        (b) => b.id === action.payload.id,
+      );
+      if (batch) Object.assign(batch, action.payload.patch);
+    },
+    manualBatchRemoved(state, action: PayloadAction<string>) {
+      state.batching.manual = state.batching.manual.filter(
+        (b) => b.id !== action.payload,
+      );
+    },
+
+    /* ---------- repeat ---------- */
+    repeatChanged(state, action: PayloadAction<Partial<CampaignDraftRepeat>>) {
+      const next = { ...state.repeat, ...action.payload };
+      // Another frequency starts from empty picks (days / dates / months / dates belong to the old one).
+      if (
+        action.payload.frequency &&
+        action.payload.frequency !== state.repeat.frequency
+      ) {
+        Object.assign(next, {
+          days: [],
+          dates: [],
+          months: [],
+          specificDates: [],
+        });
+      }
+      state.repeat =
+        action.payload.enabled === false ? { ...DEFAULT_REPEAT } : next;
+    },
+
+    scheduleChanged(
+      state,
+      action: PayloadAction<Partial<CampaignDraftSchedule>>,
+    ) {
       state.schedule = { ...state.schedule, ...action.payload };
     },
   },
   // Kept on the create / edit / clone pages (also across a refresh); cleared when the user leaves them.
   extraReducers: (builder) => {
     builder.addCase(routeChanged, (_state, action) => {
-      if (!action.payload.pathname.startsWith(`${ROUTE_PATHS.campaign}/`)) return createInitialCampaignDraft();
+      if (!action.payload.pathname.startsWith(`${ROUTE_PATHS.campaign}/`))
+        return createInitialCampaignDraft();
     });
   },
   selectors: {
@@ -314,9 +539,14 @@ export const campaignDraftSlice = createSlice({
 });
 
 /** Same header name (case-insensitive) in the other file, else not mapped. */
-function autoMatch(header: string | undefined, columns: string[]): number | null {
+function autoMatch(
+  header: string | undefined,
+  columns: string[],
+): number | null {
   if (!header) return null;
-  const index = columns.findIndex((c) => c.trim().toLowerCase() === header.trim().toLowerCase());
+  const index = columns.findIndex(
+    (c) => c.trim().toLowerCase() === header.trim().toLowerCase(),
+  );
   return index >= 0 ? index : null;
 }
 

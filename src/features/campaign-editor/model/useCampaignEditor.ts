@@ -78,7 +78,9 @@ export function useCampaignEditor(
   );
   const [confirmLaunch, setConfirmLaunch] = useState(false);
   // Which sections are open: the user toggles them; Launch opens the first one with a problem.
-  const [openSections, setOpenSections] = useState<ReadonlySet<CampaignSection>>(new Set());
+  const [openSections, setOpenSections] = useState<
+    ReadonlySet<CampaignSection>
+  >(new Set());
   const setSectionOpen = (section: CampaignSection, open: boolean) =>
     setOpenSections((prev) => {
       const next = new Set(prev);
@@ -180,8 +182,18 @@ export function useCampaignEditor(
     if (first) {
       // One section at a time (like the template editors): open it, scroll to it, name it in the toast.
       if (first.section !== "details") setSectionOpen(first.section, true);
-      window.requestAnimationFrame(() => document.querySelector(`[data-section="${first.section}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
-      toast.error(T.fixErrorsAt(first.section === "details" ? T.detailsSection : T.sections[first.section]));
+      window.requestAnimationFrame(() =>
+        document
+          .querySelector(`[data-section="${first.section}"]`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+      toast.error(
+        T.fixErrorsAt(
+          first.section === "details"
+            ? T.detailsSection
+            : T.sections[first.section],
+        ),
+      );
       return;
     }
     setConfirmLaunch(true);

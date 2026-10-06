@@ -13,7 +13,13 @@ import styles from "../CampaignEditor.module.scss";
 export function SenderSection({ editor: e }: { editor: CampaignEditorState }) {
   const f = useSenderFields(e);
   return (
-    <EditorSection section="sender" issues={e.issuesOf("sender")} locked={e.sectionsLocked} open={e.isSectionOpen("sender")} onOpenChange={(o) => e.setSectionOpen("sender", o)}>
+    <EditorSection
+      section="sender"
+      issues={e.issuesOf("sender")}
+      locked={e.sectionsLocked}
+      open={e.isSectionOpen("sender")}
+      onOpenChange={(o) => e.setSectionOpen("sender", o)}
+    >
       {!e.draft.channel ? (
         <p className={styles.notice}>{T.selectChannelFirst}</p>
       ) : (

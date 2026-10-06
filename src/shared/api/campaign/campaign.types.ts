@@ -88,6 +88,24 @@ export interface CampaignBatch {
   batch_schedule_interval: string;
   batches_type: string;
   method?: "all" | "split" | "manual";
+  /** Manual batches: UTC start time. */
+  batch_schedule_time?: string;
+}
+
+/** warcs campaign_schedule.recurrence. */
+export interface CampaignRecurrence {
+  frequency: string;
+  frequency_data: {
+    interval_enabled: boolean;
+    interval_value: number;
+    days_of_week: string[];
+    dates_of_month: number[];
+    months: string[];
+    custom_weeks: string[];
+    months_of_year: string[];
+    specific_dates: string[];
+  };
+  end_condition: { end_type: string; occurrence_count: number; end_date: string | null };
 }
 
 export interface CampaignSchedule {
@@ -95,6 +113,7 @@ export interface CampaignSchedule {
   schedule_time: string;
   is_recurring: boolean;
   time_zone?: string;
+  recurrence?: CampaignRecurrence;
 }
 
 /** warcs FinalCampaignPayload, without the parts this app does not use (fallback, direct send, test, pooling). */

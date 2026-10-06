@@ -13,7 +13,13 @@ export function ScheduleSection({
 }) {
   const { draft, dispatch } = e;
   return (
-    <EditorSection section="schedule" issues={e.issuesOf("schedule")} locked={e.sectionsLocked} open={e.isSectionOpen("schedule")} onOpenChange={(o) => e.setSectionOpen("schedule", o)}>
+    <EditorSection
+      section="schedule"
+      issues={e.issuesOf("schedule")}
+      locked={e.sectionsLocked}
+      open={e.isSectionOpen("schedule")}
+      onOpenChange={(o) => e.setSectionOpen("schedule", o)}
+    >
       <RadioGroup
         name="campaign-schedule"
         direction="horizontal"

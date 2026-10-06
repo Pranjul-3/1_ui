@@ -8,9 +8,15 @@ import type {
   CampaignVariable,
   CampaignVariableValue,
 } from "@/shared/api/campaign";
-import type { CampaignDraftState, CampaignDraftVariable } from "@/shared/slices";
+import type {
+  CampaignDraftState,
+  CampaignDraftVariable,
+} from "@/shared/slices";
 import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
-import { primaryFile, START_NOW_DELAY_MS, validCountOf } from "./rules";
+import { batchesPayload } from "./batches";
+import { recurrencePayload } from "./repeat";
+import { primaryFile, START_NOW_DELAY_MS } from "./rules";
+import { settingsPayload } from "./settings";
 
 // Redux draft → the exact request warcs sends (features/campaign/lib/payloadCreator + updateCampaign).
 
@@ -29,7 +35,11 @@ function senderOf(draft: CampaignDraftState): CampaignSender {
   if (draft.channel === "whatsapp") {
     return { waba_id: sender.wabaId ?? "", phone_numbers: sender.phoneNumbers };
   }
-  return { message_type_id: sender.messageTypeId !== null ? String(sender.messageTypeId) : "", sender_profile: sender.profileName ?? "" };
+  return {
+    message_type_id:
+      sender.messageTypeId !== null ? String(sender.messageTypeId) : "",
+    sender_profile: sender.profileName ?? "",
+  };
 }
 
 /** Primary file first with every column; other files with only their mapped columns (warcs header_mapping). */
@@ -43,7 +53,15 @@ function headerMappingOf(draft: CampaignDraftState): CampaignHeaderMapping[] {
       is_primary: false,
       recipient_column_number: file.recipientColumn ?? 0,
       columns: file.mapping.flatMap((source, primaryIndex) =>
-        source === null ? [] : [{ column_name: file.columns[source] ?? "", primary_file_index: primaryIndex, index: source }],
+        source === null
+          ? []
+          : [
+              {
+                column_name: file.columns[source] ?? "",
+                primary_file_index: primaryIndex,
+                index: source,
+              },
+            ],
       ),
     }));
   return [
@@ -51,7 +69,11 @@ function headerMappingOf(draft: CampaignDraftState): CampaignHeaderMapping[] {
       file_name: primary.name,
       is_primary: true,
       recipient_column_number: primary.recipientColumn ?? 0,
-      columns: primary.columns.map((column_name, index) => ({ column_name, primary_file_index: index, index })),
+      columns: primary.columns.map((column_name, index) => ({
+        column_name,
+        primary_file_index: index,
+        index,
+      })),
     },
     ...others,
   ];
@@ -64,7 +86,10 @@ function recipientsOf(draft: CampaignDraftState): CampaignRecipients {
     use_default_country_code: draft.options.useDefaultCountryCode,
     country_code: draft.options.countryCode,
   };
-  const excluded = draft.excludeNumbers && draft.method !== "phonebook" ? draft.excludeFiles.filter((f) => f.status === "ready") : [];
+  const excluded =
+    draft.excludeNumbers && draft.method !== "phonebook"
+      ? draft.excludeFiles.filter((f) => f.status === "ready")
+      : [];
   const tail = {
     exclude_numbers_files: excluded.map((f) => ({
       id: f.id,
@@ -108,21 +133,34 @@ function recipientsOf(draft: CampaignDraftState): CampaignRecipients {
   };
 }
 
-/** Numbers the single batch sends: processed valid numbers, or the phonebook total. */
-export const recipientCountOf = (draft: CampaignDraftState) => (draft.method === "phonebook" ? draft.phonebook.count : validCountOf(draft));
-
-function valueOf(variable: CampaignDraftVariable | undefined, primaryColumns: string[]): CampaignVariableValue | undefined {
+function valueOf(
+  variable: CampaignDraftVariable | undefined,
+  primaryColumns: string[],
+): CampaignVariableValue | undefined {
   if (!variable) return undefined;
-  if (variable.mode === "static") return variable.value.trim() ? { type: "static", variable_value: variable.value, primary_file_index: -1 } : undefined;
+  if (variable.mode === "static")
+    return variable.value.trim()
+      ? {
+          type: "static",
+          variable_value: variable.value,
+          primary_file_index: -1,
+        }
+      : undefined;
   if (variable.column === null) return undefined;
-  return { type: "dynamic", variable_value: primaryColumns[variable.column] ?? "", primary_file_index: variable.column };
+  return {
+    type: "dynamic",
+    variable_value: primaryColumns[variable.column] ?? "",
+    primary_file_index: variable.column,
+  };
 }
 
 /** Every slot of the template, with its value when the user filled it (unnamed slots are sent as they are). */
 function variablesOf(draft: CampaignDraftState): CampaignVariable[] {
   const columns = primaryFile(draft)?.columns ?? [];
   return draft.template.slots.map((slot, i) => {
-    const value = slot.variable ? valueOf(draft.variables[i], columns) : undefined;
+    const value = slot.variable
+      ? valueOf(draft.variables[i], columns)
+      : undefined;
     return value ? { ...slot, value } : { ...slot };
   });
 }
@@ -130,14 +168,31 @@ function variablesOf(draft: CampaignDraftState): CampaignVariable[] {
 function scheduleOf(draft: CampaignDraftState, now: Date): CampaignSchedule {
   // The time is picked in the browser's own time; the backend gets UTC plus the browser's zone name.
   const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // Repeat (warcs recurrence): only sent when switched on.
+  const repeat = draft.repeat.enabled
+    ? { is_recurring: true, recurrence: recurrencePayload(draft.repeat) }
+    : { is_recurring: false };
   if (draft.schedule.startNow) {
-    return { start_immediately: true, schedule_time: new Date(now.getTime() + START_NOW_DELAY_MS).toISOString(), is_recurring: false, time_zone };
+    return {
+      start_immediately: true,
+      schedule_time: new Date(now.getTime() + START_NOW_DELAY_MS).toISOString(),
+      time_zone,
+      ...repeat,
+    };
   }
   const at = fromLocalDateTime(draft.schedule.time);
-  return { start_immediately: false, schedule_time: at ? at.toISOString() : "", is_recurring: false, time_zone };
+  return {
+    start_immediately: false,
+    schedule_time: at ? at.toISOString() : "",
+    time_zone,
+    ...repeat,
+  };
 }
 
-export function buildCampaignPayload(draft: CampaignDraftState, ctx: CampaignRequestContext): CampaignPayload {
+export function buildCampaignPayload(
+  draft: CampaignDraftState,
+  ctx: CampaignRequestContext,
+): CampaignPayload {
   const now = ctx.now ?? new Date();
   return {
     campaign_id: draft.campaignId ?? "",
@@ -151,15 +206,9 @@ export function buildCampaignPayload(draft: CampaignDraftState, ctx: CampaignReq
       channel: draft.channel ?? "",
       variables: variablesOf(draft),
     },
-    // One batch with every valid number (warcs default when batching is not configured).
-    batches: [
-      { batch_index: 1, batch_name: "batch1", batch_size: recipientCountOf(draft), batch_schedule_interval: "00:00:00", batches_type: "initial", method: "all" },
-    ],
+    batches: batchesPayload(draft, now),
     campaign_schedule: scheduleOf(draft, now),
-    settings: {
-      url_shortener: { enabled: false, domain: "", track_location: false, place_holders: [] },
-      expiry: { enabled: false, ttl: "", expireTime: "" },
-    },
+    settings: settingsPayload(draft),
     preview: { enabled: false },
     test: { enabled: false, numbers: [], variables: [] },
     estimate: { enabled: false },
@@ -168,7 +217,10 @@ export function buildCampaignPayload(draft: CampaignDraftState, ctx: CampaignReq
 }
 
 /** PUT campaigns/{id} body (warcs updateCampaign adds these fields around the payload). */
-export function buildCampaignUpdateRequest(draft: CampaignDraftState, ctx: CampaignRequestContext): CampaignUpdateRequest {
+export function buildCampaignUpdateRequest(
+  draft: CampaignDraftState,
+  ctx: CampaignRequestContext,
+): CampaignUpdateRequest {
   const now = (ctx.now ?? new Date()).toISOString();
   return {
     ...buildCampaignPayload(draft, ctx),

@@ -1,4 +1,9 @@
-import type { CampaignChannelKey, CampaignFileCount, CampaignInputMethod, CampaignVariableSlot } from "@/shared/api/campaign";
+import type {
+  CampaignChannelKey,
+  CampaignFileCount,
+  CampaignInputMethod,
+  CampaignVariableSlot,
+} from "@/shared/api/campaign";
 
 /**
  * Everything the campaign editor needs, in one place. The UI only reads this and dispatches
@@ -73,6 +78,79 @@ export interface CampaignDraftOptions {
   countryIso: string;
 }
 
+/* ---------- additional settings (warcs url_shortener + expiry, no template-TTL rules) ---------- */
+
+export type ExpiryUnit = "s" | "m" | "h" | "d";
+
+export interface CampaignDraftSettings {
+  shortener: {
+    enabled: boolean;
+    domain: string;
+    trackLocation: boolean;
+    /** "all": every eligible variable; "selected": only `placeholders`. */
+    scope: "all" | "selected";
+    placeholders: string[];
+  };
+  expiry: {
+    enabled: boolean;
+    /** "duration": ttl like "30m"; "until": a fixed date and time. */
+    mode: "duration" | "until";
+    amount: string;
+    unit: ExpiryUnit;
+    /** Browser-local "yyyy-MM-dd HH:mm:ss". */
+    until: string;
+  };
+}
+
+/* ---------- batching (warcs BatchingManagement) ---------- */
+
+export type BatchMethod = "all" | "split" | "manual";
+
+export interface CampaignDraftManualBatch {
+  id: string;
+  size: number;
+  /** Browser-local "yyyy-MM-dd HH:mm:ss". */
+  time: string;
+}
+
+export interface CampaignDraftBatching {
+  method: BatchMethod;
+  /** Split: by number of batches or by batch size (the batches themselves are computed, never stored). */
+  splitBy: "count" | "size";
+  count: number;
+  size: number;
+  /** Gap between split batches, "HH:MM:SS". */
+  interval: string;
+  manual: CampaignDraftManualBatch[];
+}
+
+/* ---------- repeat (warcs recurrence) ---------- */
+
+export type RepeatFrequency =
+  "daily" | "weekly" | "monthly" | "yearly" | "custom";
+export type RepeatIntervalType = "every" | "alternate" | "after";
+export type RepeatEnd = "never" | "after" | "on";
+
+export interface CampaignDraftRepeat {
+  enabled: boolean;
+  frequency: RepeatFrequency;
+  intervalType: RepeatIntervalType;
+  /** "after N": N (2 or more). */
+  intervalValue: number;
+  /** "monday"… (weekly). */
+  days: string[];
+  /** 1–31 (monthly, yearly). */
+  dates: number[];
+  /** "jan"… (yearly). */
+  months: string[];
+  /** Custom: browser-local date-times. */
+  specificDates: string[];
+  end: RepeatEnd;
+  occurrences: number;
+  /** Browser-local "yyyy-MM-dd HH:mm:ss". */
+  endDate: string;
+}
+
 export interface CampaignDraftSchedule {
   startNow: boolean;
   /** Browser-local "yyyy-MM-dd HH:mm:ss" when not starting now. */
@@ -109,5 +187,8 @@ export interface CampaignDraftState {
   counts: CampaignFileCount[] | null;
   options: CampaignDraftOptions;
   variables: CampaignDraftVariable[];
+  settings: CampaignDraftSettings;
+  batching: CampaignDraftBatching;
+  repeat: CampaignDraftRepeat;
   schedule: CampaignDraftSchedule;
 }

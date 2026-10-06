@@ -1,13 +1,39 @@
 import { CAMPAIGN_VALIDATION_TEXT as V } from "@/shared/config/constants";
 import type { CampaignDraftState } from "@/shared/slices";
 import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
-import { CAMPAIGN_NAME_MIN, isTitleConfirmed, primaryFile, validCountOf } from "./rules";
+import {
+  CAMPAIGN_NAME_MIN,
+  isTitleConfirmed,
+  primaryFile,
+  validCountOf,
+} from "./rules";
+import { batchingIssues } from "./batches";
+import { repeatIssues } from "./repeat";
+import { recipientCountOf } from "./rules";
+import { settingsIssues } from "./settings";
 import { hasBadUrl, isVariableFilled, variableItems } from "./variables";
 
 /** "details" = title + channel card; the rest are the numbered sections, in warcs order. */
-export type CampaignSection = "details" | "recipients" | "sender" | "variables" | "schedule";
+export type CampaignSection =
+  | "details"
+  | "recipients"
+  | "sender"
+  | "variables"
+  | "settings"
+  | "batching"
+  | "repeat"
+  | "schedule";
 
-export const CAMPAIGN_STEPS: Exclude<CampaignSection, "details">[] = ["recipients", "sender", "variables", "schedule"];
+/** Accordion sections in warcs order. */
+export const CAMPAIGN_STEPS: Exclude<CampaignSection, "details">[] = [
+  "recipients",
+  "sender",
+  "variables",
+  "settings",
+  "batching",
+  "repeat",
+  "schedule",
+];
 
 export interface CampaignIssue {
   section: CampaignSection;
@@ -23,9 +49,13 @@ export function titleIssue(draft: CampaignDraftState): string | null {
 }
 
 /** Everything that must be right before launching, in section order. A draft only needs a confirmed name. */
-export function validateCampaign(draft: CampaignDraftState, now: Date = new Date()): CampaignIssue[] {
+export function validateCampaign(
+  draft: CampaignDraftState,
+  now: Date = new Date(),
+): CampaignIssue[] {
   const issues: CampaignIssue[] = [];
-  const add = (section: CampaignSection, message: string) => issues.push({ section, message });
+  const add = (section: CampaignSection, message: string) =>
+    issues.push({ section, message });
 
   const title = titleIssue(draft);
   if (title) add("details", title);
@@ -37,7 +67,8 @@ export function validateCampaign(draft: CampaignDraftState, now: Date = new Date
   }
   if (draft.channel === "rcs") {
     if (!draft.sender.profileName) add("sender", V.profileRequired);
-    else if (draft.sender.messageTypeId === null) add("sender", V.messageTypeRequired);
+    else if (draft.sender.messageTypeId === null)
+      add("sender", V.messageTypeRequired);
   }
 
   if (!draft.template.id) add("sender", V.templateRequired);
@@ -45,23 +76,48 @@ export function validateCampaign(draft: CampaignDraftState, now: Date = new Date
   const ready = draft.files.filter((f) => f.status === "ready");
   if (draft.method === "phonebook") {
     if (!draft.phonebook.groupIds.length) add("recipients", V.groupsRequired);
-  } else if (!draft.files.length) add("recipients", draft.method === "copypaste" ? V.pasteRequired : V.filesRequired);
+  } else if (!draft.files.length)
+    add(
+      "recipients",
+      draft.method === "copypaste" ? V.pasteRequired : V.filesRequired,
+    );
   else if (ready.length !== draft.files.length) add("recipients", V.filesBusy);
   else {
-    ready.filter((f) => f.recipientColumn === null).forEach((f) => add("recipients", V.recipientColumnRequired(f.name)));
+    ready
+      .filter((f) => f.recipientColumn === null)
+      .forEach((f) => add("recipients", V.recipientColumnRequired(f.name)));
     if (!draft.counts) add("recipients", V.processRequired);
     else if (validCountOf(draft) === 0) add("recipients", V.noValidNumbers);
   }
   // "Exclude numbers" ticked: at least one exclude file (Upload / Copy Paste only).
-  if (draft.method !== "phonebook" && draft.excludeNumbers && !draft.excludeFiles.some((f) => f.status === "ready")) add("recipients", V.excludeFilesRequired);
+  if (
+    draft.method !== "phonebook" &&
+    draft.excludeNumbers &&
+    !draft.excludeFiles.some((f) => f.status === "ready")
+  )
+    add("recipients", V.excludeFilesRequired);
 
   // Phonebook has no columns: variables use fixed text. Media and link values must be http(s) URLs.
   const canUseColumns = draft.method !== "phonebook" && !!primaryFile(draft);
   variableItems(draft.template.slots).forEach((item) => {
     const v = draft.variables[item.index];
     if (hasBadUrl(item, v)) add("variables", V.variableBadUrl(item.name));
-    else if (!isVariableFilled(item, v, canUseColumns)) add("variables", V.variableRequired(item.name));
+    else if (!isVariableFilled(item, v, canUseColumns))
+      add("variables", V.variableRequired(item.name));
   });
+
+  settingsIssues(draft, now).forEach((key) => add("settings", V.settings[key]));
+  batchingIssues(draft).forEach((key) =>
+    add(
+      "batching",
+      key === "manualSum"
+        ? V.batching.manualSum(recipientCountOf(draft))
+        : V.batching[key],
+    ),
+  );
+  repeatIssues(draft.repeat, now).forEach((key) =>
+    add("repeat", V.repeat[key]),
+  );
 
   if (!draft.schedule.startNow) {
     const at = fromLocalDateTime(draft.schedule.time);

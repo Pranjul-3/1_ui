@@ -11,6 +11,8 @@ interface EditorSectionProps {
   issues: string[];
   /** Closed with a lock until the title is checked (warcs AccordionSection isEnabled). */
   locked: boolean;
+  /** Why it is locked (default: check the title first). */
+  lockedReason?: string;
   /** Open state lives in the editor, so Launch can open the section with a problem. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -22,6 +24,7 @@ export function EditorSection({
   section,
   issues,
   locked,
+  lockedReason = T.checkFirst,
   open,
   onOpenChange,
   children,
@@ -36,7 +39,7 @@ export function EditorSection({
         count={issues.length}
         invalid={issues.length > 0}
         locked={locked}
-        lockedReason={T.checkFirst}
+        lockedReason={lockedReason}
         open={open}
         onOpenChange={onOpenChange}
         footer={

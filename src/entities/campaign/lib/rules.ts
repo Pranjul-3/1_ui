@@ -18,15 +18,26 @@ export const CAMPAIGN_NAME_MIN = 3;
 
 /** Statuses whose campaigns can still be edited or deleted (warcs CampaignCard). */
 export const CAMPAIGN_EDITABLE_STATUSES = ["draft", "created", "tested"];
-export const isCampaignEditable = (status: string | undefined) => CAMPAIGN_EDITABLE_STATUSES.includes((status ?? "").toLowerCase());
+export const isCampaignEditable = (status: string | undefined) =>
+  CAMPAIGN_EDITABLE_STATUSES.includes((status ?? "").toLowerCase());
 
 /** Launch starts one minute from now when "send immediately" (warcs). */
 export const START_NOW_DELAY_MS = 60_000;
 
-export const primaryFile = (draft: Pick<CampaignDraftState, "files">): CampaignDraftFile | undefined => draft.files.find((f) => f.isPrimary);
+export const primaryFile = (
+  draft: Pick<CampaignDraftState, "files">,
+): CampaignDraftFile | undefined => draft.files.find((f) => f.isPrimary);
 
 /** Sum of valid numbers over the processed files. */
-export const validCountOf = (draft: Pick<CampaignDraftState, "counts">) => (draft.counts ?? []).reduce((sum, c) => sum + c.validCount, 0);
+export const validCountOf = (draft: Pick<CampaignDraftState, "counts">) =>
+  (draft.counts ?? []).reduce((sum, c) => sum + c.validCount, 0);
 
-export const isTitleConfirmed = (draft: Pick<CampaignDraftState, "title" | "checkedTitle" | "campaignId">) =>
-  !!draft.campaignId && draft.checkedTitle === draft.title.trim();
+export const isTitleConfirmed = (
+  draft: Pick<CampaignDraftState, "title" | "checkedTitle" | "campaignId">,
+) => !!draft.campaignId && draft.checkedTitle === draft.title.trim();
+
+/** Recipients the campaign sends to: processed valid numbers, or the phonebook total. */
+export const recipientCountOf = (
+  draft: Pick<CampaignDraftState, "method" | "phonebook" | "counts">,
+) =>
+  draft.method === "phonebook" ? draft.phonebook.count : validCountOf(draft);

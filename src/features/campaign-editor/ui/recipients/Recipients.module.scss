@@ -38,7 +38,9 @@ $file-row: 58px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: calc(#{$visible-files} * #{$file-row} + #{$visible-files - 1} * 8px);
+  max-height: calc(
+    #{$visible-files} * #{$file-row} + #{$visible-files - 1} * 8px
+  );
   padding-right: 2px;
   overflow-y: auto;
   overscroll-behavior: contain;
