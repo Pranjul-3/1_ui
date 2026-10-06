@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import type { CampaignDraftFile } from "@/shared/slices";
-import { Modal, Table, type TableColumn } from "@/shared/ui/reusablecomponent";
+import { Modal, Table, Tooltip, type TableColumn } from "@/shared/ui/reusablecomponent";
 import { columnLabel } from "../../lib/columns";
+import { FILE_NAME_MAX, shortName } from "../../lib/fileName";
 import styles from "./Recipients.module.scss";
 
 type PreviewRow = { index: number; cells: string[] };
@@ -21,7 +22,11 @@ export function FilePreviewModal({ file, onClose }: { file: CampaignDraftFile; o
       onClose={onClose}
       size="lg"
       title={T.previewModal.title}
-      subtitle={file.name}
+      subtitle={
+        <Tooltip content={file.name} disabled={file.name.length <= FILE_NAME_MAX}>
+          <span>{shortName(file.name)}</span>
+        </Tooltip>
+      }
       footer={
         <p className={styles.previewTotal}>
           <strong>{T.previewModal.total}</strong> {T.previewModal.recipients(file.totalLines)}

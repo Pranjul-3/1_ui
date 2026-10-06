@@ -128,7 +128,7 @@ export const CAMPAIGN_EDITOR_TEXT = {
   wabaPlaceholder: "Select a WABA",
   phoneNumbers: "Phone numbers",
   phoneNumbersPlaceholder: "Select phone numbers",
-  phoneNumbersHint: "Several numbers can be picked only when all of them have unlimited messaging.",
+  phoneNumbersHint: "Several numbers can be picked only when all of them have unlimited messaging (otherwise one number).",
   phoneLimited: "Only one number can be used unless every selected number has unlimited messaging.",
   senderProfile: "Sender profile",
   senderProfilePlaceholder: "Select a sender profile",
@@ -144,6 +144,8 @@ export const CAMPAIGN_EDITOR_TEXT = {
   selectSenderFirst: "Complete the sender first.",
   noTemplates: "This sender has no approved templates.",
   noVariables: "This template has no variables.",
+  variablesChip: (count: number) => (count === 0 ? "No variables" : `${count} ${count === 1 ? "variable" : "variables"}`),
+  inPreview: "Shown in the preview",
 
   // recipients
   nameFirst: "Enter a free campaign name first: files are stored under the campaign.",

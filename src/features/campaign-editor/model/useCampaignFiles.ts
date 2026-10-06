@@ -6,6 +6,7 @@ import { CURRENT_TUC_ID } from "@/shared/config/session";
 import { campaignDraftActions as A, useCampaignDraft, useCampaignDraftDispatch, useToast, type CampaignDraftFile } from "@/shared/slices";
 import type { CampaignInputMethod } from "@/shared/api/campaign";
 import { guessRecipientColumn, parseHeaderRow, parseRow } from "../lib/columns";
+import { shortName } from "../lib/fileName";
 
 /** warcs Copy Paste: the numbers become this one-column file. */
 export const PASTED_FILE_NAME = "pasted_numbers.csv";
@@ -37,7 +38,7 @@ export function useCampaignFiles(channelId: number | undefined) {
     const taken = new Set(draft.files.map((f) => f.name).filter((name) => name !== replacing));
     const files = picked.filter((file) => {
       if (taken.has(file.name)) {
-        toast.error(T.duplicateFile(file.name));
+        toast.error(T.duplicateFile(shortName(file.name)));
         return false;
       }
       taken.add(file.name);
@@ -62,7 +63,7 @@ export function useCampaignFiles(channelId: number | undefined) {
             const info = response[file.name] ?? Object.values(response)[0];
             if (!info || info.status !== "success") {
               dispatch(A.fileFailed(id));
-              toast.error(T.uploadError(file.name));
+              toast.error(T.uploadError(shortName(file.name)));
               return settle();
             }
             const columns = parseHeaderRow(info.topLines[0]);
@@ -71,7 +72,7 @@ export function useCampaignFiles(channelId: number | undefined) {
           },
           onError: (error) => {
             dispatch(A.fileFailed(id));
-            toast.error(isApiError(error) ? error.message : T.uploadError(file.name));
+            toast.error(isApiError(error) ? error.message : T.uploadError(shortName(file.name)));
             settle();
           },
         },
@@ -85,7 +86,7 @@ export function useCampaignFiles(channelId: number | undefined) {
     if (!campaignId || channelId === undefined) return;
     const taken = new Set(draft.excludeFiles.map((f) => f.name));
     picked.forEach((file) => {
-      if (taken.has(file.name)) return void toast.error(T.duplicateFile(file.name));
+      if (taken.has(file.name)) return void toast.error(T.duplicateFile(shortName(file.name)));
       taken.add(file.name);
       const id = localId();
       dispatch(A.excludeFileAdded({ id, name: file.name, size: file.size, type: file.type || "text/csv" }));
@@ -96,13 +97,13 @@ export function useCampaignFiles(channelId: number | undefined) {
             const info = response[file.name] ?? Object.values(response)[0];
             if (!info || info.status !== "success") {
               dispatch(A.excludeFileFailed(id));
-              return void toast.error(T.uploadError(file.name));
+              return void toast.error(T.uploadError(shortName(file.name)));
             }
             dispatch(A.excludeFileUploaded({ id, columns: parseHeaderRow(info.topLines[0]), totalLines: info.totalLines, preview: info.topLines.map(parseRow) }));
           },
           onError: (error) => {
             dispatch(A.excludeFileFailed(id));
-            toast.error(isApiError(error) ? error.message : T.uploadError(file.name));
+            toast.error(isApiError(error) ? error.message : T.uploadError(shortName(file.name)));
           },
         },
       );

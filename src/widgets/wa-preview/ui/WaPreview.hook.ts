@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { WA_EDITOR_TEXT, WA_PREVIEW_TEXT as P } from "@/shared/config/constants";
 import { orderedButtons } from "../lib/previewModel";
 import { toPreviewButton, type PreviewButton } from "./parts/Buttons";
-import type { WaPreviewProps } from "./WaPreview.types";
+import type { WaPreviewProps, WaPreviewScreen } from "./WaPreview.types";
 
 const CLOCK_REFRESH_MS = 30_000;
 
 /** What the bubble shows for the draft's category / type. */
-export function useWaPreview({ draft }: WaPreviewProps) {
+export function useWaPreview({ draft, defaultScreen = "chat" }: WaPreviewProps) {
+  const [screen, setScreen] = useState<WaPreviewScreen>(defaultScreen);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), CLOCK_REFRESH_MS);
@@ -42,5 +43,8 @@ export function useWaPreview({ draft }: WaPreviewProps) {
     // Carousel buttons live on the cards.
     buttons: draft.templateType === "Carousel" ? [] : buttons,
     time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    date: now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }),
+    screen,
+    setScreen,
   };
 }

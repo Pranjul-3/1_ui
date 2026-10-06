@@ -69,7 +69,8 @@ export function useCampaignEditor(target: CampaignEditorTarget, onDone: () => vo
 
   const isSaved = target.mode !== "create";
   const nameLocked = isSaved;
-  const channelLocked = isSaved || draft.files.length > 0;
+  // Only a saved campaign keeps its channel; while creating it can change any time (warcs).
+  const channelLocked = isSaved;
 
   const title = draft.title.trim();
   const titleConfirmed = isTitleConfirmed(draft);

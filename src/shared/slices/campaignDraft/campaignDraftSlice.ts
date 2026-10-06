@@ -89,13 +89,17 @@ export const campaignDraftSlice = createSlice({
       state.campaignId = action.payload.campaignId;
     },
 
-    /** Another channel: sender, template and variables belong to the old one. */
+    /**
+     * Another channel (warcs useChannelSwitchReset): sender, template and variables belong to the old one;
+     * uploaded files stay, and are counted again for the new channel (processing takes the channel id).
+     */
     channelChosen(state, action: PayloadAction<CampaignChannelKey>) {
       if (state.channel === action.payload) return;
       state.channel = action.payload;
       state.sender = emptySender;
       state.template = emptyTemplate;
       state.variables = [];
+      state.counts = null;
     },
     /** Changing the WABA / profile / message type drops the template (its list depends on them). */
     senderChanged(state, action: PayloadAction<Partial<CampaignDraftSender>>) {

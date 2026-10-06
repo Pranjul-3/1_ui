@@ -1,0 +1,90 @@
+@use "@/shared/styles/tokens" as t;
+
+// One quiet card holding the steps as a vertical track.
+.track {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 6px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+
+  @include t.below-sm {
+    padding: 12px 12px 4px;
+  }
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  transition: opacity t.$transition;
+
+  &[data-waiting] .field {
+    opacity: 0.55;
+  }
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // Marker lines up with the field label.
+  padding-top: 1px;
+}
+
+.marker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid t.$gray-300;
+  border-radius: 50%;
+  background: t.$white;
+  font-size: 11px;
+  font-weight: 600;
+  color: t.$gray-500;
+  transition: background-color t.$transition, border-color t.$transition, color t.$transition;
+
+  .step[data-done] & {
+    border-color: t.$success;
+    background: t.$success;
+    color: t.$white;
+  }
+}
+
+// Connector to the next step; green once this step is done.
+.line {
+  flex: 1;
+  width: 1.5px;
+  min-height: 16px;
+  margin: 4px 0;
+  background: t.$gray-200;
+
+  .step[data-done] & {
+    background: rgba(t.$success, 0.5);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding-bottom: 14px;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+// Template summary under the last field.
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

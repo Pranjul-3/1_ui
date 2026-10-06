@@ -1,6 +1,7 @@
-import { ArrowLeft, BadgeCheck, BatteryFull, MoreVertical, Phone, Signal, Video, Wifi } from "lucide-react";
+import { ArrowLeft, House, Lock, BadgeCheck, BatteryFull, MoreVertical, Phone, Signal, Video, Wifi } from "lucide-react";
 import { WA_PREVIEW_TEXT as P } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
+import { SegmentedControl, type SegmentedOption } from "@/shared/ui/reusablecomponent";
 import { Buttons } from "./parts/Buttons";
 import { CarouselCards } from "./parts/CarouselCards";
 import { CatalogBanner, ProductTile } from "./parts/CatalogParts";
@@ -8,11 +9,17 @@ import { DemoScreen } from "./parts/DemoScreen";
 import { LtoBlock, OrderCard } from "./parts/Extras";
 import { HeaderMedia } from "./parts/HeaderMedia";
 import { RichText } from "./parts/RichText";
+import { WaLockScreen } from "./parts/WaLockScreen";
 import { useWaPreview } from "./WaPreview.hook";
-import type { WaPreviewProps } from "./WaPreview.types";
+import type { WaPreviewProps, WaPreviewScreen } from "./WaPreview.types";
 import styles from "./WaPreview.module.scss";
 
-/** WhatsApp chat preview of a template draft (updates live). */
+const SCREEN_OPTIONS: SegmentedOption<WaPreviewScreen>[] = [
+  { value: "chat", label: P.homeScreen, icon: <House size={12} /> },
+  { value: "lock", label: P.lockScreen, icon: <Lock size={12} /> },
+];
+
+/** WhatsApp preview of a template draft (updates live): the open chat (home) or the lock-screen notification. */
 export function WaPreview(props: WaPreviewProps) {
   const { draft, title, className } = props;
   const businessName = props.businessName || P.businessName;
@@ -21,10 +28,19 @@ export function WaPreview(props: WaPreviewProps) {
 
   return (
     <div className={cx(styles.preview, className)}>
-      {title && <h3 className={styles.title}>{title}</h3>}
+      {(title || !props.hideControls) && (
+        <div className={styles.header}>
+          {title && <h3 className={styles.title}>{title}</h3>}
+          {!props.hideControls && <SegmentedControl ariaLabel={P.screen} size="sm" options={SCREEN_OPTIONS} value={p.screen} onChange={p.setScreen} />}
+        </div>
+      )}
       <div className={styles.stage}>
         <div className={styles.phone}>
           <div className={styles.screen}>
+            {p.screen === "lock" ? (
+              <WaLockScreen draft={draft} body={p.body} businessName={businessName} time={p.time} date={p.date} />
+            ) : (
+            <>
             <div className={styles.statusBar} aria-hidden>
               <span>{p.time}</span>
               <span className={styles.camera} />
@@ -68,6 +84,8 @@ export function WaPreview(props: WaPreviewProps) {
               {p.isCarousel && <CarouselCards draft={draft} />}
             </div>
             {demo && <DemoScreen kind={demo} businessName={businessName} />}
+            </>
+            )}
           </div>
         </div>
       </div>
