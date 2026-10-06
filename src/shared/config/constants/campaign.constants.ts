@@ -201,7 +201,6 @@ export const CAMPAIGN_EDITOR_TEXT = {
     uploadHint: (kind: string) => `Upload a ${kind.toLowerCase()} from this device; its link is filled in.`,
     uploadNeedsNumber: "Select a sender phone number first.",
     wrongType: (kind: string) => `Choose a ${kind.toLowerCase()} file.`,
-    uploadedFile: (name: string) => `Uploaded: ${name}`,
     uploaded: (name: string) => `${name} uploaded.`,
     uploadFailed: "Upload failed. Please try again.",
     gifTooBig: "Maximum allowed GIF size is 3.5 MB.",

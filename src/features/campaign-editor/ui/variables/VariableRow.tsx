@@ -3,7 +3,6 @@ import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { campaignDraftActions as A, useToast, type CampaignDraftVariable, type CampaignVariableMode } from "@/shared/slices";
 import { Dropdown, SegmentedControl, TextField, Tooltip, useFilePicker } from "@/shared/ui/reusablecomponent";
 import { MEDIA_ACCEPT, hasBadUrl, type VariableItem } from "@/entities/campaign";
-import { shortName } from "../../lib/fileName";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import type { VariableMappingState } from "../../model/useVariableMapping";
 import styles from "./Variables.module.scss";
@@ -102,7 +101,6 @@ function StaticValue({ editor: e, m, item, value: v, badUrl, needsUrl, uploading
         onChange={(value) => set({ mode: "static", value, fileName: undefined })}
         placeholder={needsUrl ? T.vars.urlPlaceholder : T.valuePlaceholder}
         error={badUrl ? T.vars.badUrl : undefined}
-        helperText={v.fileName ? T.vars.uploadedFile(shortName(v.fileName)) : undefined}
         name={`variable-value-${item.index}`}
         action={
           media
