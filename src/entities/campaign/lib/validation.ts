@@ -76,6 +76,7 @@ export function validateCampaign(
   const ready = draft.files.filter((f) => f.status === "ready");
   if (draft.method === "phonebook") {
     if (!draft.phonebook.groupIds.length) add("recipients", V.groupsRequired);
+    else if (draft.phonebook.count === 0) add("recipients", V.noContacts);
   } else if (!draft.files.length)
     add(
       "recipients",

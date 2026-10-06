@@ -245,7 +245,7 @@ export const CAMPAIGN_EDITOR_TEXT = {
 
   // batching
   batching: {
-    needsRecipients: "Add recipients first: batching splits the recipient count.",
+    needsRecipients: "Add recipients with at least one valid number first: batching splits that count.",
     method: "How to send",
     methods: { all: "All at once", split: "Split evenly", manual: "Set batches" },
     methodHints: {
@@ -388,6 +388,7 @@ export const CAMPAIGN_VALIDATION_TEXT = {
   recipientColumnRequired: (file: string) => `Pick the recipient column of ${file}.`,
   processRequired: "Waiting for the files to be processed.",
   noValidNumbers: "The files have no valid numbers.",
+  noContacts: "The chosen groups have no contacts.",
   variableRequired: (name: string) => `Fill the variable {{${name}}}.`,
   variableBadUrl: (name: string) => `{{${name}}} needs a link starting with http:// or https://.`,
   settings: {
