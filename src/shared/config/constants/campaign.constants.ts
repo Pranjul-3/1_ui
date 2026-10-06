@@ -258,6 +258,7 @@ export const CAMPAIGN_EDITOR_TEXT = {
     more: "One batch more",
     countRange: (max: number) => `Between 2 and ${max} batches.`,
     gap: "Gap between batches",
+    tooFewBatches: "Split needs at least 2 batches. Set to 2.",
     tooManyBatches: (max: number) => `You can have at most ${max} batches (10, or the valid recipients if fewer). Reset to 2.`,
     validChip: (n: number) => `${n.toLocaleString()} valid`,
     validChipTitle: "Valid recipients to send to (contacts for a phonebook)",

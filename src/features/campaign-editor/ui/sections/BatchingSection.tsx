@@ -71,13 +71,19 @@ export function BatchingSection({
         count: Math.min(Math.max(SPLIT_MIN, count), maxBatches),
       }),
     );
-  // Typed more batches than valid recipients: say so and go back to the minimum.
-  const typeCount = (v: string) => {
-    if (Number(v) > maxBatches) {
+  // Typing is free (so "10" can be typed through "1"); the 2 … max rule applies on leaving the field.
+  const typeCount = (v: string) =>
+    dispatch(
+      A.batchingChanged({ count: Math.max(0, Math.floor(Number(v)) || 0) }),
+    );
+  const checkCount = () => {
+    if (batching.count < SPLIT_MIN) {
+      toast.error(T.batching.tooFewBatches);
+      setCount(SPLIT_MIN);
+    } else if (batching.count > maxBatches) {
       toast.error(T.batching.tooManyBatches(maxBatches));
-      return setCount(SPLIT_MIN);
+      setCount(SPLIT_MIN);
     }
-    dispatch(A.batchingChanged({ count: Number(v) }));
   };
 
   // Another method: batching starts over (Redux); Set batches opens with one batch of everyone, now.
@@ -228,8 +234,9 @@ export function BatchingSection({
                 />
                 <TextField
                   type="number"
-                  value={String(batching.count)}
+                  value={batching.count ? String(batching.count) : ""}
                   onChange={typeCount}
+                  onBlur={checkCount}
                   aria-label={T.batching.countLabel}
                   name="batch-split-value"
                 />
