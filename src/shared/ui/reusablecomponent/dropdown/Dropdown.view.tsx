@@ -39,7 +39,11 @@ export function Dropdown(props: DropdownProps) {
         </span>
       )}
 
-      <Tooltip content={disabledReason} disabled={!disabled || !disabledReason}>
+      {/* Trigger only, never the open menu: disabled → why; otherwise the optional hover tooltip. */}
+      <Tooltip
+        content={disabled ? disabledReason : props.tooltip}
+        disabled={d.isOpen || !(disabled ? disabledReason : props.tooltip)}
+      >
         <div
           ref={d.triggerRef}
           id={d.id}

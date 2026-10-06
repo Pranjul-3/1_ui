@@ -19,6 +19,8 @@ interface DropdownBaseProps {
   disabled?: boolean;
   /** Shown in a tooltip on hover while disabled (why it can't be used yet). */
   disabledReason?: string;
+  /** Hover tooltip on the field itself (not the open menu, so it never covers the options). */
+  tooltip?: ReactNode;
   readOnly?: boolean;
   /** Adds a search box at the top of the menu. */
   searchable?: boolean;

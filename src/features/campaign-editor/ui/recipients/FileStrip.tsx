@@ -64,30 +64,29 @@ export function FileStrip({
         {/* Phone icon on every option + tooltip: reads as "the recipient (phone number) column". */}
         {ready && (
           <span className={styles.stripColumn}>
-            <Tooltip content={T.recipientColumnLabel}>
-              <Dropdown
-                labelMaxChars={LABEL_MAX_CHARS}
-                placeholder={T.recipientColumnPlaceholder}
-                options={options.map((o) => ({
-                  ...o,
-                  icon: <Phone size={12} className={styles.phoneIcon} />,
-                }))}
-                value={
-                  file.recipientColumn !== null
-                    ? String(file.recipientColumn)
-                    : null
-                }
-                onChange={(v) =>
-                  v !== null &&
-                  dispatch(
-                    A.recipientColumnChosen({ id: file.id, column: Number(v) }),
-                  )
-                }
-                clearable={false}
-                size="sm"
-                name={`recipient-column-${file.id}`}
-              />
-            </Tooltip>
+            <Dropdown
+              tooltip={T.recipientColumnLabel}
+              labelMaxChars={LABEL_MAX_CHARS}
+              placeholder={T.recipientColumnPlaceholder}
+              options={options.map((o) => ({
+                ...o,
+                icon: <Phone size={12} className={styles.phoneIcon} />,
+              }))}
+              value={
+                file.recipientColumn !== null
+                  ? String(file.recipientColumn)
+                  : null
+              }
+              onChange={(v) =>
+                v !== null &&
+                dispatch(
+                  A.recipientColumnChosen({ id: file.id, column: Number(v) }),
+                )
+              }
+              clearable={false}
+              size="sm"
+              name={`recipient-column-${file.id}`}
+            />
           </span>
         )}
         {/* Holds the column while the file uploads, so the actions stay in their column. */}

@@ -158,14 +158,10 @@ $file-row: 58px;
   display: flex;
   min-width: 0;
 
-  > span {
-    display: flex;
-    width: 100%;
-
-    > * {
-      flex: 1;
-      min-width: 0;
-    }
+  // The dropdown fills the column, so its width never follows the chosen word.
+  > * {
+    flex: 1;
+    min-width: 0;
   }
 }
 
