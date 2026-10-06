@@ -8,6 +8,7 @@ import { Button, Checkbox, Chip, Dropdown, SegmentedControl, Table, TextField, T
 import { PASTE_MAX_NUMBERS, PASTED_FILE_NAME, pastedNumbers } from "../../model/useCampaignFiles";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import { EditorSection } from "./EditorSection";
+import { ExcludeFiles } from "../recipients/ExcludeFiles";
 import { UploadBody } from "../recipients/UploadBody";
 import styles from "../CampaignEditor.module.scss";
 
@@ -36,6 +37,8 @@ export function RecipientsSection({ editor: e }: { editor: CampaignEditorState }
           {draft.method === "upload" && <UploadBody editor={e} />}
           {draft.method === "copypaste" && <CopyPasteBody editor={e} />}
           {draft.method === "phonebook" && <PhonebookBody editor={e} />}
+          {/* Exclude files: Upload and Copy Paste only (warcs: a phonebook has none). */}
+          {draft.method !== "phonebook" && <ExcludeFiles editor={e} />}
           <RecipientOptions editor={e} />
         </>
       )}

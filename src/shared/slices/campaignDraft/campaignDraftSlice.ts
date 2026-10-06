@@ -29,6 +29,8 @@ export const createInitialCampaignDraft = (mode: CampaignEditorMode = "create"):
   pastedText: "",
   phonebook: { groupIds: [], groupNames: [], count: 0 },
   files: [],
+  excludeNumbers: false,
+  excludeFiles: [],
   counts: null,
   options: { removeDuplicates: true, useDefaultCountryCode: false, countryCode: DEFAULT_COUNTRY_CODE, countryIso: DEFAULT_COUNTRY_ISO },
   variables: [],
@@ -140,6 +142,42 @@ export const campaignDraftSlice = createSlice({
     },
     phonebookCounted(state, action: PayloadAction<number>) {
       state.phonebook.count = action.payload;
+    },
+
+    /* ---------- exclude files (no primary, mapping or processing) ---------- */
+
+    excludeToggled(state, action: PayloadAction<boolean>) {
+      state.excludeNumbers = action.payload;
+      if (!action.payload) state.excludeFiles = [];
+    },
+    excludeFileAdded(state, action: PayloadAction<Pick<CampaignDraftFile, "id" | "name" | "size" | "type">>) {
+      state.excludeFiles.push({
+        ...action.payload,
+        status: "uploading",
+        isPrimary: false,
+        totalLines: 0,
+        columns: [],
+        recipientColumn: null,
+        mapping: [],
+        preview: [],
+        columnConfirmed: true,
+        mappingConfirmed: true,
+      });
+    },
+    excludeFileUploaded(state, action: PayloadAction<{ id: string; columns: string[]; totalLines: number; preview: string[][] }>) {
+      const file = state.excludeFiles.find((f) => f.id === action.payload.id);
+      if (!file) return;
+      file.status = "ready";
+      file.columns = action.payload.columns;
+      file.totalLines = action.payload.totalLines;
+      file.preview = action.payload.preview;
+    },
+    excludeFileFailed(state, action: PayloadAction<string>) {
+      const file = state.excludeFiles.find((f) => f.id === action.payload);
+      if (file) file.status = "failed";
+    },
+    excludeFileRemoved(state, action: PayloadAction<string>) {
+      state.excludeFiles = state.excludeFiles.filter((f) => f.id !== action.payload);
     },
 
     /* ---------- files ---------- */

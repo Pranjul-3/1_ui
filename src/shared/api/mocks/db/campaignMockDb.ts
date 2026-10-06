@@ -68,7 +68,7 @@ function seedCampaign(partial: Partial<CampaignDetail> & Pick<CampaignDetail, "c
     created_on: daysAgo(3),
     updated_on: daysAgo(1),
     tuc_id: TUC,
-    sender: { waba_id: MOCK_WABA_IDS[0], phone_numbers: ["+91 98765 43210"], number_pool_id: null, is_number_pool: false },
+    sender: { waba_id: MOCK_WABA_IDS[0], phone_numbers: ["+91 98765 43210"] },
     recipients: {
       input_method: "upload",
       remove_duplicates: true,
@@ -101,7 +101,7 @@ const campaigns = new Map<string, CampaignDetail>(
       title: T.seed.reminder,
       campaign_status: "scheduled",
       channel_id: RCS_CHANNEL,
-      sender: { sender_profile: "Relaycast Bank", message_type_id: "1", is_sender_pool: false },
+      sender: { sender_profile: "Relaycast Bank", message_type_id: "1" },
       template: {
         template_id: "101",
         template_name: MOCK_API_TEXT.seedTextName,

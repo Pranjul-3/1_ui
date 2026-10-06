@@ -1,22 +1,17 @@
-import type { ReactNode } from "react";
-import { Crown, FileSpreadsheet, FileText, Phone, TableProperties, Trash2 } from "lucide-react";
+import { Crown, Phone, TableProperties, Trash2 } from "lucide-react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { campaignDraftActions as A, type CampaignDraftFile } from "@/shared/slices";
-import { Button, Dropdown, Tooltip } from "@/shared/ui/reusablecomponent";
+import { Dropdown, Tooltip } from "@/shared/ui/reusablecomponent";
 import { columnOptions } from "../../lib/columns";
 import { FILE_NAME_MAX, shortName } from "../../lib/fileName";
 import { ColumnMappingPopover } from "./ColumnMappingPopover";
+import { FileBadge, IconAction } from "./FileParts";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import styles from "./Recipients.module.scss";
 
-type FileKind = keyof typeof T.fileTypes;
 
 
 
-const kindOf = (name: string): FileKind => {
-  const ext = name.split(".").pop()?.toLowerCase();
-  return ext === "csv" || ext === "xlsx" || ext === "txt" ? ext : "other";
-};
 
 interface FileStripProps {
   editor: CampaignEditorState;
@@ -31,7 +26,6 @@ interface FileStripProps {
  */
 export function FileStrip({ editor: e, file, primary, onPreview }: FileStripProps) {
   const { dispatch, files } = e;
-  const kind = kindOf(file.name);
   const count = e.draft.counts?.find((c) => c.fileName === file.name);
   const ready = file.status === "ready";
   const busy = files.busyId === file.name;
@@ -48,10 +42,7 @@ export function FileStrip({ editor: e, file, primary, onPreview }: FileStripProp
   return (
     <div className={styles.strip} data-status={file.status}>
       <div className={styles.stripRow}>
-        <span className={styles.badge} data-kind={kind} aria-hidden>
-          {kind === "xlsx" ? <FileSpreadsheet size={22} strokeWidth={1.5} /> : <FileText size={22} strokeWidth={1.5} />}
-          <span className={styles.badgeLabel}>{T.fileTypes[kind]}</span>
-        </span>
+        <FileBadge name={file.name} />
 
         <span className={styles.stripText}>
           <Tooltip content={file.name} disabled={file.name.length <= FILE_NAME_MAX}>
@@ -127,31 +118,3 @@ export function FileStrip({ editor: e, file, primary, onPreview }: FileStripProp
   );
 }
 
-interface IconActionProps {
-  label: string;
-  icon: ReactNode;
-  onClick: () => void;
-  /** Set = disabled, shown as the tooltip. */
-  disabledReason?: string;
-  danger?: boolean;
-}
-
-/** One icon in the action pill: the shared Button (ghost, icon-only) with its label as a tooltip. */
-function IconAction({ label, icon, onClick, disabledReason, danger }: IconActionProps) {
-  return (
-    <Tooltip content={label} disabled={!!disabledReason}>
-      <Button
-        variant="ghost"
-        size="xs"
-        shape="pill"
-        icon={icon}
-        aria-label={label}
-        onClick={onClick}
-        disabled={!!disabledReason}
-        disabledReason={disabledReason}
-        className={styles.actionBtn}
-        data-tone={danger ? "danger" : undefined}
-      />
-    </Tooltip>
-  );
-}

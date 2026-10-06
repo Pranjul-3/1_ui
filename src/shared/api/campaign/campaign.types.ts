@@ -76,12 +76,9 @@ export interface CampaignRecipients {
 export interface CampaignSender {
   waba_id?: string | null;
   phone_numbers?: string[] | null;
-  number_pool_id?: string | null;
-  is_number_pool?: boolean;
   message_type_id?: string;
   message_type?: string | null;
   sender_profile?: string | null;
-  is_sender_pool?: boolean;
 }
 
 export interface CampaignBatch {
@@ -115,7 +112,7 @@ export interface CampaignPayload {
     expiry: { enabled: boolean; ttl: string; expireTime: string };
   };
   preview: { enabled: boolean };
-  test: { enabled: boolean; numbers: string[]; variables: CampaignVariable[]; direct_send_variables: never[] };
+  test: { enabled: boolean; numbers: string[]; variables: CampaignVariable[] };
   estimate: { enabled: boolean };
   is_direct_send: boolean;
 }

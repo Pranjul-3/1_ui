@@ -27,9 +27,9 @@ export interface CampaignRequestContext {
 function senderOf(draft: CampaignDraftState): CampaignSender {
   const { sender } = draft;
   if (draft.channel === "whatsapp") {
-    return { waba_id: sender.wabaId ?? "", phone_numbers: sender.phoneNumbers, number_pool_id: null, is_number_pool: false };
+    return { waba_id: sender.wabaId ?? "", phone_numbers: sender.phoneNumbers };
   }
-  return { message_type_id: sender.messageTypeId !== null ? String(sender.messageTypeId) : "", sender_profile: sender.profileName ?? "", is_sender_pool: false };
+  return { message_type_id: sender.messageTypeId !== null ? String(sender.messageTypeId) : "", sender_profile: sender.profileName ?? "" };
 }
 
 /** Primary file first with every column; other files with only their mapped columns (warcs header_mapping). */
@@ -64,7 +64,21 @@ function recipientsOf(draft: CampaignDraftState): CampaignRecipients {
     use_default_country_code: draft.options.useDefaultCountryCode,
     country_code: draft.options.countryCode,
   };
-  const tail = { exclude_numbers_files: [], exclude_numbers: false, remove_duplicates: draft.options.removeDuplicates };
+  const excluded = draft.excludeNumbers && draft.method !== "phonebook" ? draft.excludeFiles.filter((f) => f.status === "ready") : [];
+  const tail = {
+    exclude_numbers_files: excluded.map((f) => ({
+      id: f.id,
+      name: f.name,
+      file_size: f.size,
+      file_type: f.type,
+      upload_status: "completed",
+      upload_progress: 100,
+      is_primary: false,
+      total_lines: f.totalLines,
+    })),
+    exclude_numbers: excluded.length > 0,
+    remove_duplicates: draft.options.removeDuplicates,
+  };
   if (draft.method === "phonebook") {
     return {
       ...common,
@@ -147,7 +161,7 @@ export function buildCampaignPayload(draft: CampaignDraftState, ctx: CampaignReq
       expiry: { enabled: false, ttl: "", expireTime: "" },
     },
     preview: { enabled: false },
-    test: { enabled: false, numbers: [], variables: [], direct_send_variables: [] },
+    test: { enabled: false, numbers: [], variables: [] },
     estimate: { enabled: false },
     is_direct_send: false,
   };

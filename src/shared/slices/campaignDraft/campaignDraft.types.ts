@@ -100,6 +100,9 @@ export interface CampaignDraftState {
   pastedText: string;
   phonebook: CampaignDraftPhonebook;
   files: CampaignDraftFile[];
+  /** "Exclude numbers": these files' numbers are left out (uploaded as fileType "exclude", never processed). */
+  excludeNumbers: boolean;
+  excludeFiles: CampaignDraftFile[];
   /** Result of "process files"; cleared by any change to the files. */
   counts: CampaignFileCount[] | null;
   options: CampaignDraftOptions;

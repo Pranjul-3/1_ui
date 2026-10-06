@@ -372,3 +372,47 @@
   text-align: center;
   color: t.$gray-500;
 }
+
+/* ---------- exclude files ---------- */
+.exclude {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$white;
+
+  @include t.below-sm {
+    padding: 10px 12px;
+  }
+}
+
+.excludeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.excludeTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+
+  svg {
+    color: t.$danger;
+  }
+}
+
+// Badge | name + details | preview · delete.
+.excludeRow {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}

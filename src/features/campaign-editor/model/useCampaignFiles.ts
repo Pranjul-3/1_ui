@@ -79,6 +79,56 @@ export function useCampaignFiles(channelId: number | undefined) {
     });
   };
 
+  /* ---------- exclude files: upload (fileType "exclude"), preview, delete; never processed ---------- */
+
+  const addExclude = (picked: File[]) => {
+    if (!campaignId || channelId === undefined) return;
+    const taken = new Set(draft.excludeFiles.map((f) => f.name));
+    picked.forEach((file) => {
+      if (taken.has(file.name)) return void toast.error(T.duplicateFile(file.name));
+      taken.add(file.name);
+      const id = localId();
+      dispatch(A.excludeFileAdded({ id, name: file.name, size: file.size, type: file.type || "text/csv" }));
+      upload.mutate(
+        { params: { fileType: "exclude", isPrimary: false, tucId: CURRENT_TUC_ID, campaignId, fileName: file.name, channelId }, file },
+        {
+          onSuccess: (response) => {
+            const info = response[file.name] ?? Object.values(response)[0];
+            if (!info || info.status !== "success") {
+              dispatch(A.excludeFileFailed(id));
+              return void toast.error(T.uploadError(file.name));
+            }
+            dispatch(A.excludeFileUploaded({ id, columns: parseHeaderRow(info.topLines[0]), totalLines: info.totalLines, preview: info.topLines.map(parseRow) }));
+          },
+          onError: (error) => {
+            dispatch(A.excludeFileFailed(id));
+            toast.error(isApiError(error) ? error.message : T.uploadError(file.name));
+          },
+        },
+      );
+    });
+  };
+
+  const removeExclude = (id: string) => {
+    const file = draft.excludeFiles.find((f) => f.id === id);
+    if (!file || !campaignId) return;
+    if (file.status === "failed") return void dispatch(A.excludeFileRemoved(id));
+    remove.mutate(
+      { fileType: "exclude", tucId: CURRENT_TUC_ID, campaignId, fileName: file.name },
+      { onSuccess: () => dispatch(A.excludeFileRemoved(id)), onError: () => toast.error(T.removeFailed) },
+    );
+  };
+
+  /** Turning "Exclude numbers" off deletes every exclude file on the server too (warcs). */
+  const toggleExclude = (on: boolean) => {
+    if (!on && campaignId) {
+      draft.excludeFiles
+        .filter((f) => f.status === "ready")
+        .forEach((f) => remove.mutate({ fileType: "exclude", tucId: CURRENT_TUC_ID, campaignId, fileName: f.name }));
+    }
+    dispatch(A.excludeToggled(on));
+  };
+
   /** Removing the primary file makes the next file primary, on the server too (set_primary). */
   const removeFile = (id: string) => {
     const file = draft.files.find((f) => f.id === id);
@@ -118,6 +168,8 @@ export function useCampaignFiles(channelId: number | undefined) {
         .filter((f) => f.status === "ready")
         .forEach((f) => remove.mutate({ fileType: "input", tucId: CURRENT_TUC_ID, campaignId, fileName: f.name }));
     }
+    // Phonebook has no exclude files: drop them (server too).
+    if (method === "phonebook" && draft.excludeNumbers) toggleExclude(false);
     dispatch(A.methodChosen(method));
   };
 
@@ -195,6 +247,9 @@ export function useCampaignFiles(channelId: number | undefined) {
 
   return {
     add: (files: File[]) => add(files),
+    addExclude,
+    removeExclude,
+    toggleExclude,
     addPasted,
     switchMethod,
     remove: removeFile,

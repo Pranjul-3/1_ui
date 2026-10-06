@@ -69,6 +69,16 @@ export const CAMPAIGN_EDITOR_TEXT = {
   titlePrefix: "Campaign",
   toggleSection: (title: string) => `Show or hide ${title}`,
 
+  // exclude files (warcs "Exclude numbers")
+  exclude: {
+    title: "Exclude numbers",
+    hint: "Upload files with numbers that must not receive this campaign.",
+    uploadMore: "Upload more exclude files",
+    rows: (count: number) => `${count.toLocaleString()} numbers`,
+    numbersChip: (count: number) => `${count.toLocaleString()} excluded`,
+    numbersTitle: "Numbers in the exclude files",
+  },
+
   // recipient methods (warcs methodOptions)
   method: "Recipient input method",
   methods: { upload: "Upload", copypaste: "Copy Paste", phonebook: "Phonebook" },
