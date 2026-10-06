@@ -121,9 +121,23 @@ export const campaignDraftSlice = createSlice({
       state.template = emptyTemplate;
       state.variables = [];
     },
+    /** A variable holds only the value of its mode: a column, or fixed text / URL (switching mode clears the other). */
     variableChanged(state, action: PayloadAction<{ index: number; patch: Partial<CampaignDraftVariable> }>) {
       const v = state.variables[action.payload.index];
-      if (v) Object.assign(v, action.payload.patch);
+      if (!v) return;
+      const previousMode = v.mode;
+      Object.assign(v, action.payload.patch);
+      if (v.mode === "column") {
+        v.value = "";
+        delete v.fileName;
+        if (previousMode !== "column" && !("column" in action.payload.patch)) v.column = null;
+      } else {
+        v.column = null;
+        if (previousMode !== "static" && !("value" in action.payload.patch)) {
+          v.value = "";
+          delete v.fileName;
+        }
+      }
     },
 
     /* ---------- recipients ---------- */

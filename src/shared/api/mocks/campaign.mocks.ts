@@ -8,6 +8,7 @@ import {
   CAMPAIGN_FILE_REMOVE_ENDPOINT,
   CAMPAIGN_FILE_UPLOAD_ENDPOINT,
   CAMPAIGN_LIST_ENDPOINT,
+  CAMPAIGN_MEDIA_UPLOAD_ENDPOINT,
   CAMPAIGN_NAME_CHECK_ENDPOINT,
   CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
   CAMPAIGN_SCHEDULE_ENDPOINT,
@@ -36,3 +37,11 @@ registerMock(CAMPAIGN_RCS_TEMPLATES_ENDPOINT, ({ params }) => db.rcsTemplates(pa
 
 registerMock(PHONEBOOK_GROUPS_ENDPOINT, () => db.phonebookGroups());
 registerMock(PHONEBOOK_GROUP_COUNT_ENDPOINT, ({ params }) => db.groupCount(params.groupId));
+
+// Like the real answer: an https link to the hosted file.
+registerMock(CAMPAIGN_MEDIA_UPLOAD_ENDPOINT, ({ body }) => ({
+  http_status: 200,
+  status: "success",
+  id: body.file.name,
+  onextel_media_url: `https://media.relaycast.example/${Date.now().toString(36)}/${encodeURIComponent(body.file.name)}`,
+}));

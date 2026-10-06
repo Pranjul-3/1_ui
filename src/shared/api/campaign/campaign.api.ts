@@ -8,6 +8,8 @@ import type {
   CampaignFileRef,
   CampaignFileType,
   CampaignFileUploadResponse,
+  CampaignMediaUploadBody,
+  CampaignMediaUploadResponse,
   CampaignMessageResponse,
   CampaignNameCheckRequest,
   CampaignNameCheckResponse,
@@ -135,4 +137,18 @@ export const PHONEBOOK_GROUP_COUNT_ENDPOINT = defineEndpoint<PhonebookGroupCount
   key: "phonebookGroupCount",
   method: "GET",
   path: ({ groupId }) => `getCount/${groupId}`,
+});
+
+/** POST upload/wa/mediaupload: a media file for a variable (form data: phoneNumber, isPoolId, file). */
+export const CAMPAIGN_MEDIA_UPLOAD_ENDPOINT = defineEndpoint<CampaignMediaUploadResponse, CampaignMediaUploadBody>({
+  key: "campaignMediaUpload",
+  method: "POST",
+  path: () => "upload/wa/mediaupload",
+  encode: ({ phoneNumber, file }) => {
+    const form = new FormData();
+    form.append("phoneNumber", phoneNumber);
+    form.append("isPoolId", "false");
+    form.append("file", file);
+    return form;
+  },
 });

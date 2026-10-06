@@ -9,6 +9,7 @@ import {
   CAMPAIGN_FILE_REMOVE_ENDPOINT,
   CAMPAIGN_FILE_UPLOAD_ENDPOINT,
   CAMPAIGN_LIST_ENDPOINT,
+  CAMPAIGN_MEDIA_UPLOAD_ENDPOINT,
   CAMPAIGN_NAME_CHECK_ENDPOINT,
   CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
   CAMPAIGN_SCHEDULE_ENDPOINT,
@@ -25,6 +26,8 @@ import type {
   CampaignFileRef,
   CampaignFileType,
   CampaignFileUploadResponse,
+  CampaignMediaUploadBody,
+  CampaignMediaUploadResponse,
   CampaignMessageResponse,
   CampaignNameCheckRequest,
   CampaignNameCheckResponse,
@@ -140,3 +143,9 @@ export function usePhonebookCount(groupIds: number[]) {
     isLoading: results.some((r) => r.isLoading),
   };
 }
+
+/** Media for a variable: the returned URL becomes the variable's value. */
+export const useUploadCampaignMedia = () =>
+  useMutation<CampaignMediaUploadResponse, ApiError, CampaignMediaUploadBody>({
+    mutationFn: (body) => callEndpoint(CAMPAIGN_MEDIA_UPLOAD_ENDPOINT, { body }),
+  });

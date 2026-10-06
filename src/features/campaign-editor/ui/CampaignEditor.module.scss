@@ -271,39 +271,6 @@
   text-align: center;
 }
 
-/* ---------- variables ---------- */
-.variable {
-  display: grid;
-  grid-template-columns: minmax(140px, 0.6fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid t.$gray-100;
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  @include t.below-md {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.variableName {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-
-  strong {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-  }
-  small {
-    font-size: 11px;
-    color: t.$gray-500;
-  }
-}
-
 /* ---------- footer ---------- */
 .footer {
   display: flex;

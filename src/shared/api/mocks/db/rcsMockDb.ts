@@ -156,6 +156,32 @@ const templates = new Map<number, StoredTemplate>([
     },
   ],
   [
+    105,
+    {
+      status: "Approved",
+      detail: makeDetail(
+        105,
+        "bot_bank_txn",
+        {
+          name: T.seedMediaName,
+          type: "rich_card",
+          orientation: "VERTICAL",
+          height: "MEDIUM_HEIGHT",
+          templateState: "Create",
+          standAlone: {
+            cardTitle: T.seedMediaTitle,
+            cardDescription: T.seedMediaDescription,
+            fileName: "",
+            mediaUrl: T.seedMediaBanner,
+            suggestions: [{ suggestionType: "url_action", displayText: T.seedMediaTrack, postback: "track", url: T.seedMediaUrl, application: "BROWSER" }],
+          },
+        },
+        [],
+        "APPROVED",
+      ),
+    },
+  ],
+  [
     103,
     {
       status: "Rejected",

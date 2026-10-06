@@ -210,10 +210,36 @@ const seed: StoredTemplate[] = [
       daysAgo(4),
     ),
   },
+  {
+    status: "APPROVED",
+    quality: T.quality.high,
+    detail: makeDetail(
+      308,
+      "Custom",
+      {
+        name: S.media.name,
+        language: "en",
+        category: "MARKETING",
+        components: [
+          { type: "header", format: "image", example: { header_handle: ["4::mock-spring-image"] } },
+          { type: "body", text: S.media.body, example: { body_text: [[...S.media.examples]] } },
+          {
+            type: "buttons",
+            buttons: [
+              { type: "url", text: S.media.shop, url: S.media.url, example: [S.media.urlExample] },
+              { type: "quick_reply", text: S.media.reply },
+            ],
+          },
+        ],
+      },
+      "880008",
+      daysAgo(1),
+    ),
+  },
 ];
 
 const templates = new Map<number, StoredTemplate>(seed.map((t) => [t.detail.id, t]));
-let nextId = 308;
+let nextId = 309;
 
 const toListItem = (t: StoredTemplate): WaTemplateListItem => ({
   id: String(t.detail.id),

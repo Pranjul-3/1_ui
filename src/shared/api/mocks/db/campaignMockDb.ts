@@ -31,26 +31,45 @@ const newId = () => `cmp-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
 const body = (variable: string, placeHolder: string): CampaignVariableSlot => ({ variable, componentType: "body", parameterType: "text", placeHolder });
 
-/** {{1}} / {{name}} in a WhatsApp component text → one slot each (what the backend's variable_details lists). */
-const waSlots = (components: Array<{ type: string; text?: string }>): CampaignVariableSlot[] =>
-  components.flatMap((c) =>
-    [...new Set([...(c.text ?? "").matchAll(/{{\s*(\w+)\s*}}/g)].map((m) => m[1]))].map((v) => ({
-      variable: v,
-      componentType: c.type.toLowerCase(),
-      parameterType: "text",
-      placeHolder: `{{${v}}}`,
-    })),
-  );
+const PLACEHOLDER_WA = /{{\s*(\w+)\s*}}/g;
+const PLACEHOLDER_RCS = /\[([A-Za-z0-9_]+)\]/g;
+const names = (text: string | undefined, re: RegExp) => [...new Set([...(text ?? "").matchAll(re)].map((m) => m[1]))];
 
-/** [name] placeholders anywhere in an RCS template → one slot each. */
-const rcsSlots = (data: unknown): CampaignVariableSlot[] =>
-  [...new Set([...JSON.stringify(data).matchAll(/\[([A-Za-z0-9_]+)\]/g)].map((m) => m[1]))].map((v) => ({
-    variable: v,
-    componentType: "standalone",
-    parameterType: "cardDescription",
-    cardIndex: 0,
-    placeHolder: `[${v}]`,
-  }));
+/** WhatsApp variable_details: a media header, {{x}} in header / body text, {{x}} in URL buttons. */
+function waSlots(components: Array<{ type: string; format?: string; text?: string; buttons?: Array<{ type: string; url?: string }> }>): CampaignVariableSlot[] {
+  return components.flatMap<CampaignVariableSlot>((c) => {
+    const type = c.type.toLowerCase();
+    const format = (c.format ?? "").toUpperCase();
+    if (type === "header" && ["IMAGE", "VIDEO", "DOCUMENT", "GIF"].includes(format)) {
+      return [{ variable: "header_media", componentType: "header", parameterType: format, placeHolder: "{{header_media}}" }];
+    }
+    if (type === "buttons") {
+      return (c.buttons ?? []).flatMap((button, buttonIndex) =>
+        button.type.toLowerCase() === "url"
+          ? names(button.url, PLACEHOLDER_WA).map((v) => ({ variable: v, componentType: "button", parameterType: "url", buttonIndex, placeHolder: `{{${v}}}#url${buttonIndex}` }))
+          : [],
+      );
+    }
+    return names(c.text, PLACEHOLDER_WA).map((v) => ({ variable: v, componentType: type, parameterType: "text", placeHolder: `{{${v}}}` }));
+  });
+}
+
+/** RCS variable_details: [x] in a media URL → IMAGE, in a suggestion URL → url, anywhere else → text. */
+function rcsSlots(data: unknown): CampaignVariableSlot[] {
+  const slots = new Map<string, CampaignVariableSlot>();
+  const add = (variable: string, parameterType: string, componentType: string) =>
+    slots.set(`${variable}:${parameterType}`, { variable, componentType, parameterType, cardIndex: 0, placeHolder: `[${variable}]${parameterType === "text" ? "" : `#${parameterType}`}` });
+  const walk = (value: unknown, key: string) => {
+    if (typeof value === "string") {
+      const parameterType = key === "mediaUrl" || key === "thumbnailUrl" ? "IMAGE" : key === "url" ? "url" : "text";
+      const componentType = parameterType === "url" ? "suggestion" : "standalone";
+      names(value, PLACEHOLDER_RCS).forEach((v) => add(v, parameterType, componentType));
+    } else if (Array.isArray(value)) value.forEach((v) => walk(v, key));
+    else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => walk(v, k));
+  };
+  walk(data, "");
+  return [...slots.values()];
+}
 
 const phonebookGroups: PhonebookGroup[] = T.phonebookGroups.map((group_name, i) => ({ group_id: 501 + i, group_name }));
 const GROUP_SIZES = [1250, 87, 3400, 410];

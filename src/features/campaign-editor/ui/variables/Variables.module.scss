@@ -1,0 +1,176 @@
+@use "@/shared/styles/tokens" as t;
+
+.mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- toolbar: search ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
+.search {
+  flex: 0 1 240px;
+  min-width: 160px;
+
+  @include t.below-sm {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- groups ---------- */
+.group {
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid t.$gray-100;
+  background: t.$gray-50;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-expanded="false"] {
+    border-bottom: none;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+}
+
+.groupChevron {
+  color: t.$gray-400;
+  transition: transform t.$transition;
+  transform: rotate(-90deg);
+
+  &[data-open] {
+    transform: none;
+  }
+}
+
+.groupTitle {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: t.$gray-600;
+  text-transform: uppercase;
+}
+
+
+/* ---------- one variable per line ---------- */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+// token | mode | value | status. Fixed token + mode widths keep every row aligned,
+// whether the switch reads "Fixed text" or "URL".
+.row {
+  display: grid;
+  grid-template-columns: 150px 210px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+
+  @include t.below-md {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .value {
+      grid-column: 1 / -1;
+    }
+    .status {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  // The tooltip anchor around the token must be allowed to shrink so the token can ellipsize.
+  > span:last-child {
+    min-width: 0;
+  }
+
+  code {
+    overflow: hidden;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: t.$gray-100;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: t.$gray-700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.kindIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: t.$gray-100;
+  color: t.$gray-500;
+
+  .row[data-kind="media"] & {
+    background: rgba(t.$info, 0.1);
+    color: t.$info;
+  }
+  .row[data-kind="url"] & {
+    background: rgba(t.$brand, 0.08);
+    color: t.$brand;
+  }
+}
+
+// The switch fills its column; both halves equal and always on one line.
+.mode {
+  min-width: 0;
+
+  button {
+    white-space: nowrap;
+  }
+}
+
+.value {
+  min-width: 0;
+}
+
+.status {
+  display: inline-flex;
+  justify-content: center;
+  color: t.$success;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid t.$gray-300;
+  border-radius: 50%;
+}

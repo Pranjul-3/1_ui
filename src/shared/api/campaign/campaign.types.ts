@@ -259,3 +259,19 @@ export interface CampaignTemplate {
 export interface CampaignTemplatesResponse {
   template_details: Array<{ bot_id: string; templates: CampaignTemplate[] }>;
 }
+
+/* ---------- media for variables (warcs upload/wa/mediaupload) ---------- */
+
+export interface CampaignMediaUploadBody {
+  /** Sending WhatsApp number. */
+  phoneNumber: string;
+  file: File;
+}
+
+export interface CampaignMediaUploadResponse {
+  http_status?: number;
+  id?: string;
+  status?: string;
+  /** Public URL of the uploaded file: becomes the variable's value. */
+  onextel_media_url: string;
+}

@@ -58,8 +58,10 @@ export interface CampaignDraftVariable {
   mode: CampaignVariableMode;
   /** Column index in the primary file (mode "column"). */
   column: number | null;
-  /** Fixed text (mode "static"). */
+  /** Fixed text, or a URL for media / link variables (mode "static"). */
   value: string;
+  /** Media uploaded from this device: its file name (the URL is in `value`). */
+  fileName?: string;
 }
 
 export interface CampaignDraftOptions {

@@ -2,6 +2,7 @@ import { CAMPAIGN_VALIDATION_TEXT as V } from "@/shared/config/constants";
 import type { CampaignDraftState } from "@/shared/slices";
 import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
 import { CAMPAIGN_NAME_MIN, isTitleConfirmed, primaryFile, validCountOf } from "./rules";
+import { hasBadUrl, isVariableFilled, variableItems } from "./variables";
 
 /** "details" = title + channel card; the rest are the numbered sections, in warcs order. */
 export type CampaignSection = "details" | "recipients" | "sender" | "variables" | "schedule";
@@ -52,13 +53,12 @@ export function validateCampaign(draft: CampaignDraftState, now: Date = new Date
     else if (validCountOf(draft) === 0) add("recipients", V.noValidNumbers);
   }
 
-  // Phonebook has no columns: variables use fixed text.
-  const hasPrimary = draft.method !== "phonebook" && !!primaryFile(draft);
-  draft.template.slots.forEach((slot, i) => {
-    if (!slot.variable) return;
-    const v = draft.variables[i];
-    const filled = v && (v.mode === "static" ? v.value.trim() !== "" : hasPrimary && v.column !== null);
-    if (!filled) add("variables", V.variableRequired(slot.variable));
+  // Phonebook has no columns: variables use fixed text. Media and link values must be http(s) URLs.
+  const canUseColumns = draft.method !== "phonebook" && !!primaryFile(draft);
+  variableItems(draft.template.slots).forEach((item) => {
+    const v = draft.variables[item.index];
+    if (hasBadUrl(item, v)) add("variables", V.variableBadUrl(item.name));
+    else if (!isVariableFilled(item, v, canUseColumns)) add("variables", V.variableRequired(item.name));
   });
 
   if (!draft.schedule.startNow) {

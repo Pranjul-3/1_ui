@@ -107,7 +107,6 @@ export const CAMPAIGN_EDITOR_TEXT = {
   groupsChipTitle: "Total groups",
   contactsChipTitle: "Total contacts",
   groupsLoading: "Counting contacts…",
-  phonebookFixedOnly: "Phonebook contacts have no columns: use fixed text.",
 
   // preview
   previewTitle: "Template preview",
@@ -171,12 +170,44 @@ export const CAMPAIGN_EDITOR_TEXT = {
   // variables
   templateFirst: "Choose a template first.",
   variable: (name: string) => `{{${name}}}`,
-  variableWhere: (component: string, parameter: string) => `${component} · ${parameter}`,
   fromColumn: "From column",
   fixedText: "Fixed text",
   columnPlaceholder: "Select a column",
   valuePlaceholder: "Enter the text",
   primaryFirst: "Upload the primary file first.",
+
+  // variable mapping
+  vars: {
+    count: (done: number, total: number) => `${done}/${total} mapped`,
+    groupMapped: "Mapped variables in this section",
+    search: "Search variables",
+    noneMatch: "No variables match.",
+    groups: {
+      header: () => "Header",
+      body: () => "Body",
+      button: () => "Buttons",
+      card: (n: number) => `Card ${n}`,
+      other: () => "Other",
+    },
+    kinds: {
+      text: () => "Text variable",
+      media: (kind: string | null) => `Media variable (${(kind ?? "").toLowerCase()}): a link or an uploaded file`,
+      url: () => "Link variable: a full http(s) URL",
+    },
+    url: "URL",
+    urlPlaceholder: "https://…",
+    badUrl: "Enter a link starting with http:// or https://",
+    uploading: "Uploading…",
+    uploadHint: (kind: string) => `Upload a ${kind.toLowerCase()} from this device; its link is filled in.`,
+    uploadNeedsNumber: "Select a sender phone number first.",
+    wrongType: (kind: string) => `Choose a ${kind.toLowerCase()} file.`,
+    uploadedFile: (name: string) => `Uploaded: ${name}`,
+    uploaded: (name: string) => `${name} uploaded.`,
+    uploadFailed: "Upload failed. Please try again.",
+    gifTooBig: "Maximum allowed GIF size is 3.5 MB.",
+    mapped: "Mapped",
+    notMapped: "Not mapped yet",
+  },
 
   // schedule
   sendNow: "Send immediately",
@@ -265,6 +296,7 @@ export const CAMPAIGN_VALIDATION_TEXT = {
   processRequired: "Waiting for the files to be processed.",
   noValidNumbers: "The files have no valid numbers.",
   variableRequired: (name: string) => `Fill the variable {{${name}}}.`,
+  variableBadUrl: (name: string) => `{{${name}}} needs a link starting with http:// or https://.`,
   scheduleRequired: "Pick the date and time to send.",
   schedulePast: "Pick a time in the future.",
 } as const;
