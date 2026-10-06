@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useClickOutside, useFloatingPosition } from "@/shared/lib";
-import { DEFAULT_MAX_MENU_HEIGHT } from "./Dropdown.config";
+import { DEFAULT_VISIBLE_OPTIONS, LIST_PADDING, OPTION_HEIGHT, SEARCH_BOX_HEIGHT } from "./Dropdown.config";
 import type { DropdownOption, DropdownProps } from "./Dropdown.types";
 
 const matches = (option: DropdownOption, query: string) => {
@@ -17,7 +17,10 @@ const nextEnabledIndex = (options: DropdownOption[], from: number, step: 1 | -1)
 };
 
 export function useDropdown(props: DropdownProps) {
-  const { options, disabled = false, readOnly = false, maxMenuHeight = DEFAULT_MAX_MENU_HEIGHT } = props;
+  const { options, disabled = false, readOnly = false } = props;
+  // Exactly `visibleOptions` rows (+ the search box), then the list scrolls.
+  const rows = props.visibleOptions ?? DEFAULT_VISIBLE_OPTIONS;
+  const maxMenuHeight = props.maxMenuHeight ?? rows * OPTION_HEIGHT + LIST_PADDING + (props.searchable ? SEARCH_BOX_HEIGHT : 0);
   const isInteractive = !disabled && !readOnly;
 
   const baseId = useId();

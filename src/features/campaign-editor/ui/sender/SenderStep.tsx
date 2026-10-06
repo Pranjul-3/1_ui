@@ -14,11 +14,24 @@ interface SenderStepProps {
 }
 
 /** One step of the sender track: a marker (number → ✓) on a thin line, the field beside it. */
-export function SenderStep({ index, done, waiting, last, children }: SenderStepProps) {
+export function SenderStep({
+  index,
+  done,
+  waiting,
+  last,
+  children,
+}: SenderStepProps) {
   return (
-    <div className={styles.step} data-done={done || undefined} data-waiting={waiting || undefined} data-last={last || undefined}>
+    <div
+      className={styles.step}
+      data-done={done || undefined}
+      data-waiting={waiting || undefined}
+      data-last={last || undefined}
+    >
       <span className={styles.rail} aria-hidden>
-        <span className={styles.marker}>{done ? <Check size={12} strokeWidth={3} /> : index}</span>
+        <span className={styles.marker}>
+          {done ? <Check size={12} strokeWidth={3} /> : index}
+        </span>
         {!last && <span className={styles.line} />}
       </span>
       <div className={styles.field}>{children}</div>

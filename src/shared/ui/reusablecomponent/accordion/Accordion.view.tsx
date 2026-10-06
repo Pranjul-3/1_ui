@@ -6,14 +6,22 @@ import type { AccordionProps } from "./Accordion.types";
 import styles from "./Accordion.module.scss";
 
 /** Collapsible card: a header bar (title, ⓘ, count, chevron / lock) with the content opening below it. */
-export function Accordion({ title, info, count = 0, locked = false, lockedReason, defaultOpen = false, invalid, children, footer, toggleLabel, className }: AccordionProps) {
-  const [open, setOpen] = useState(defaultOpen && !locked);
+export function Accordion(props: AccordionProps) {
+  const { title, info, count = 0, locked = false, lockedReason, defaultOpen = false, invalid, children, footer, toggleLabel, className } = props;
+  const [ownOpen, setOwnOpen] = useState(defaultOpen && !locked);
+  const controlled = props.open !== undefined;
+  // A locked accordion is always closed.
+  const open = !locked && (controlled ? !!props.open : ownOpen);
   // Locking closes it; unlocking leaves it closed (the user opens it).
   useEffect(() => {
-    if (locked) setOpen(false);
+    if (locked) setOwnOpen(false);
   }, [locked]);
 
-  const toggle = () => !locked && setOpen((o) => !o);
+  const toggle = () => {
+    if (locked) return;
+    if (controlled) props.onOpenChange?.(!open);
+    else setOwnOpen((o) => !o);
+  };
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();

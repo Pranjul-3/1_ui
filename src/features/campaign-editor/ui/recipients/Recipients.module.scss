@@ -30,11 +30,18 @@
   gap: 6px;
 }
 
-// One card per file.
+// One card per file; about three rows show, the rest scroll (include and exclude lists alike).
+$visible-files: 3;
+$file-row: 58px;
+
 .strips {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: calc(#{$visible-files} * #{$file-row} + #{$visible-files - 1} * 8px);
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .strip {
@@ -45,7 +52,9 @@
   border: 1px solid t.$gray-200;
   border-radius: t.$radius;
   background: t.$white;
-  transition: border-color t.$transition, box-shadow t.$transition;
+  transition:
+    border-color t.$transition,
+    box-shadow t.$transition;
 
   &:hover {
     border-color: t.$gray-300;
@@ -156,7 +165,6 @@
       min-width: 0;
     }
   }
-
 }
 
 .phoneIcon {
@@ -349,7 +357,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 
 .hint {
   margin: 0;

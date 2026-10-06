@@ -1,23 +1,41 @@
 import { Check, MessageCircle, MessagesSquare } from "lucide-react";
-import { CAMPAIGN_CHANNEL_LABELS, CAMPAIGN_EDITOR_TEXT as T, CAMPAIGN_VALIDATION_TEXT as V } from "@/shared/config/constants";
+import {
+  CAMPAIGN_CHANNEL_LABELS,
+  CAMPAIGN_EDITOR_TEXT as T,
+  CAMPAIGN_VALIDATION_TEXT as V,
+} from "@/shared/config/constants";
 import type { CampaignChannelKey } from "@/shared/api/campaign";
 import { campaignDraftActions as A } from "@/shared/slices";
-import { SegmentedControl, TextField, Tooltip } from "@/shared/ui/reusablecomponent";
+import {
+  SegmentedControl,
+  TextField,
+  Tooltip,
+} from "@/shared/ui/reusablecomponent";
 import { CAMPAIGN_CHANNELS } from "@/entities/campaign";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import styles from "../CampaignEditor.module.scss";
 
-const CHANNEL_ICONS = { whatsapp: <MessageCircle size={16} />, rcs: <MessagesSquare size={16} /> };
+const CHANNEL_ICONS = {
+  whatsapp: <MessageCircle size={16} />,
+  rcs: <MessagesSquare size={16} />,
+};
 
 /** Title (with Check) and channel, full width, above the numbered sections (warcs channelTitleGrp). */
 export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
   const { draft, dispatch } = e;
   const issues = e.issuesOf("details");
   // When the name is locked (edit / clone) the whole field already explains it: no second tooltip on Check.
-  const checkReason = e.nameLocked ? undefined : e.titleConfirmed ? T.alreadyChecked : V.nameShort;
+  const checkReason = e.nameLocked
+    ? undefined
+    : e.titleConfirmed
+      ? T.alreadyChecked
+      : V.nameShort;
 
   return (
-    <div className={styles.titleCard} data-invalid={issues.length ? true : undefined}>
+    <div
+      className={styles.titleCard}
+      data-invalid={issues.length ? true : undefined}
+    >
       <Tooltip content={T.nameLocked} disabled={!e.nameLocked}>
         <TextField
           label={T.name}
@@ -56,8 +74,14 @@ export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
             size="lg"
             fullWidth
             value={draft.channel ?? CAMPAIGN_CHANNELS[0]}
-            onChange={(channel: CampaignChannelKey) => !e.channelLocked && dispatch(A.channelChosen(channel))}
-            options={CAMPAIGN_CHANNELS.map((c) => ({ value: c, label: CAMPAIGN_CHANNEL_LABELS[c], icon: CHANNEL_ICONS[c] }))}
+            onChange={(channel: CampaignChannelKey) =>
+              !e.channelLocked && dispatch(A.channelChosen(channel))
+            }
+            options={CAMPAIGN_CHANNELS.map((c) => ({
+              value: c,
+              label: CAMPAIGN_CHANNEL_LABELS[c],
+              icon: CHANNEL_ICONS[c],
+            }))}
             className={e.channelLocked ? styles.lockedToggle : undefined}
           />
         </div>

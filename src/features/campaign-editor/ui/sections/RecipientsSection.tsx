@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from "react";
+import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import {
   BookUser,
   CircleCheck,
@@ -56,11 +57,7 @@ export function RecipientsSection({
 }) {
   const { draft, files } = e;
   return (
-    <EditorSection
-      section="recipients"
-      issues={e.issuesOf("recipients")}
-      locked={e.sectionsLocked}
-    >
+    <EditorSection section="recipients" issues={e.issuesOf("recipients")} locked={e.sectionsLocked} open={e.isSectionOpen("recipients")} onOpenChange={(o) => e.setSectionOpen("recipients", o)}>
       {!files.canUpload ? (
         <p className={styles.notice}>
           {draft.channel ? T.nameFirst : T.selectChannelFirst}
@@ -233,6 +230,7 @@ function PhonebookBody({ editor: e }: { editor: CampaignEditorState }) {
         )}
       </div>
       <Dropdown
+        labelMaxChars={LABEL_MAX_CHARS}
         multiple
         placeholder={T.groupsPlaceholder}
         options={options}
@@ -285,6 +283,7 @@ function RecipientOptions({ editor: e }: { editor: CampaignEditorState }) {
       >
         {draft.options.useDefaultCountryCode && (
           <Dropdown
+            labelMaxChars={LABEL_MAX_CHARS}
             className={styles.countrySelect}
             options={countries}
             value={draft.options.countryIso}

@@ -11,11 +11,21 @@ interface EditorSectionProps {
   issues: string[];
   /** Closed with a lock until the title is checked (warcs AccordionSection isEnabled). */
   locked: boolean;
+  /** Open state lives in the editor, so Launch can open the section with a problem. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }
 
 /** A campaign step as the shared Accordion, with its launch issues listed under it. */
-export function EditorSection({ section, issues, locked, children }: EditorSectionProps) {
+export function EditorSection({
+  section,
+  issues,
+  locked,
+  open,
+  onOpenChange,
+  children,
+}: EditorSectionProps) {
   const title = T.sections[section];
   return (
     <div data-section={section} data-locked={locked || undefined}>
@@ -27,6 +37,8 @@ export function EditorSection({ section, issues, locked, children }: EditorSecti
         invalid={issues.length > 0}
         locked={locked}
         lockedReason={T.checkFirst}
+        open={open}
+        onOpenChange={onOpenChange}
         footer={
           issues.length > 0 && (
             <ul className={styles.issues}>

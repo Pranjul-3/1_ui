@@ -6,15 +6,21 @@ import { EditorSection } from "./EditorSection";
 import styles from "../CampaignEditor.module.scss";
 
 /** Now, or a browser-local date and time. */
-export function ScheduleSection({ editor: e }: { editor: CampaignEditorState }) {
+export function ScheduleSection({
+  editor: e,
+}: {
+  editor: CampaignEditorState;
+}) {
   const { draft, dispatch } = e;
   return (
-    <EditorSection section="schedule" issues={e.issuesOf("schedule")} locked={e.sectionsLocked}>
+    <EditorSection section="schedule" issues={e.issuesOf("schedule")} locked={e.sectionsLocked} open={e.isSectionOpen("schedule")} onOpenChange={(o) => e.setSectionOpen("schedule", o)}>
       <RadioGroup
         name="campaign-schedule"
         direction="horizontal"
         value={draft.schedule.startNow ? "now" : "later"}
-        onChange={(value) => dispatch(A.scheduleChanged({ startNow: value === "now" }))}
+        onChange={(value) =>
+          dispatch(A.scheduleChanged({ startNow: value === "now" }))
+        }
         options={[
           { value: "now", label: T.sendNow },
           { value: "later", label: T.sendLater },
@@ -22,7 +28,13 @@ export function ScheduleSection({ editor: e }: { editor: CampaignEditorState }) 
       />
       {!draft.schedule.startNow && (
         <div className={styles.grid2}>
-          <DateTimePicker label={T.scheduleAt} value={draft.schedule.time} onChange={(time) => dispatch(A.scheduleChanged({ time }))} min="now" required />
+          <DateTimePicker
+            label={T.scheduleAt}
+            value={draft.schedule.time}
+            onChange={(time) => dispatch(A.scheduleChanged({ time }))}
+            min="now"
+            required
+          />
         </div>
       )}
     </EditorSection>

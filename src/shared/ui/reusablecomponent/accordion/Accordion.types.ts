@@ -11,6 +11,9 @@ export interface AccordionProps {
   lockedReason?: string;
   /** Uncontrolled starting state. Default closed. */
   defaultOpen?: boolean;
+  /** Controlled: open state from the parent (e.g. open the section with an error). Use with `onOpenChange`. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Red border (e.g. the section has problems). */
   invalid?: boolean;
   children: ReactNode;

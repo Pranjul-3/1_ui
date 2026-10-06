@@ -1,7 +1,14 @@
 import { ArrowLeft, Rocket, Save } from "lucide-react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, ConfirmationModal, TitleBar } from "@/shared/ui/reusablecomponent";
-import { useCampaignEditor, type CampaignEditorTarget } from "../model/useCampaignEditor";
+import {
+  Button,
+  ConfirmationModal,
+  TitleBar,
+} from "@/shared/ui/reusablecomponent";
+import {
+  useCampaignEditor,
+  type CampaignEditorTarget,
+} from "../model/useCampaignEditor";
 import { CampaignTemplatePreview } from "./CampaignTemplatePreview";
 import { DetailsSection } from "./sections/DetailsSection";
 import { RecipientsSection } from "./sections/RecipientsSection";
@@ -22,7 +29,18 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
 
   return (
     <div className={styles.root}>
-      <TitleBar title={T.titles[target.mode]} leading={<Button variant="ghost" size="sm" icon={<ArrowLeft size={16} />} aria-label={T.back} onClick={onClose} />} />
+      <TitleBar
+        title={T.titles[target.mode]}
+        leading={
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<ArrowLeft size={16} />}
+            aria-label={T.back}
+            onClick={onClose}
+          />
+        }
+      />
 
       {e.loadFailed ? (
         <p className={styles.state}>{T.loadFailed}</p>
@@ -46,13 +64,30 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
 
       <footer className={styles.actions}>
         <div className={styles.footer}>
-          <Button variant="outline" onClick={onClose} disabled={e.isSaving} disabledReason={T.saving}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={e.isSaving}
+            disabledReason={T.saving}
+          >
             {T.cancel}
           </Button>
-          <Button variant="outline" icon={<Save size={16} />} onClick={e.saveDraft} disabled={!e.canSaveDraft || e.isLoading} disabledReason={T.draftNeedsName} loading={e.isSaving}>
+          <Button
+            variant="outline"
+            icon={<Save size={16} />}
+            onClick={e.saveDraft}
+            disabled={!e.canSaveDraft || e.isLoading}
+            disabledReason={T.draftNeedsName}
+            loading={e.isSaving}
+          >
             {T.saveDraft}
           </Button>
-          <Button icon={<Rocket size={16} />} onClick={e.requestLaunch} disabled={e.isLoading || e.isSaving} disabledReason={T.saving}>
+          <Button
+            icon={<Rocket size={16} />}
+            onClick={e.requestLaunch}
+            disabled={e.isLoading || e.isSaving}
+            disabledReason={T.saving}
+          >
             {T.launch}
           </Button>
         </div>

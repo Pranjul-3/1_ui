@@ -26,7 +26,17 @@ export function UploadBody({ editor: e }: { editor: CampaignEditorState }) {
   const previewFile = draft.files.find((f) => f.id === previewId);
 
   if (!draft.files.length) {
-    return <FileUpload value={[]} onChange={files.add} accept={UPLOAD_ACCEPT} multiple showPreview={false} label={T.uploadLabel} info={T.primaryHint} />;
+    return (
+      <FileUpload
+        value={[]}
+        onChange={files.add}
+        accept={UPLOAD_ACCEPT}
+        multiple
+        showPreview={false}
+        label={T.uploadLabel}
+        info={T.primaryHint}
+      />
+    );
   }
 
   return (
@@ -35,23 +45,60 @@ export function UploadBody({ editor: e }: { editor: CampaignEditorState }) {
         <span className={styles.includedTitle}>{T.includedFiles}</span>
         {/* Totals as the shared Chip. */}
         <span className={styles.stats}>
-          <Chip size="sm" tone="neutral" icon={<Files size={12} />} label={T.summary.filesChip(draft.files.length)} title={T.summary.files} />
-          <Chip size="sm" tone="neutral" icon={<Users size={12} />} label={T.summary.recipientsChip(total)} title={T.summary.recipients} />
-          <Chip size="sm" tone="success" icon={<CircleCheck size={12} />} label={T.summary.validChip(valid)} title={T.summary.valid} />
+          <Chip
+            size="sm"
+            tone="neutral"
+            icon={<Files size={12} />}
+            label={T.summary.filesChip(draft.files.length)}
+            title={T.summary.files}
+          />
+          <Chip
+            size="sm"
+            tone="neutral"
+            icon={<Users size={12} />}
+            label={T.summary.recipientsChip(total)}
+            title={T.summary.recipients}
+          />
+          <Chip
+            size="sm"
+            tone="success"
+            icon={<CircleCheck size={12} />}
+            label={T.summary.validChip(valid)}
+            title={T.summary.valid}
+          />
         </span>
       </div>
 
       <div className={styles.strips}>
         {draft.files.map((file) => (
-          <FileStrip key={file.id} editor={e} file={file} primary={primary} onPreview={() => setPreviewId(file.id)} />
+          <FileStrip
+            key={file.id}
+            editor={e}
+            file={file}
+            primary={primary}
+            onPreview={() => setPreviewId(file.id)}
+          />
         ))}
       </div>
       {files.isProcessing && <p className={styles.hint}>{T.processing}</p>}
 
       {/* Shared FileUpload in button mode: same accept rules, no hidden input of our own. */}
-      <FileUpload value={[]} onChange={files.add} accept={UPLOAD_ACCEPT} multiple showPreview={false} variant="button" buttonLabel={T.uploadMore} />
+      <FileUpload
+        value={[]}
+        onChange={files.add}
+        accept={UPLOAD_ACCEPT}
+        multiple
+        showPreview={false}
+        variant="button"
+        buttonLabel={T.uploadMore}
+      />
 
-      {previewFile && <FilePreviewModal file={previewFile} onClose={() => setPreviewId(null)} />}
+      {previewFile && (
+        <FilePreviewModal
+          file={previewFile}
+          onClose={() => setPreviewId(null)}
+        />
+      )}
     </div>
   );
 }

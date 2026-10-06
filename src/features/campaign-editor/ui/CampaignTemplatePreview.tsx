@@ -11,19 +11,44 @@ import type { CampaignSenderData } from "../model/useCampaignSender";
 import styles from "./CampaignEditor.module.scss";
 
 /** Phone preview of the chosen template (warcs TemplateMobilePreview): the same widgets the template editors use. */
-export function CampaignTemplatePreview({ sender }: { sender: CampaignSenderData }) {
+export function CampaignTemplatePreview({
+  sender,
+}: {
+  sender: CampaignSenderData;
+}) {
   const draft = useCampaignDraft();
   const id = draft.template.id ? Number(draft.template.id) : undefined;
-  const wa = useGetWaTemplateById(draft.channel === "whatsapp" ? id : undefined);
+  const wa = useGetWaTemplateById(
+    draft.channel === "whatsapp" ? id : undefined,
+  );
   const rcs = useGetRcsTemplateById(draft.channel === "rcs" ? id : undefined);
-  const waDraft = useMemo(() => (wa.data ? waDraftFromDetail(wa.data) : null), [wa.data]);
-  const wabaName = sender.wabaOptions.find((o) => o.value === draft.sender.wabaId)?.name ?? null;
+  const waDraft = useMemo(
+    () => (wa.data ? waDraftFromDetail(wa.data) : null),
+    [wa.data],
+  );
+  const wabaName =
+    sender.wabaOptions.find((o) => o.value === draft.sender.wabaId)?.name ??
+    null;
 
   if (draft.channel === "whatsapp" && waDraft) {
-    return <WaPreview title={T.previewTitle} draft={waDraft} businessName={wabaName} className={styles.preview} />;
+    return (
+      <WaPreview
+        title={T.previewTitle}
+        draft={waDraft}
+        businessName={wabaName}
+        className={styles.preview}
+      />
+    );
   }
   if (draft.channel === "rcs" && rcs.data) {
-    return <RcsPreview title={T.previewTitle} data={rcs.data.request.rich_template_data} senderName={draft.sender.profileName ?? undefined} className={styles.preview} />;
+    return (
+      <RcsPreview
+        title={T.previewTitle}
+        data={rcs.data.request.rich_template_data}
+        senderName={draft.sender.profileName ?? undefined}
+        className={styles.preview}
+      />
+    );
   }
   const loading = !!id && (wa.isLoading || rcs.isLoading);
   return (

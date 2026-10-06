@@ -52,6 +52,8 @@ export function validateCampaign(draft: CampaignDraftState, now: Date = new Date
     if (!draft.counts) add("recipients", V.processRequired);
     else if (validCountOf(draft) === 0) add("recipients", V.noValidNumbers);
   }
+  // "Exclude numbers" ticked: at least one exclude file (Upload / Copy Paste only).
+  if (draft.method !== "phonebook" && draft.excludeNumbers && !draft.excludeFiles.some((f) => f.status === "ready")) add("recipients", V.excludeFilesRequired);
 
   // Phonebook has no columns: variables use fixed text. Media and link values must be http(s) URLs.
   const canUseColumns = draft.method !== "phonebook" && !!primaryFile(draft);

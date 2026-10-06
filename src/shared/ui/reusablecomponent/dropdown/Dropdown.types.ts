@@ -30,8 +30,12 @@ interface DropdownBaseProps {
   helperText?: string;
   /** Adds an ⓘ infotip next to the label. */
   info?: ReactNode;
-  /** Preferred menu height in px; shrinks automatically near viewport edges. Default 260. */
+  /** Preferred menu height in px; shrinks automatically near viewport edges. Overrides `visibleOptions`. */
   maxMenuHeight?: number;
+  /** How many options show before the menu scrolls. Default 4. */
+  visibleOptions?: number;
+  /** Cut option labels (and the selected value) to this many characters + "…"; the full text is a tooltip. */
+  labelMaxChars?: number;
   emptyMessage?: string;
   id?: string;
   name?: string;

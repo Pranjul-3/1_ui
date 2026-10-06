@@ -12,11 +12,21 @@ import vStyles from "../variables/Variables.module.scss";
 const SEARCH_FROM = 6;
 
 /** Variable mapping that stays light with many variables: search (when many), then collapsible groups (each with its mapped count) of one-line rows. */
-export function VariablesSection({ editor: e }: { editor: CampaignEditorState }) {
+export function VariablesSection({
+  editor: e,
+}: {
+  editor: CampaignEditorState;
+}) {
   const m = useVariableMapping(e);
 
   return (
-    <EditorSection section="variables" issues={e.issuesOf("variables")} locked={e.sectionsLocked}>
+    <EditorSection
+      section="variables"
+      issues={e.issuesOf("variables")}
+      locked={e.sectionsLocked}
+      open={e.isSectionOpen("variables")}
+      onOpenChange={(o) => e.setSectionOpen("variables", o)}
+    >
       {!e.draft.template.id ? (
         <p className={styles.notice}>{T.templateFirst}</p>
       ) : !m.total ? (
@@ -26,16 +36,33 @@ export function VariablesSection({ editor: e }: { editor: CampaignEditorState })
           {m.total > SEARCH_FROM && (
             <div className={vStyles.toolbar}>
               <span className={vStyles.search}>
-                <TextField value={m.query} onChange={m.setQuery} placeholder={T.vars.search} leftIcon={<Search size={14} />} clearable name="variable-search" />
+                <TextField
+                  value={m.query}
+                  onChange={m.setQuery}
+                  placeholder={T.vars.search}
+                  leftIcon={<Search size={14} />}
+                  clearable
+                  name="variable-search"
+                />
               </span>
             </div>
           )}
 
-          {m.groups.length === 0 ? (
-            <p className={styles.notice}>{T.vars.noneMatch}</p>
-          ) : (
-            m.groups.map(({ group, items }) => <VariableGroup key={group.key} editor={e} m={m} group={group} items={items} />)
-          )}
+          <div className={vStyles.groups}>
+            {m.groups.length === 0 ? (
+              <p className={styles.notice}>{T.vars.noneMatch}</p>
+            ) : (
+              m.groups.map(({ group, items }) => (
+                <VariableGroup
+                  key={group.key}
+                  editor={e}
+                  m={m}
+                  group={group}
+                  items={items}
+                />
+              ))
+            )}
+          </div>
         </div>
       )}
     </EditorSection>

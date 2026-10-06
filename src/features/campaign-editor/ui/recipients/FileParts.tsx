@@ -18,7 +18,11 @@ export function FileBadge({ name }: { name: string }) {
   const kind = kindOf(name);
   return (
     <span className={styles.badge} data-kind={kind} aria-hidden>
-      {kind === "xlsx" ? <FileSpreadsheet size={22} strokeWidth={1.5} /> : <FileText size={22} strokeWidth={1.5} />}
+      {kind === "xlsx" ? (
+        <FileSpreadsheet size={22} strokeWidth={1.5} />
+      ) : (
+        <FileText size={22} strokeWidth={1.5} />
+      )}
       <span className={styles.badgeLabel}>{T.fileTypes[kind]}</span>
     </span>
   );
@@ -34,7 +38,13 @@ interface IconActionProps {
 }
 
 /** One icon in an action pill: the shared Button (ghost, icon-only) with its label as a tooltip. */
-export function IconAction({ label, icon, onClick, disabledReason, danger }: IconActionProps) {
+export function IconAction({
+  label,
+  icon,
+  onClick,
+  disabledReason,
+  danger,
+}: IconActionProps) {
   return (
     <Tooltip content={label} disabled={!!disabledReason}>
       <Button

@@ -104,7 +104,12 @@
   border: 1px solid t.$brand-border;
   border-radius: t.$radius;
   // Ultra-light brand wash fading to white.
-  background: linear-gradient(135deg, rgba(t.$brand, 0.06) 0%, rgba(t.$brand, 0.02) 55%, t.$white 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(t.$brand, 0.06) 0%,
+    rgba(t.$brand, 0.02) 55%,
+    t.$white 100%
+  );
 
   &[data-invalid] {
     border-color: t.$danger;
@@ -305,7 +310,6 @@
     min-width: 0;
   }
 }
-
 
 /* ---------- recipient options: one panel, a row per option ---------- */
 .options {

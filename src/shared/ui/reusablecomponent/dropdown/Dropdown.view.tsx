@@ -111,7 +111,7 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
     return (
       <span className={styles.singleValue}>
         {option.icon}
-        <span className={styles.ellipsis}>{option.label}</span>
+        <ClippedLabel text={option.label} max={props.labelMaxChars} />
       </span>
     );
   }
@@ -125,7 +125,8 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
       {visible.map((option) => (
         <Chip
           key={option.value}
-          label={option.label}
+          label={clip(option.label, props.labelMaxChars)}
+          title={option.label}
           tone="brand"
           size="sm"
           onRemove={d.isInteractive ? () => d.removeValue(option.value) : undefined}
@@ -223,7 +224,7 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
                   </span>
                 )}
                 {option.icon && <span className={styles.optionIcon}>{option.icon}</span>}
-                <span className={styles.ellipsis}>{option.label}</span>
+                <ClippedLabel text={option.label} max={props.labelMaxChars} />
                 {option.description && <span className={styles.description}>{option.description}</span>}
                 {!props.multiple && selected && <Check size={14} className={styles.tick} aria-hidden />}
               </li>
@@ -232,5 +233,18 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
         )}
       </ul>
     </div>
+  );
+}
+
+const clip = (text: string, max: number | undefined) => (max && text.length > max ? `${text.slice(0, max)}…` : text);
+
+/** A label cut to `max` characters, with the full text in a tooltip when cut. */
+function ClippedLabel({ text, max }: { text: string; max?: number }) {
+  const shown = clip(text, max);
+  if (shown === text) return <span className={styles.ellipsis}>{text}</span>;
+  return (
+    <Tooltip content={text}>
+      <span className={styles.ellipsis}>{shown}</span>
+    </Tooltip>
   );
 }

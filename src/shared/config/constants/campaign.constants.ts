@@ -261,7 +261,8 @@ export const CAMPAIGN_EDITOR_TEXT = {
   launchMessage: (title: string) => `"${title}" will start sending at the scheduled time.`,
   confirmLaunch: "Launch",
   draftNeedsName: "Enter a free campaign name to save a draft.",
-  fixErrors: (count: number) => `Fix ${count} ${count === 1 ? "issue" : "issues"} before launching.`,
+  fixErrorsAt: (section: string) => `Please fix the highlighted fields in ${section}.`,
+  detailsSection: "Campaign details",
 
   // toasts
   saved: "Campaign saved as draft.",
@@ -290,6 +291,7 @@ export const CAMPAIGN_VALIDATION_TEXT = {
   filesRequired: "Upload at least one recipient file.",
   pasteRequired: "Paste the numbers and add them.",
   groupsRequired: "Choose at least one phonebook group.",
+  excludeFilesRequired: "Upload an exclude file, or untick Exclude numbers.",
   filesBusy: "Wait for the uploads to finish, or remove the failed ones.",
   recipientColumnRequired: (file: string) => `Pick the recipient column of ${file}.`,
   processRequired: "Waiting for the files to be processed.",

@@ -6,6 +6,17 @@
   gap: 10px;
 }
 
+// The groups sit in a fixed-height area that scrolls, so 100 variables never stretch the page.
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 440px;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* ---------- toolbar: search ---------- */
 .toolbar {
   display: flex;
@@ -71,7 +82,6 @@
   color: t.$gray-600;
   text-transform: uppercase;
 }
-
 
 /* ---------- one variable per line ---------- */
 .rows {
