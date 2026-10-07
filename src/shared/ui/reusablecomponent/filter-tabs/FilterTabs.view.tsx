@@ -12,7 +12,16 @@ export interface FilterTab<TValue extends string> {
   tone?: ChipTone;
 }
 
+/**
+ * - "normal": underline tabs (the active one is underlined).
+ * - "slanted": underline tabs with a slanted, fading hairline between them.
+ * - "boxed": one joined, bordered control; cells divided by full-height lines; the active cell is filled.
+ */
+export type FilterTabsVariant = "normal" | "slanted" | "boxed";
+
 export interface FilterTabsProps<TValue extends string> {
+  /** Look of the tabs. Default "normal". */
+  variant?: FilterTabsVariant;
   tabs: FilterTab<TValue>[];
   value: TValue;
   onChange: (value: TValue) => void;
@@ -21,12 +30,12 @@ export interface FilterTabsProps<TValue extends string> {
 }
 
 /**
- * Underline tabs for filtering a list: dot + label + count; the active tab is underlined and its dot
- * blinks, so it is clear which filter is on. Scrolls sideways when there are many.
+ * Tabs for filtering a list: dot + label + count; the active tab's dot blinks so it is clear which filter
+ * is on. Three looks (`variant`): normal, slanted, boxed. Scrolls sideways when there are many.
  */
-export function FilterTabs<TValue extends string>({ tabs, value, onChange, ariaLabel, className }: FilterTabsProps<TValue>) {
+export function FilterTabs<TValue extends string>({ tabs, value, onChange, ariaLabel, variant = "normal", className }: FilterTabsProps<TValue>) {
   return (
-    <div className={cx(styles.root, className)} role="group" aria-label={ariaLabel}>
+    <div className={cx(styles.root, className)} data-variant={variant} role="group" aria-label={ariaLabel}>
       {tabs.map((tab) => (
         <button
           key={tab.value}

@@ -44,6 +44,7 @@ export function CampaignPage() {
         <div className={styles.boardHead}>
           <FilterTabs
             ariaLabel={T.statusFilter}
+            variant="boxed"
             className={styles.tabs}
             value={p.status}
             onChange={p.setStatus}

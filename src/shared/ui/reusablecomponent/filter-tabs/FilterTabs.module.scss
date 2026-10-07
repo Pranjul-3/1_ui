@@ -12,20 +12,20 @@
   --filter-tab-teal: #0d9488;
 
   display: flex;
+  max-width: 100%;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
+/* ---------- shared by every look ---------- */
 .tab {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 6px;
-  height: 44px;
-  padding: 0 10px;
   border: none;
-  border-bottom: 2px solid transparent;
   background: none;
   font: inherit;
   font-size: 13px;
@@ -33,7 +33,7 @@
   color: t.$gray-500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color t.$transition, border-color t.$transition;
+  transition: color t.$transition, background t.$transition, border-color t.$transition;
 
   i {
     width: 7px;
@@ -56,22 +56,83 @@
   &:hover {
     color: t.$gray-800;
   }
+  // The filter in use: its dot blinks.
+  &[aria-pressed="true"] i {
+    animation: filter-tab-blink 1.1s ease-in-out infinite;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+}
+
+/* ---------- normal + slanted: underline tabs ---------- */
+.root[data-variant="normal"] .tab,
+.root[data-variant="slanted"] .tab {
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+
   &[aria-pressed="true"] {
     border-bottom-color: t.$brand;
     color: t.$gray-800;
 
-    // The filter in use: its dot blinks.
-    i {
-      animation: filter-tab-blink 1.1s ease-in-out infinite;
-    }
     span {
       background: rgba(t.$brand, 0.12);
       color: t.$brand;
     }
   }
-  &:focus-visible {
-    outline: 2px solid t.$brand;
-    outline-offset: -2px;
+}
+
+// Slanted: a fading "/" hairline between tabs.
+.root[data-variant="slanted"] .tab {
+  padding: 0 14px;
+
+  & + .tab::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1.5px;
+    height: 18px;
+    border-radius: 1px;
+    background: linear-gradient(to bottom, transparent, t.$gray-300 30%, t.$gray-300 70%, transparent);
+    transform: translateY(-50%) rotate(18deg);
+  }
+}
+
+/* ---------- boxed: one joined control, cells divided, the active one filled ---------- */
+.root[data-variant="boxed"] {
+  display: inline-flex;
+  border: 1px solid t.$gray-200;
+  border-radius: 8px;
+  background: t.$white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  .tab {
+    height: 32px;
+    padding: 0 12px;
+    color: t.$gray-600;
+
+    & + .tab {
+      border-left: 1px solid t.$gray-200;
+    }
+    span {
+      background: t.$gray-100;
+    }
+    &:hover {
+      background: t.$gray-50;
+    }
+    &[aria-pressed="true"] {
+      background: rgba(t.$brand, 0.08);
+      color: t.$brand;
+      font-weight: 600;
+
+      span {
+        background: t.$brand;
+        color: t.$white;
+      }
+    }
   }
 }
 

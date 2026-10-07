@@ -52,10 +52,11 @@
   background: t.$gray-50;
 }
 
-// Shared FilterTabs: takes the free width of the header bar.
+// Shared FilterTabs: one joined control on the left of the header bar (scrolls if it is too wide).
 .tabs {
-  flex: 1 1 auto;
-  margin-bottom: -1px;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 8px 0;
 }
 
 .tools {
