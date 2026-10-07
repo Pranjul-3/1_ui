@@ -654,3 +654,118 @@
     transform: translateX(calc(-100% + 12px));
   }
 }
+
+/* ---------- repeat ---------- */
+// "Every week | Every other week | Every N weeks" with the N box beside it.
+.repeatInterval {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+
+  > :nth-child(2) {
+    width: 90px;
+  }
+
+  @include t.below-sm {
+    grid-template-columns: minmax(0, 1fr);
+
+    > :nth-child(2) {
+      width: 100%;
+    }
+  }
+}
+
+// Custom dates: (n) | date-time | remove (inside the shared .batchList panel).
+.repeatDateRow {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 12px;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+}
+
+// Ends: the switch and its field side by side.
+.repeatEnds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px 16px;
+
+  @include t.below-sm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The plan in one quiet line.
+.repeatSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+
+  svg {
+    flex: none;
+    color: t.$brand;
+  }
+}
+
+// Monthly / yearly picks: full-width cards, one under the other.
+.pickCards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pickCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+}
+
+.pickHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pickMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.pickClear {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: t.$brand;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 2px;
+  }
+}

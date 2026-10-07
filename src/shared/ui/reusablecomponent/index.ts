@@ -15,6 +15,7 @@ export * from "./file-upload";
 export * from "./image-cropper";
 export * from "./modal";
 export * from "./phone-input";
+export * from "./pill-select";
 export * from "./popover";
 export * from "./radio-group";
 export * from "./segmented-control";

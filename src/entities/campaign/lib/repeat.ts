@@ -44,6 +44,16 @@ export const YEAR_MONTHS = [
 ];
 export const MONTH_DATES = Array.from({ length: 31 }, (_, i) => i + 1);
 
+/** "Every n units" for the summary: 1 = every, 2 = every other, 3+ = every N (warcs interval types). */
+export const intervalCountOf = (
+  r: Pick<CampaignDraftRepeat, "intervalType" | "intervalValue">,
+) =>
+  r.intervalType === "every"
+    ? 1
+    : r.intervalType === "alternate"
+      ? 2
+      : r.intervalValue;
+
 const iso = (local: string) => fromLocalDateTime(local)?.toISOString() ?? "";
 
 /** warcs interval: every → off; alternate → 1; after N → N. */

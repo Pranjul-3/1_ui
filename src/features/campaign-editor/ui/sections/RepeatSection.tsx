@@ -1,37 +1,28 @@
-import { Plus, Trash2 } from "lucide-react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
-import {
-  campaignDraftActions as A,
-  type RepeatEnd,
-  type RepeatIntervalType,
-} from "@/shared/slices";
-import {
-  Button,
-  DateTimePicker,
-  Dropdown,
-  SegmentedControl,
-  TextField,
-} from "@/shared/ui/reusablecomponent";
-import {
-  MONTH_DATES,
-  REPEAT_FREQUENCIES,
-  WEEK_DAYS,
-  YEAR_MONTHS,
-} from "@/entities/campaign";
+import { SegmentedControl, TextField } from "@/shared/ui/reusablecomponent";
+import { REPEAT_FREQUENCIES } from "@/entities/campaign";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import { OptionRow } from "../parts/OptionRow";
+import {
+  RepeatEnds,
+  RepeatPicks,
+  RepeatSummary,
+  useRepeat,
+} from "../repeat/RepeatParts";
 import { EditorSection } from "./EditorSection";
 import styles from "../CampaignEditor.module.scss";
 
-const INTERVALS: RepeatIntervalType[] = ["every", "alternate", "after"];
-const ENDS: RepeatEnd[] = ["never", "after", "on"];
+const INTERVALS = ["every", "alternate", "after"] as const;
 
-/** Repeat campaign (warcs recurrence): frequency, interval, what to repeat on, and when it ends. */
+/**
+ * Repeat campaign (warcs recurrence): how often, on which days / dates / months, when it ends, and the
+ * plan in one line. Everything is read from and written to Redux.
+ */
 export function RepeatSection({ editor: e }: { editor: CampaignEditorState }) {
-  const { draft, dispatch } = e;
-  const r = draft.repeat;
-  const set = (patch: Parameters<typeof A.repeatChanged>[0]) =>
-    dispatch(A.repeatChanged(patch));
+  const part = useRepeat(e);
+  const { repeat: r, set } = part;
+  const one = T.repeat.intervalUnit[r.frequency];
+  const many = T.repeat.intervalUnits[r.frequency];
 
   return (
     <EditorSection
@@ -63,166 +54,33 @@ export function RepeatSection({ editor: e }: { editor: CampaignEditorState }) {
                   }))}
                 />
               </div>
-
               {r.frequency !== "custom" && (
-                <div className={styles.grid2}>
-                  <div className={styles.stack}>
-                    <span className={styles.fieldLabel}>
-                      {T.repeat.interval}
-                    </span>
-                    <SegmentedControl
-                      ariaLabel={T.repeat.interval}
-                      fullWidth
-                      value={r.intervalType}
-                      onChange={(intervalType) => set({ intervalType })}
-                      options={INTERVALS.map((i) => ({
-                        value: i,
-                        label: T.repeat.intervals[i],
-                      }))}
-                    />
-                  </div>
+                <div className={styles.repeatInterval}>
+                  <SegmentedControl
+                    ariaLabel={T.repeat.interval}
+                    fullWidth
+                    value={r.intervalType}
+                    onChange={(intervalType) => set({ intervalType })}
+                    options={INTERVALS.map((i) => ({
+                      value: i,
+                      label: T.repeat.intervalLabel(i, one, many),
+                    }))}
+                  />
                   {r.intervalType === "after" && (
                     <TextField
                       type="number"
-                      label={`${T.repeat.intervalValue} (${T.repeat.intervalUnits[r.frequency]})`}
-                      value={String(r.intervalValue)}
+                      value={r.intervalValue ? String(r.intervalValue) : ""}
                       onChange={(v) => set({ intervalValue: Number(v) })}
+                      aria-label={T.repeat.everyN(many)}
+                      placeholder="2"
                       name="repeat-interval"
                     />
                   )}
                 </div>
               )}
-
-              {r.frequency === "weekly" && (
-                <Dropdown
-                  multiple
-                  label={T.repeat.days}
-                  placeholder={T.repeat.daysPlaceholder}
-                  options={WEEK_DAYS.map((d) => ({
-                    value: d,
-                    label:
-                      T.repeat.dayNames[d as keyof typeof T.repeat.dayNames],
-                  }))}
-                  value={r.days}
-                  onChange={(days) => set({ days })}
-                  required
-                  name="repeat-days"
-                />
-              )}
-              {r.frequency === "yearly" && (
-                <Dropdown
-                  multiple
-                  label={T.repeat.months}
-                  placeholder={T.repeat.monthsPlaceholder}
-                  options={YEAR_MONTHS.map((m) => ({
-                    value: m,
-                    label:
-                      T.repeat.monthNames[
-                        m as keyof typeof T.repeat.monthNames
-                      ],
-                  }))}
-                  value={r.months}
-                  onChange={(months) => set({ months })}
-                  required
-                  name="repeat-months"
-                />
-              )}
-              {(r.frequency === "monthly" || r.frequency === "yearly") && (
-                <Dropdown
-                  multiple
-                  label={T.repeat.dates}
-                  placeholder={T.repeat.datesPlaceholder}
-                  options={MONTH_DATES.map((d) => ({
-                    value: String(d),
-                    label: String(d),
-                  }))}
-                  value={r.dates.map(String)}
-                  onChange={(dates) =>
-                    set({ dates: dates.map(Number).sort((a, b) => a - b) })
-                  }
-                  required
-                  maxVisibleChips={6}
-                  name="repeat-dates"
-                />
-              )}
-              {r.frequency === "custom" && (
-                <div className={styles.stack}>
-                  <span className={styles.fieldLabel}>{T.repeat.specific}</span>
-                  {r.specificDates.map((d, i) => (
-                    <div key={i} className={styles.dateRow}>
-                      <DateTimePicker
-                        value={d}
-                        onChange={(v) =>
-                          set({
-                            specificDates: r.specificDates.map((x, j) =>
-                              j === i ? v : x,
-                            ),
-                          })
-                        }
-                        min="now"
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={<Trash2 size={15} />}
-                        aria-label={T.repeat.removeDate}
-                        onClick={() =>
-                          set({
-                            specificDates: r.specificDates.filter(
-                              (_, j) => j !== i,
-                            ),
-                          })
-                        }
-                      />
-                    </div>
-                  ))}
-                  <div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      icon={<Plus size={14} />}
-                      onClick={() =>
-                        set({ specificDates: [...r.specificDates, ""] })
-                      }
-                    >
-                      {T.repeat.addDate}
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              <div className={styles.grid2}>
-                <div className={styles.stack}>
-                  <span className={styles.fieldLabel}>{T.repeat.ends}</span>
-                  <SegmentedControl
-                    ariaLabel={T.repeat.ends}
-                    fullWidth
-                    value={r.end}
-                    onChange={(end) => set({ end })}
-                    options={ENDS.map((x) => ({
-                      value: x,
-                      label: T.repeat.endOptions[x],
-                    }))}
-                  />
-                </div>
-                {r.end === "after" && (
-                  <TextField
-                    type="number"
-                    label={T.repeat.occurrences}
-                    value={String(r.occurrences)}
-                    onChange={(v) => set({ occurrences: Number(v) })}
-                    name="repeat-occurrences"
-                  />
-                )}
-                {r.end === "on" && (
-                  <DateTimePicker
-                    label={T.repeat.endDate}
-                    value={r.endDate}
-                    onChange={(endDate) => set({ endDate })}
-                    min="now"
-                  />
-                )}
-              </div>
+              <RepeatPicks {...part} />
+              <RepeatEnds {...part} />
+              <RepeatSummary repeat={r} />
             </>
           }
         />

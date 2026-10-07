@@ -1,0 +1,167 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-700;
+}
+
+.required {
+  color: t.$danger;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// Calendar-like grid: equal columns (e.g. 7 for dates 1–31).
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  max-width: calc(var(--columns) * 44px);
+}
+
+.pill {
+  min-width: 44px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid t.$gray-300;
+  border-radius: 999px;
+  background: t.$white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-600;
+  cursor: pointer;
+  transition:
+    border-color t.$transition,
+    background t.$transition,
+    color t.$transition;
+
+  .grid & {
+    min-width: 0;
+    padding: 0;
+  }
+
+  &:hover {
+    border-color: t.$gray-400;
+  }
+  &[aria-pressed="true"] {
+    border-color: t.$brand;
+    background: t.$brand;
+    color: t.$white;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 1px;
+  }
+}
+
+// Equal round pills (days, dates): circles that hold one or two characters.
+.round .pill {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  justify-self: center;
+}
+
+// Smaller pills for dense grids (dates 1–31, months).
+.sm {
+  gap: 4px;
+
+  &.grid {
+    max-width: calc(var(--columns) * 40px);
+  }
+  .pill {
+    height: 28px;
+    font-size: 12px;
+  }
+  &.grid .pill {
+    min-width: 0;
+  }
+  &.round .pill {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+  }
+  &.grid:not(.round) {
+    max-width: calc(var(--columns) * 56px);
+  }
+}
+
+// Tiles: cells stretch to fill the row (no max width), rounded squares.
+.tiles.grid,
+.strip.grid {
+  max-width: none;
+
+  @include t.below-sm {
+    grid-template-columns: repeat(var(--columns-sm), minmax(0, 1fr));
+  }
+}
+
+.tiles {
+  gap: 6px;
+
+  .pill {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+  }
+}
+
+// Strip: one joined bar; segments share borders, the ends are rounded.
+.strip {
+  gap: 0;
+
+  .pill {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0;
+    border-radius: 0;
+    margin-left: -1px;
+
+    &:first-child {
+      margin-left: 0;
+      border-radius: 8px 0 0 8px;
+    }
+    &:last-child {
+      border-radius: 0 8px 8px 0;
+    }
+    &:hover,
+    &[aria-pressed="true"] {
+      z-index: 1;
+    }
+  }
+
+  // On phones the strip wraps into rows: separate rounded segments instead.
+  @include t.below-sm {
+    gap: 4px;
+
+    .pill,
+    .pill:first-child,
+    .pill:last-child {
+      margin-left: 0;
+      border-radius: 8px;
+    }
+  }
+}
+
+.error {
+  font-size: 12px;
+  color: t.$danger;
+}

@@ -61,13 +61,15 @@ export const DEFAULT_REPEAT: CampaignDraftRepeat = {
   enabled: false,
   frequency: "daily",
   intervalType: "every",
-  intervalValue: 2,
+  // 0 = not set: only "Every N" uses it.
+  intervalValue: 0,
   days: [],
   dates: [],
   months: [],
   specificDates: [],
   end: "never",
-  occurrences: 2,
+  // 0 = not set: only "Ends after" uses it.
+  occurrences: 0,
   endDate: "",
 };
 
@@ -524,22 +526,38 @@ export const campaignDraftSlice = createSlice({
     },
 
     /* ---------- repeat ---------- */
+    /**
+     * Each switch starts its part over, so nothing from the old choice stays in Redux:
+     * another frequency → interval + picks reset; another interval → N reset; another end → its value reset.
+     * Values sent in the same action are kept. Switching off resets everything.
+     */
     repeatChanged(state, action: PayloadAction<Partial<CampaignDraftRepeat>>) {
-      const next = { ...state.repeat, ...action.payload };
-      // Another frequency starts from empty picks (days / dates / months / dates belong to the old one).
-      if (
-        action.payload.frequency &&
-        action.payload.frequency !== state.repeat.frequency
-      ) {
-        Object.assign(next, {
-          days: [],
-          dates: [],
-          months: [],
-          specificDates: [],
-        });
+      const p = action.payload;
+      const prev = state.repeat;
+      const D = DEFAULT_REPEAT;
+      if (p.enabled === false) {
+        state.repeat = { ...D };
+        return;
       }
-      state.repeat =
-        action.payload.enabled === false ? { ...DEFAULT_REPEAT } : next;
+      const freq = !!p.frequency && p.frequency !== prev.frequency;
+      const interval =
+        freq || (!!p.intervalType && p.intervalType !== prev.intervalType);
+      const end = !!p.end && p.end !== prev.end;
+      state.repeat = {
+        ...prev,
+        ...(freq
+          ? {
+              intervalType: D.intervalType,
+              days: [],
+              dates: [],
+              months: [],
+              specificDates: [],
+            }
+          : {}),
+        ...(interval ? { intervalValue: D.intervalValue } : {}),
+        ...(end ? { occurrences: D.occurrences, endDate: D.endDate } : {}),
+        ...p,
+      };
     },
 
     scheduleChanged(
