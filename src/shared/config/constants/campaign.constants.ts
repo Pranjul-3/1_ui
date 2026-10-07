@@ -405,6 +405,33 @@ export const CAMPAIGN_EDITOR_TEXT = {
   launchTitle: "Launch campaign?",
   launchMessage: (title: string) => `"${title}" will start sending right away.`,
   confirmLaunch: "Launch",
+  // Test campaign (warcs CampaignTestModal)
+  test: {
+    button: "Test",
+    needs: "Check the name, finish Sender details and choose a template first.",
+    title: "Test campaign",
+    subtitle: "Send this campaign to a few numbers first. It is saved before the test is sent.",
+    numbers: "Test numbers",
+    numbersHint: (max: number) => `Up to ${max} numbers, with the country code (e.g. 919876543210).`,
+    numberPlaceholder: (n: number) => `Phone number ${n}`,
+    addNumber: "Add number",
+    removeNumber: (n: number) => `Remove number ${n}`,
+    maxNumbers: (max: number) => `You can test with up to ${max} numbers.`,
+    keepOne: "Keep at least one number.",
+    values: "Variable values",
+    valuesHint: "Values used for this test only. Fixed text from Variable mapping is filled in.",
+    valuePlaceholder: (name: string) => `Value for ${name}`,
+    noVariables: "This template has no variables.",
+    send: "Send test",
+    sent: "Test campaign sent.",
+    failed: "Could not send the test campaign.",
+    issues: {
+      numbersRequired: "Enter at least one test number.",
+      numberInvalid: (n: string) => `"${n}" is not a valid number: use 8–15 digits with the country code.`,
+      valueRequired: (name: string) => `Enter a value for ${name}.`,
+    },
+  },
+
   // Scheduled start: the same action, worded as scheduling.
   scheduleAction: "Schedule",
   scheduleTitle: "Schedule campaign?",

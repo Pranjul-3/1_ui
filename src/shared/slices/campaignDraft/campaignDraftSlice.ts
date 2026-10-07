@@ -103,6 +103,7 @@ export const createInitialCampaignDraft = (
   settings: DEFAULT_SETTINGS,
   batching: DEFAULT_BATCHING,
   repeat: DEFAULT_REPEAT,
+  test: { numbers: [""], values: {} },
   schedule: { startNow: true, time: "" },
 });
 
@@ -145,6 +146,20 @@ function syncRecipientMapping(state: CampaignDraftState) {
 const fileById = (state: CampaignDraftState, id: string) =>
   state.files.find((f) => f.id === id);
 
+/**
+ * The one way to set (or clear) the template: everything tied to its variables starts over —
+ * the variable mapping, the URL shortener (its chosen variables) and the test values.
+ */
+function setTemplate(
+  state: CampaignDraftState,
+  template: CampaignDraftState["template"],
+) {
+  state.template = template;
+  state.variables = template.slots.map(emptyVariable);
+  state.settings.shortener = DEFAULT_SETTINGS.shortener;
+  state.test.values = {};
+}
+
 export const campaignDraftSlice = createSlice({
   name: "campaignDraft",
   initialState: createInitialCampaignDraft(),
@@ -170,12 +185,14 @@ export const campaignDraftSlice = createSlice({
      * Another channel (warcs useChannelSwitchReset): sender, template and variables belong to the old one;
      * uploaded files stay, and are counted again for the new channel (processing takes the channel id).
      */
+    /** Another channel: sender, template (and all it drives) and every additional setting start over. */
     channelChosen(state, action: PayloadAction<CampaignChannelKey>) {
       if (state.channel === action.payload) return;
       state.channel = action.payload;
       state.sender = emptySender;
-      state.template = emptyTemplate;
-      state.variables = [];
+      setTemplate(state, emptyTemplate);
+      // Settings differ per channel (e.g. message expiry is RCS only): nothing carries over.
+      state.settings = DEFAULT_SETTINGS;
       state.counts = null;
     },
     /** Changing the WABA / profile / message type drops the template (its list depends on them). */
@@ -186,10 +203,7 @@ export const campaignDraftSlice = createSlice({
         next.profileName !== state.sender.profileName ||
         next.messageTypeId !== state.sender.messageTypeId;
       state.sender = next;
-      if (keyChanged) {
-        state.template = emptyTemplate;
-        state.variables = [];
-      }
+      if (keyChanged) setTemplate(state, emptyTemplate);
     },
 
     templateChosen(
@@ -200,12 +214,10 @@ export const campaignDraftSlice = createSlice({
         slots: CampaignVariableSlot[];
       }>,
     ) {
-      state.template = action.payload;
-      state.variables = action.payload.slots.map(emptyVariable);
+      setTemplate(state, action.payload);
     },
     templateCleared(state) {
-      state.template = emptyTemplate;
-      state.variables = [];
+      setTemplate(state, emptyTemplate);
     },
     /** A variable holds only the value of its mode: a column, or fixed text / URL (switching mode clears the other). */
     variableChanged(
@@ -563,6 +575,17 @@ export const campaignDraftSlice = createSlice({
         state.repeat.specificDates = [...p.specificDates].sort((a, b) =>
           !a ? 1 : !b ? -1 : a.localeCompare(b),
         );
+    },
+
+    /* ---------- test campaign ---------- */
+    testNumbersChanged(state, action: PayloadAction<string[]>) {
+      state.test.numbers = action.payload;
+    },
+    testValueChanged(
+      state,
+      action: PayloadAction<{ index: number; value: string }>,
+    ) {
+      state.test.values[action.payload.index] = action.payload.value;
     },
 
     scheduleChanged(

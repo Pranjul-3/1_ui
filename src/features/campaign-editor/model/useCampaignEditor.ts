@@ -9,6 +9,7 @@ import {
   useCheckCampaignName,
   useSaveCampaign,
   useScheduleCampaign,
+  useSendTestCampaign,
 } from "@/shared/api/campaign";
 import { CURRENT_TUC_ID, getUpdateBy } from "@/shared/config/session";
 import {
@@ -26,6 +27,8 @@ import {
   defaultCampaignTitle,
   draftFromDetail,
   isTitleConfirmed,
+  testIssues,
+  testPayloadOf,
   validateCampaign,
   type CampaignSection,
 } from "@/entities/campaign";
@@ -68,6 +71,9 @@ export function useCampaignEditor(
   const checkName = useCheckCampaignName();
   const save = useSaveCampaign();
   const schedule = useScheduleCampaign();
+  const sendTestRequest = useSendTestCampaign();
+  // Which dialog is open is view-only, so local.
+  const [testOpen, setTestOpen] = useState(false);
   const [nameStatus, setNameStatus] = useState<NameStatus>("idle");
   const [confirmLaunch, setConfirmLaunch] = useState(false);
   // Which sections are open: the user toggles them; Launch opens the first one with a problem.
@@ -201,6 +207,42 @@ export function useCampaignEditor(
     return false;
   };
 
+  /**
+   * Test campaign (warcs use-campaign-test-flow): check the numbers and values, save the campaign with
+   * its test settings, then send it to the test numbers. One problem at a time, as a toast.
+   */
+  const sendTest = async () => {
+    const issue = testIssues(draft)[0];
+    if (issue) {
+      toast.error(
+        issue.key === "numbersRequired"
+          ? T.test.issues.numbersRequired
+          : issue.key === "numberInvalid"
+            ? T.test.issues.numberInvalid(issue.number)
+            : T.test.issues.valueRequired(issue.name),
+      );
+      return;
+    }
+    if (!draft.campaignId || sender.channelId === undefined) return;
+    const ctx = {
+      channelId: sender.channelId,
+      tucId: CURRENT_TUC_ID,
+      updateBy: getUpdateBy(),
+    };
+    try {
+      await save.mutateAsync(buildCampaignUpdateRequest(draft, ctx, true));
+      await sendTestRequest.mutateAsync({
+        tucId: CURRENT_TUC_ID,
+        campaignId: draft.campaignId,
+        body: testPayloadOf(draft),
+      });
+      toast.success(T.test.sent);
+      setTestOpen(false);
+    } catch (error) {
+      toast.error(isApiError(error) ? error.message : T.test.failed);
+    }
+  };
+
   const requestLaunch = () => {
     if (checkBeforeSend()) setConfirmLaunch(true);
   };
@@ -228,6 +270,16 @@ export function useCampaignEditor(
     setSectionOpen,
     canSaveDraft: isTitleConfirmed(draft) && sender.channelId !== undefined,
     isSaving: save.isPending || schedule.isPending,
+    /** Test needs a saved name, a ready sender and a template (from Redux). */
+    canTest:
+      isTitleConfirmed(draft) &&
+      sender.channelId !== undefined &&
+      !!draft.template.id,
+    testOpen,
+    openTest: () => setTestOpen(true),
+    closeTest: () => setTestOpen(false),
+    sendTest,
+    isTesting: sendTestRequest.isPending,
     saveDraft: () => void send(false),
     requestLaunch,
     confirmLaunch,

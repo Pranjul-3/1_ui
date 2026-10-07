@@ -1,5 +1,12 @@
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
-import { apiEndpointKey, apiQueryKey, callEndpoint, skipToken, useApiQuery, type ApiError } from "../core";
+import {
+  apiEndpointKey,
+  apiQueryKey,
+  callEndpoint,
+  skipToken,
+  useApiQuery,
+  type ApiError,
+} from "../core";
 import {
   CAMPAIGN_BY_ID_ENDPOINT,
   CAMPAIGN_CLONE_ENDPOINT,
@@ -13,6 +20,7 @@ import {
   CAMPAIGN_NAME_CHECK_ENDPOINT,
   CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
   CAMPAIGN_SCHEDULE_ENDPOINT,
+  CAMPAIGN_TEST_ENDPOINT,
   CAMPAIGN_UPDATE_ENDPOINT,
   CAMPAIGN_WA_TEMPLATES_ENDPOINT,
   PHONEBOOK_GROUP_COUNT_ENDPOINT,
@@ -34,30 +42,55 @@ import type {
   CampaignProcessingRequest,
   CampaignProcessingResponse,
   CampaignUpdateRequest,
+  CampaignTestPayload,
 } from "./campaign.types";
 
 export const CAMPAIGN_STATUS_ALL = "All";
 
-export const useCampaignList = (tucId: number) => useApiQuery(CAMPAIGN_LIST_ENDPOINT, { tucId, status: CAMPAIGN_STATUS_ALL });
+export const useCampaignList = (tucId: number) =>
+  useApiQuery(CAMPAIGN_LIST_ENDPOINT, { tucId, status: CAMPAIGN_STATUS_ALL });
 
-export const useCampaignDetail = (id: string | null) => useApiQuery(CAMPAIGN_BY_ID_ENDPOINT, id ? { id } : skipToken, { staleTime: 0 });
+export const useCampaignDetail = (id: string | null) =>
+  useApiQuery(CAMPAIGN_BY_ID_ENDPOINT, id ? { id } : skipToken, {
+    staleTime: 0,
+  });
 
-export const useWaCampaignTemplates = (wabaId: string | null, channelId: number | undefined) =>
-  useApiQuery(CAMPAIGN_WA_TEMPLATES_ENDPOINT, wabaId && channelId ? { wabaId, channelId } : skipToken);
+export const useWaCampaignTemplates = (
+  wabaId: string | null,
+  channelId: number | undefined,
+) =>
+  useApiQuery(
+    CAMPAIGN_WA_TEMPLATES_ENDPOINT,
+    wabaId && channelId ? { wabaId, channelId } : skipToken,
+  );
 
-export const useRcsCampaignTemplates = (tucId: number, profile: string | null, messageType: string | undefined) =>
-  useApiQuery(CAMPAIGN_RCS_TEMPLATES_ENDPOINT, profile && messageType ? { tucId, profile, messageType } : skipToken);
+export const useRcsCampaignTemplates = (
+  tucId: number,
+  profile: string | null,
+  messageType: string | undefined,
+) =>
+  useApiQuery(
+    CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
+    profile && messageType ? { tucId, profile, messageType } : skipToken,
+  );
 
 /** Refreshes the campaign list after a change. */
 function useRefreshList() {
   const client = useQueryClient();
-  return () => void client.invalidateQueries({ queryKey: apiEndpointKey(CAMPAIGN_LIST_ENDPOINT) });
+  return () =>
+    void client.invalidateQueries({
+      queryKey: apiEndpointKey(CAMPAIGN_LIST_ENDPOINT),
+    });
 }
 
 /** A free name creates the campaign ("Created") on the backend, so the list is refreshed too. */
 export function useCheckCampaignName() {
   const refresh = useRefreshList();
-  return useMutation<CampaignNameCheckResponse, ApiError, CampaignNameCheckRequest>({
+  return useMutation<
+    CampaignNameCheckResponse,
+    ApiError,
+    CampaignNameCheckRequest
+  >({
     mutationFn: (body) => callEndpoint(CAMPAIGN_NAME_CHECK_ENDPOINT, { body }),
     onSuccess: (response) => {
       if (!response.already_exists) refresh();
@@ -81,8 +114,21 @@ export function useSaveCampaign() {
 export function useScheduleCampaign() {
   const refresh = useRefreshList();
   return useMutation<CampaignMessageResponse, ApiError, CampaignActionParams>({
-    mutationFn: (params) => callEndpoint(CAMPAIGN_SCHEDULE_ENDPOINT, { params }),
+    mutationFn: (params) =>
+      callEndpoint(CAMPAIGN_SCHEDULE_ENDPOINT, { params }),
     onSuccess: refresh,
+  });
+}
+
+/** Test campaign: POST campaign/test/{tucId}/{campaignId} (after saving the campaign with its test settings). */
+export function useSendTestCampaign() {
+  return useMutation<
+    CampaignMessageResponse,
+    ApiError,
+    CampaignActionParams & { body: CampaignTestPayload }
+  >({
+    mutationFn: ({ body, ...params }) =>
+      callEndpoint(CAMPAIGN_TEST_ENDPOINT, { params, body }),
   });
 }
 
@@ -105,36 +151,56 @@ export function useCloneCampaign() {
 /* ---------- files ---------- */
 
 export const useUploadCampaignFile = () =>
-  useMutation<CampaignFileUploadResponse, ApiError, { params: CampaignFileParams; file: File }>({
+  useMutation<
+    CampaignFileUploadResponse,
+    ApiError,
+    { params: CampaignFileParams; file: File }
+  >({
     mutationFn: ({ params, file }) =>
-      callEndpoint(CAMPAIGN_FILE_UPLOAD_ENDPOINT, { params, body: file, headers: { "Content-Type": "application/octet-stream" } }),
+      callEndpoint(CAMPAIGN_FILE_UPLOAD_ENDPOINT, {
+        params,
+        body: file,
+        headers: { "Content-Type": "application/octet-stream" },
+      }),
   });
 
 export const useSetPrimaryCampaignFile = () =>
   useMutation<CampaignMessageResponse, ApiError, CampaignFileRef>({
-    mutationFn: (params) => callEndpoint(CAMPAIGN_FILE_PRIMARY_ENDPOINT, { params }),
+    mutationFn: (params) =>
+      callEndpoint(CAMPAIGN_FILE_PRIMARY_ENDPOINT, { params }),
   });
 
 export const useRemoveCampaignFile = () =>
-  useMutation<CampaignMessageResponse, ApiError, CampaignFileRef & { fileType: CampaignFileType }>({
-    mutationFn: (params) => callEndpoint(CAMPAIGN_FILE_REMOVE_ENDPOINT, { params }),
+  useMutation<
+    CampaignMessageResponse,
+    ApiError,
+    CampaignFileRef & { fileType: CampaignFileType }
+  >({
+    mutationFn: (params) =>
+      callEndpoint(CAMPAIGN_FILE_REMOVE_ENDPOINT, { params }),
   });
 
 export const useProcessCampaignFiles = () =>
   useMutation<CampaignProcessingResponse, ApiError, CampaignProcessingRequest>({
-    mutationFn: (body) => callEndpoint(CAMPAIGN_FILE_PROCESS_ENDPOINT, { body }),
+    mutationFn: (body) =>
+      callEndpoint(CAMPAIGN_FILE_PROCESS_ENDPOINT, { body }),
   });
 
 /* ---------- phonebook ---------- */
 
-export const usePhonebookGroups = (tucId: number, enabled: boolean) => useApiQuery(PHONEBOOK_GROUPS_ENDPOINT, enabled ? { tucId } : skipToken);
+export const usePhonebookGroups = (tucId: number, enabled: boolean) =>
+  useApiQuery(PHONEBOOK_GROUPS_ENDPOINT, enabled ? { tucId } : skipToken);
 
 /** Total contacts of the chosen groups (one GET getCount/{id} per group, like warcs). */
 export function usePhonebookCount(groupIds: number[]) {
   const results = useQueries({
     queries: groupIds.map((groupId) => ({
       queryKey: apiQueryKey(PHONEBOOK_GROUP_COUNT_ENDPOINT, { groupId }),
-      queryFn: ({ signal }: { signal: AbortSignal }) => callEndpoint(PHONEBOOK_GROUP_COUNT_ENDPOINT, { params: { groupId }, signal }),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        callEndpoint(PHONEBOOK_GROUP_COUNT_ENDPOINT, {
+          params: { groupId },
+          signal,
+        }),
     })),
   });
   return {
@@ -146,5 +212,6 @@ export function usePhonebookCount(groupIds: number[]) {
 /** Media for a variable: the returned URL becomes the variable's value. */
 export const useUploadCampaignMedia = () =>
   useMutation<CampaignMediaUploadResponse, ApiError, CampaignMediaUploadBody>({
-    mutationFn: (body) => callEndpoint(CAMPAIGN_MEDIA_UPLOAD_ENDPOINT, { body }),
+    mutationFn: (body) =>
+      callEndpoint(CAMPAIGN_MEDIA_UPLOAD_ENDPOINT, { body }),
   });

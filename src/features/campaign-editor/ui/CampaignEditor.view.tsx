@@ -1,4 +1,10 @@
-import { ArrowLeft, CalendarClock, Rocket, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  FlaskConical,
+  Rocket,
+  Save,
+} from "lucide-react";
 import { isScheduledStart } from "@/entities/campaign";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import {
@@ -11,6 +17,7 @@ import {
   type CampaignEditorTarget,
 } from "../model/useCampaignEditor";
 import { CampaignTemplatePreview } from "./CampaignTemplatePreview";
+import { TestCampaignModal } from "./test/TestCampaignModal";
 import { BatchingSection } from "./sections/BatchingSection";
 import { DetailsSection } from "./sections/DetailsSection";
 import { RepeatSection } from "./sections/RepeatSection";
@@ -73,13 +80,15 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
 
       <footer className={styles.actions}>
         <div className={styles.footer}>
+          {/* Test campaign (warcs): send to a few numbers first. Back (←) in the title bar leaves the page. */}
           <Button
             variant="outline"
-            onClick={onClose}
-            disabled={e.isSaving}
-            disabledReason={T.saving}
+            icon={<FlaskConical size={16} />}
+            onClick={e.openTest}
+            disabled={!e.canTest || e.isLoading || e.isSaving}
+            disabledReason={e.isSaving ? T.saving : T.test.needs}
           >
-            {T.cancel}
+            {T.test.button}
           </Button>
           <Button
             variant="outline"
@@ -103,6 +112,8 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
           </Button>
         </div>
       </footer>
+
+      <TestCampaignModal editor={e} />
 
       <ConfirmationModal
         isOpen={e.confirmLaunch}

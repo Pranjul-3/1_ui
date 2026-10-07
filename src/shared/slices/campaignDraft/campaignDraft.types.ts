@@ -149,6 +149,13 @@ export interface CampaignDraftRepeat {
   endDate: string;
 }
 
+/** Test campaign (warcs CampaignTestModal): up to 5 numbers and a value for each template variable. */
+export interface CampaignDraftTest {
+  numbers: string[];
+  /** Typed value per template slot index (prefilled from Fixed text when not typed). */
+  values: Record<number, string>;
+}
+
 export interface CampaignDraftSchedule {
   startNow: boolean;
   /** Browser-local "yyyy-MM-dd HH:mm:ss" when not starting now. */
@@ -188,5 +195,6 @@ export interface CampaignDraftState {
   settings: CampaignDraftSettings;
   batching: CampaignDraftBatching;
   repeat: CampaignDraftRepeat;
+  test: CampaignDraftTest;
   schedule: CampaignDraftSchedule;
 }

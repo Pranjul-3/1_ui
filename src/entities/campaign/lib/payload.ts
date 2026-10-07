@@ -17,6 +17,7 @@ import { batchesPayload, manualStartOf } from "./batches";
 import { recurrencePayload } from "./repeat";
 import { canRepeat, primaryFile, START_NOW_DELAY_MS } from "./rules";
 import { settingsPayload } from "./settings";
+import { testPayloadOf } from "./test";
 
 // Redux draft → the exact request warcs sends (features/campaign/lib/payloadCreator + updateCampaign).
 
@@ -202,6 +203,8 @@ function scheduleOf(draft: CampaignDraftState, now: Date): CampaignSchedule {
 export function buildCampaignPayload(
   draft: CampaignDraftState,
   ctx: CampaignRequestContext,
+  /** Test campaign: send the test numbers and values with the save (warcs). */
+  withTest = false,
 ): CampaignPayload {
   const now = ctx.now ?? new Date();
   return {
@@ -220,7 +223,9 @@ export function buildCampaignPayload(
     campaign_schedule: scheduleOf(draft, now),
     settings: settingsPayload(draft),
     preview: { enabled: false },
-    test: { enabled: false, numbers: [], variables: [] },
+    test: withTest
+      ? { enabled: true, ...testPayloadOf(draft) }
+      : { enabled: false, numbers: [], variables: [] },
   };
 }
 
@@ -228,10 +233,11 @@ export function buildCampaignPayload(
 export function buildCampaignUpdateRequest(
   draft: CampaignDraftState,
   ctx: CampaignRequestContext,
+  withTest = false,
 ): CampaignUpdateRequest {
   const now = (ctx.now ?? new Date()).toISOString();
   return {
-    ...buildCampaignPayload(draft, ctx),
+    ...buildCampaignPayload(draft, ctx, withTest),
     campaign_status: "Draft",
     updated_on: now,
     created_on: now,

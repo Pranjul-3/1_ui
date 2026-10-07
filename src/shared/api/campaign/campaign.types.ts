@@ -22,7 +22,9 @@ export interface CampaignVariableValue {
   primary_file_index: number;
 }
 
-export type CampaignVariable = CampaignVariableSlot & { value?: CampaignVariableValue };
+export type CampaignVariable = CampaignVariableSlot & {
+  value?: CampaignVariableValue;
+};
 
 /* ---------- recipients ---------- */
 
@@ -105,7 +107,11 @@ export interface CampaignRecurrence {
     months_of_year: string[];
     specific_dates: string[];
   };
-  end_condition: { end_type: string; occurrence_count: number; end_date: string | null };
+  end_condition: {
+    end_type: string;
+    occurrence_count: number;
+    end_date: string | null;
+  };
 }
 
 export interface CampaignSchedule {
@@ -123,11 +129,21 @@ export interface CampaignPayload {
   title: string;
   sender: CampaignSender;
   recipients: CampaignRecipients;
-  template: { template_id: string; template_name: string; channel: string; variables: CampaignVariable[] };
+  template: {
+    template_id: string;
+    template_name: string;
+    channel: string;
+    variables: CampaignVariable[];
+  };
   batches: CampaignBatch[];
   campaign_schedule: CampaignSchedule;
   settings: {
-    url_shortener: { enabled: boolean; domain: string; track_location: boolean; place_holders: string[] };
+    url_shortener: {
+      enabled: boolean;
+      domain: string;
+      track_location: boolean;
+      place_holders: string[];
+    };
     expiry: { enabled: boolean; ttl: string; expireTime: string };
   };
   preview: { enabled: boolean };
@@ -146,7 +162,12 @@ export interface CampaignUpdateRequest extends CampaignPayload {
 
 export interface CampaignProcessingFile {
   campaign_id: string;
-  file_details: Array<{ fileName: string; totalCount: number; validCount: number; excludeCount: number }>;
+  file_details: Array<{
+    fileName: string;
+    totalCount: number;
+    validCount: number;
+    excludeCount: number;
+  }>;
 }
 
 /** GET campaigns/{id} and every row of GET campaigns/{tucId}/{status}. */
@@ -160,10 +181,19 @@ export interface CampaignDetail {
   tuc_id: number;
   sender: CampaignSender;
   recipients: CampaignRecipients;
-  template: { template_id?: string; template_name?: string; channel?: string; variables?: CampaignVariable[] };
+  template: {
+    template_id?: string;
+    template_name?: string;
+    channel?: string;
+    variables?: CampaignVariable[];
+  };
   batches?: CampaignBatch[];
   campaign_schedule?: CampaignSchedule;
-  settings?: { remove_duplicates?: boolean; url_shortener?: CampaignPayload["settings"]["url_shortener"] | null; expiry?: CampaignPayload["settings"]["expiry"] | null };
+  settings?: {
+    remove_duplicates?: boolean;
+    url_shortener?: CampaignPayload["settings"]["url_shortener"] | null;
+    expiry?: CampaignPayload["settings"]["expiry"] | null;
+  };
   processing_files?: CampaignProcessingFile[];
   failure_reason?: string;
 }
@@ -192,6 +222,12 @@ export interface CampaignCloneParams {
   newId: string;
 }
 
+/** POST campaign/test/{tucId}/{campaignId} body (warcs use-campaign-test-flow). */
+export interface CampaignTestPayload {
+  numbers: string[];
+  variables: CampaignVariable[];
+}
+
 export interface CampaignActionParams {
   tucId: number;
   campaignId: string;
@@ -217,7 +253,15 @@ export interface CampaignFileParams {
 }
 
 /** POST file/upload: keyed by file name; `topLines[0]` is the header row. */
-export type CampaignFileUploadResponse = Record<string, { status: "success" | "failed"; filePath: string; topLines: string[]; totalLines: number }>;
+export type CampaignFileUploadResponse = Record<
+  string,
+  {
+    status: "success" | "failed";
+    filePath: string;
+    topLines: string[];
+    totalLines: number;
+  }
+>;
 
 export interface CampaignFileRef {
   tucId: number;
@@ -228,7 +272,11 @@ export interface CampaignFileRef {
 export interface CampaignProcessingRequest {
   tuc_id: number;
   campaign_uuid: string;
-  recipient_mapping: Array<{ file_name: string; recipient_header_name: string; recipient_header_number: number }>;
+  recipient_mapping: Array<{
+    file_name: string;
+    recipient_header_name: string;
+    recipient_header_number: number;
+  }>;
   options: { exclude_duplicates: boolean; exclude_invalid_numbers: boolean };
   channel_id: number;
 }

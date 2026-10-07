@@ -99,6 +99,7 @@ export const MOCK_WA_TEXT = {
 
 /** Dummy campaign backend: seed campaigns, templates and answers. */
 export const MOCK_CAMPAIGN_TEXT = {
+  testSent: (n: number) => `Test sent to ${n} ${n === 1 ? "number" : "numbers"}.`,
   seed: {
     welcome: "Welcome offer – October",
     reminder: "Payment reminder",

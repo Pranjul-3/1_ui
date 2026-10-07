@@ -1,0 +1,112 @@
+@use "@/shared/styles/tokens" as t;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$gray-800;
+}
+
+.required {
+  color: t.$danger;
+}
+
+.count {
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// (n) | number | remove
+.row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+}
+
+.no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(t.$brand, 0.1);
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$brand;
+}
+
+.remove {
+  color: t.$gray-400;
+
+  &:hover:not(:disabled) {
+    color: t.$danger;
+  }
+}
+
+// Scrolls when a template has many variables.
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  padding-right: 2px;
+  overflow-y: auto;
+}
+
+// {{1}} | value
+.valueRow {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+
+  @include t.below-sm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.token {
+  overflow: hidden;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: t.$gray-100;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: t.$gray-700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  justify-self: start;
+  max-width: 100%;
+}
