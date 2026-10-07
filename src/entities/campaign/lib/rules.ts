@@ -37,6 +37,11 @@ export const isTitleConfirmed = (
 ) => !!draft.campaignId && draft.checkedTitle === draft.title.trim();
 
 /** Recipients the campaign sends to: processed valid numbers, or the phonebook total. */
+/** Repeat needs a scheduled start: not "Send immediately" (Set batches always schedule the start). */
+export const canRepeat = (
+  draft: Pick<CampaignDraftState, "schedule" | "batching">,
+) => draft.batching.method === "manual" || !draft.schedule.startNow;
+
 export const recipientCountOf = (
   draft: Pick<CampaignDraftState, "method" | "phonebook" | "counts">,
 ) =>

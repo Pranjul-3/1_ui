@@ -292,6 +292,7 @@ export const CAMPAIGN_EDITOR_TEXT = {
   repeat: {
     toggle: "Repeat this campaign",
     toggleHint: "Send it again on a schedule after the first run.",
+    needsSchedule: "Repeat needs a scheduled start: choose \"Schedule for later\" in Schedule.",
     frequency: "Repeats",
     frequencies: { daily: "Daily", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly", custom: "Custom dates" },
     interval: "Every",
@@ -344,6 +345,18 @@ export const CAMPAIGN_EDITOR_TEXT = {
   sendNow: "Send immediately",
   sendLater: "Schedule for later",
   scheduleAt: "Send at",
+  schedule: {
+    nowHint: "Starts as soon as you launch it.",
+    laterHint: "Starts at the date and time you pick.",
+    quick: "Quick picks",
+    inHour: "In 1 hour",
+    tomorrow: "Tomorrow 9:00",
+    nextMonday: "Next Monday 9:00",
+    summaryNow: "Starts right after you launch",
+    summaryAt: (when: string, inTime: string) => `Starts ${when} · in ${inTime}`,
+    summaryPick: "Pick a date and time to see when it starts.",
+    summaryPast: "That time has passed: pick a time in the future.",
+  },
 
   // included files (strip + summary)
   includedFiles: "Included files",

@@ -15,7 +15,7 @@ import type {
 import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
 import { batchesPayload, manualStartOf } from "./batches";
 import { recurrencePayload } from "./repeat";
-import { primaryFile, START_NOW_DELAY_MS } from "./rules";
+import { canRepeat, primaryFile, START_NOW_DELAY_MS } from "./rules";
 import { settingsPayload } from "./settings";
 
 // Redux draft → the exact request warcs sends (features/campaign/lib/payloadCreator + updateCampaign).
@@ -169,9 +169,10 @@ function scheduleOf(draft: CampaignDraftState, now: Date): CampaignSchedule {
   // The time is picked in the browser's own time; the backend gets UTC plus the browser's zone name.
   const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   // Repeat (warcs recurrence): only sent when switched on.
-  const repeat = draft.repeat.enabled
-    ? { is_recurring: true, recurrence: recurrencePayload(draft.repeat) }
-    : { is_recurring: false };
+  const repeat =
+    canRepeat(draft) && draft.repeat.enabled
+      ? { is_recurring: true, recurrence: recurrencePayload(draft.repeat) }
+      : { is_recurring: false };
   // Set batches: the schedule is the earliest batch time, never "now" (warcs).
   if (draft.batching.method === "manual") {
     const first = manualStartOf(draft);

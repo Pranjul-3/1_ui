@@ -1,6 +1,6 @@
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { SegmentedControl, TextField } from "@/shared/ui/reusablecomponent";
-import { REPEAT_FREQUENCIES } from "@/entities/campaign";
+import { REPEAT_FREQUENCIES, canRepeat } from "@/entities/campaign";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import { OptionRow } from "../parts/OptionRow";
 import {
@@ -28,7 +28,9 @@ export function RepeatSection({ editor: e }: { editor: CampaignEditorState }) {
     <EditorSection
       section="repeat"
       issues={e.issuesOf("repeat")}
-      locked={e.sectionsLocked}
+      // Repeat needs a scheduled start (from Redux): locked while the schedule is "Send immediately".
+      locked={e.sectionsLocked || !canRepeat(e.draft)}
+      lockedReason={e.sectionsLocked ? undefined : T.repeat.needsSchedule}
       open={e.isSectionOpen("repeat")}
       onOpenChange={(o) => e.setSectionOpen("repeat", o)}
     >

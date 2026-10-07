@@ -565,6 +565,9 @@ export const campaignDraftSlice = createSlice({
       action: PayloadAction<Partial<CampaignDraftSchedule>>,
     ) {
       state.schedule = { ...state.schedule, ...action.payload };
+      // Send immediately: no repeat (it needs a scheduled start), so nothing of it stays.
+      if (action.payload.startNow && state.batching.method !== "manual")
+        state.repeat = { ...DEFAULT_REPEAT };
     },
   },
   // Kept on the create / edit / clone pages (also across a refresh); cleared when the user leaves them.

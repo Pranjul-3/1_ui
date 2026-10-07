@@ -9,7 +9,7 @@ import {
 } from "./rules";
 import { batchingIssues, maxBatchesOf } from "./batches";
 import { repeatIssues } from "./repeat";
-import { recipientCountOf } from "./rules";
+import { canRepeat, recipientCountOf } from "./rules";
 import { settingsIssues } from "./settings";
 import { hasBadUrl, isVariableFilled, variableItems } from "./variables";
 
@@ -118,9 +118,10 @@ export function validateCampaign(
           : V.batching[key],
     ),
   );
-  repeatIssues(draft.repeat, now).forEach((key) =>
-    add("repeat", V.repeat[key]),
-  );
+  if (canRepeat(draft))
+    repeatIssues(draft.repeat, now).forEach((key) =>
+      add("repeat", V.repeat[key]),
+    );
 
   // Set batches decide the start themselves (the Schedule section is locked then).
   if (draft.batching.method !== "manual" && !draft.schedule.startNow) {
