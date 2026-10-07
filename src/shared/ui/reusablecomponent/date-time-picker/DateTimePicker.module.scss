@@ -132,10 +132,15 @@
   &[data-today] {
     box-shadow: inset 0 0 0 1px t.$brand-border;
   }
-  &[data-selected] {
+  // Selected wins over hover (hover alone is more specific), so the white date stays on brand orange.
+  &[data-selected],
+  &[data-selected]:hover:not(:disabled) {
     background: t.$brand;
     color: t.$white;
     font-weight: 600;
+  }
+  &[data-selected]:hover:not(:disabled) {
+    filter: brightness(0.92);
   }
   &:disabled {
     color: t.$gray-300;
