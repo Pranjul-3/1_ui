@@ -92,6 +92,26 @@ export const CAMPAIGN_TEST_ENDPOINT = defineEndpoint<
   path: ({ tucId, campaignId }) => `campaign/test/${tucId}/${campaignId}`,
 });
 
+/** GET campaign/{pause|resume|cancel|reschedule}/{tucId}/{campaignId} (warcs list actions). */
+const statusAction = (action: "pause" | "resume" | "cancel" | "reschedule") =>
+  defineEndpoint<CampaignMessageResponse, undefined, CampaignActionParams>({
+    key: `campaign-${action}`,
+    method: "GET",
+    path: ({ tucId, campaignId }) => `campaign/${action}/${tucId}/${campaignId}`,
+  });
+export const CAMPAIGN_PAUSE_ENDPOINT = statusAction("pause");
+export const CAMPAIGN_RESUME_ENDPOINT = statusAction("resume");
+export const CAMPAIGN_CANCEL_ENDPOINT = statusAction("cancel");
+/** Called instead of the schedule call when a rescheduled campaign is sent again. */
+export const CAMPAIGN_RESCHEDULE_ENDPOINT = statusAction("reschedule");
+
+/** DELETE campaign/stop/{tucId}/{campaignId}/{updateBy}: stops for good (no resume). */
+export const CAMPAIGN_STOP_ENDPOINT = defineEndpoint<CampaignMessageResponse, undefined, CampaignActionParams & { updateBy: string }>({
+  key: "campaignStop",
+  method: "DELETE",
+  path: ({ tucId, campaignId, updateBy }) => `campaign/stop/${tucId}/${campaignId}/${encodeURIComponent(updateBy)}`,
+});
+
 /** DELETE campaigns/delete */
 export const CAMPAIGN_DELETE_ENDPOINT = defineEndpoint<
   CampaignMessageResponse,

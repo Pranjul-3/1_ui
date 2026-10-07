@@ -1,8 +1,7 @@
 import { Braces, Smartphone } from "lucide-react";
-import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { campaignDraftActions as A, useToast } from "@/shared/slices";
-import { Chip, Dropdown } from "@/shared/ui/reusablecomponent";
+import { Chip, Dropdown, TEXT_MAX_CHARS } from "@/shared/ui/reusablecomponent";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import styles from "./Sender.module.scss";
 
@@ -60,7 +59,7 @@ export function useSenderFields(e: CampaignEditorState) {
 
   const first = isWa ? (
     <Dropdown
-      labelMaxChars={LABEL_MAX_CHARS}
+      labelMaxChars={TEXT_MAX_CHARS}
       label={T.waba}
       placeholder={T.wabaPlaceholder}
       options={s.wabaOptions}
@@ -75,7 +74,7 @@ export function useSenderFields(e: CampaignEditorState) {
     />
   ) : (
     <Dropdown
-      labelMaxChars={LABEL_MAX_CHARS}
+      labelMaxChars={TEXT_MAX_CHARS}
       label={T.senderProfile}
       placeholder={T.senderProfilePlaceholder}
       options={s.profileOptions}
@@ -92,7 +91,7 @@ export function useSenderFields(e: CampaignEditorState) {
 
   const second = isWa ? (
     <Dropdown
-      labelMaxChars={LABEL_MAX_CHARS}
+      labelMaxChars={TEXT_MAX_CHARS}
       label={T.phoneNumbers}
       multiple
       info={T.phoneNumbersHint}
@@ -107,7 +106,7 @@ export function useSenderFields(e: CampaignEditorState) {
     />
   ) : (
     <Dropdown
-      labelMaxChars={LABEL_MAX_CHARS}
+      labelMaxChars={TEXT_MAX_CHARS}
       label={T.messageType}
       placeholder={T.messageTypePlaceholder}
       options={s.messageTypeOptions}
@@ -129,7 +128,7 @@ export function useSenderFields(e: CampaignEditorState) {
 
   const template = (
     <Dropdown
-      labelMaxChars={LABEL_MAX_CHARS}
+      labelMaxChars={TEXT_MAX_CHARS}
       label={T.template}
       placeholder={T.templatePlaceholder}
       options={templateOptions}

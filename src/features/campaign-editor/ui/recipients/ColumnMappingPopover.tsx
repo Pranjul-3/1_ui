@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from "react";
-import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import { ArrowRight, Columns3, Lock, Phone, X } from "lucide-react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import {
@@ -11,10 +10,11 @@ import {
   Button,
   Dropdown,
   Popover,
+  TEXT_MAX_CHARS,
   Tooltip,
+  truncateText,
 } from "@/shared/ui/reusablecomponent";
 import { columnLabel, columnOptions } from "../../lib/columns";
-import { shortName } from "../../lib/fileName";
 import styles from "./Recipients.module.scss";
 
 const PANEL_MAX_HEIGHT = 380;
@@ -44,7 +44,7 @@ export function ColumnMappingPopover({
 
   return (
     <>
-      <Tooltip content={T.mapTitle(shortName(primary.name))} disabled={open}>
+      <Tooltip content={T.mapTitle(truncateText(primary.name))} disabled={open}>
         <Button
           ref={anchorRef}
           variant="outline"
@@ -72,7 +72,7 @@ export function ColumnMappingPopover({
         <div className={styles.mapPanelHead}>
           <span>
             <strong>{T.mapColumns}</strong>
-            <small>{T.mapTitle(shortName(primary.name))}</small>
+            <small>{T.mapTitle(truncateText(primary.name))}</small>
           </span>
           <Button
             variant="ghost"
@@ -92,7 +92,7 @@ export function ColumnMappingPopover({
                 data-locked={isRecipient || undefined}
               >
                 <Dropdown
-                  labelMaxChars={LABEL_MAX_CHARS}
+                  labelMaxChars={TEXT_MAX_CHARS}
                   placeholder={T.notMapped}
                   options={options}
                   value={

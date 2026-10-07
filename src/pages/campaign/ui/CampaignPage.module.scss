@@ -1,23 +1,455 @@
 @use "@/shared/styles/tokens" as t;
 
-.root {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-
-  small {
-    font-size: 11px;
-    color: t.$gray-500;
+// Status tone → colour (same families as the shared Chip).
+@mixin tone-colour($prop) {
+  &[data-tone="neutral"] {
+    #{$prop}: t.$gray-400;
+  }
+  &[data-tone="info"] {
+    #{$prop}: t.$info;
+  }
+  &[data-tone="success"] {
+    #{$prop}: t.$success;
+  }
+  &[data-tone="warning"] {
+    #{$prop}: t.$warning;
+  }
+  &[data-tone="danger"] {
+    #{$prop}: t.$danger;
+  }
+  &[data-tone="brand"] {
+    #{$prop}: t.$brand;
   }
 }
 
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ---------- the board: header bar + lines + footer, one card ---------- */
+.board {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+}
+
+// Status tabs on the left, search + channel on the right, one line (two on narrow screens).
+.boardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 0 12px;
+  border-bottom: 1px solid t.$gray-200;
+  background: t.$gray-50;
+}
+
+// Shared FilterTabs: takes the free width of the header bar.
+.tabs {
+  flex: 1 1 auto;
+  margin-bottom: -1px;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+
+  @include t.below-md {
+    flex: 1 1 100%;
+    padding-top: 0;
+  }
+}
+
+.search {
+  width: 240px;
+
+  @include t.below-md {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* ---------- the list: one line per campaign ---------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// rail | channel | name + facts | status | actions
+.row {
+  position: relative;
+  display: grid;
+  // Fixed status and action columns, so every status pill lines up in one straight column.
+  grid-template-columns: 32px minmax(0, 1fr) 112px 252px;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 12px 12px 18px;
+  transition: background t.$transition;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+  &:hover {
+    background: t.$gray-50;
+  }
+
+  // Status rail on the left edge.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: t.$gray-300;
+  }
+  // Tone → --tone (the rail reads it).
+  @include tone-colour(--tone);
+  &[data-tone]::before {
+    background: var(--tone);
+  }
+
+  // Phones: name + facts on top, status + actions under them.
+  @include t.below-md {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+
+    .status {
+      grid-row: 2;
+      grid-column: 2;
+      justify-self: start;
+    }
+    .actions {
+      grid-row: 1 / span 2;
+      grid-column: 3;
+    }
+  }
+}
+
+.channel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: t.$gray-100;
+  color: t.$gray-500;
+
+  &[data-channel="whatsapp"] {
+    background: rgba(#25d366, 0.12);
+    color: #128c7e;
+  }
+  &[data-channel="rcs"] {
+    background: rgba(t.$info, 0.1);
+    color: t.$info;
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+// Name + two quiet icons (recipients, template) whose tooltips give the numbers.
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+// The name selects the line (its details open in the side panel).
+.name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover .nameText {
+    color: t.$brand;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.nameText {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: t.$gray-800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color t.$transition;
+}
+
+.hint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: t.$gray-400;
+  cursor: default;
+  transition:
+    color t.$transition,
+    background t.$transition;
+
+  &:hover {
+    background: t.$gray-100;
+    color: t.$gray-700;
+  }
+}
+
+// The start, worded for the status.
+.meta {
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.status {
+  justify-self: start;
+}
+
+/* ---------- selected line (its details are in the side panel) ---------- */
+.row[data-selected] {
+  background: rgba(t.$brand, 0.05);
+
+  .nameText {
+    color: t.$brand;
+  }
+}
+
+// Shared ButtonGroup: at the right end of its fixed column.
+.actions {
+  justify-self: end;
+}
+
+// Phones: the buttons show only their icon.
+.actionLabel {
+  @include t.below-md {
+    display: none;
+  }
+}
+
+.skeleton {
+  height: 64px;
+  background: linear-gradient(90deg, t.$gray-50, t.$gray-100, t.$gray-50);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid t.$gray-100;
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.empty {
+  margin: 0;
+  padding: 48px 16px;
+  font-size: 13px;
+  color: t.$gray-500;
+  text-align: center;
+}
+
+/* ---------- under the header bar: the lines, and the details panel beside them ---------- */
+.boardBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+
+  &[data-panel] {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  // Narrow screens: the panel slides over the page instead of taking a column.
+  @include t.below-md {
+    &[data-panel] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// Part of the card: a column on the right, divided from the lines by a border.
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid t.$gray-200;
+  background: t.$white;
+  animation: panel-in 0.18s ease-out;
+  @include tone-colour(--tone);
+
+  // Status colour along the panel's top edge.
+  &::before {
+    content: "";
+    height: 3px;
+    background: var(--tone, #{t.$gray-300});
+  }
+
+  @include t.below-md {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: t.$z-popover;
+    width: min(400px, 100%);
+    overflow-y: auto;
+    border-left: none;
+    box-shadow: -12px 0 32px -12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 12px 12px 14px;
+  border-bottom: 1px solid t.$gray-100;
+}
+
+.panelTitle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+
+  strong {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    color: t.$gray-800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Every action of the status, one row of buttons.
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid t.$gray-100;
+  background: t.$gray-50;
+}
+
+.dangerAction {
+  color: t.$danger;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+
+  h3 {
+    margin: 4px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: t.$gray-500;
+    text-transform: uppercase;
+  }
+
+  // Label left, value right: one fact per line.
+  dl {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+
+    > div {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 12px;
+      padding: 7px 0;
+
+      & + div {
+        border-top: 1px dashed t.$gray-200;
+      }
+    }
+  }
+  dt {
+    font-size: 12px;
+    color: t.$gray-500;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    color: t.$gray-800;
+  }
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- clone dialog ---------- */
 .cloneBody {
   display: flex;
   flex-direction: column;

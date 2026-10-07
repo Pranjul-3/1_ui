@@ -20,6 +20,7 @@ import { CampaignTemplatePreview } from "./CampaignTemplatePreview";
 import { TestCampaignModal } from "./test/TestCampaignModal";
 import { BatchingSection } from "./sections/BatchingSection";
 import { DetailsSection } from "./sections/DetailsSection";
+import { EditorReadOnlyContext } from "./sections/EditorSection";
 import { RepeatSection } from "./sections/RepeatSection";
 import { SettingsSection } from "./sections/SettingsSection";
 import { RecipientsSection } from "./sections/RecipientsSection";
@@ -62,56 +63,69 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
       ) : (
         // Form on the left, the chosen template's phone preview on the right (warcs NewCampaignPage).
         <div className={styles.layout}>
-          <div className={styles.body}>
-            <DetailsSection editor={e} />
-            <RecipientsSection editor={e} />
-            <SenderSection editor={e} />
-            <VariablesSection editor={e} />
-            <SettingsSection editor={e} />
-            <BatchingSection editor={e} />
-            <RepeatSection editor={e} />
-            <ScheduleSection editor={e} />
-          </div>
+          <EditorReadOnlyContext.Provider value={e.readOnly}>
+            <div className={styles.body}>
+              <DetailsSection editor={e} />
+              <RecipientsSection editor={e} />
+              <SenderSection editor={e} />
+              <VariablesSection editor={e} />
+              <SettingsSection editor={e} />
+              <BatchingSection editor={e} />
+              <RepeatSection editor={e} />
+              <ScheduleSection editor={e} />
+            </div>
+          </EditorReadOnlyContext.Provider>
           <aside className={styles.previewColumn}>
             <CampaignTemplatePreview sender={e.sender} />
           </aside>
         </div>
       )}
 
-      <footer className={styles.actions}>
-        <div className={styles.footer}>
-          {/* Test campaign (warcs): send to a few numbers first. Back (←) in the title bar leaves the page. */}
-          <Button
-            variant="outline"
-            icon={<FlaskConical size={16} />}
-            onClick={e.openTest}
-            disabled={!e.canTest || e.isLoading || e.isSaving}
-            disabledReason={e.isSaving ? T.saving : T.test.needs}
-          >
-            {T.test.button}
-          </Button>
-          <Button
-            variant="outline"
-            icon={<Save size={16} />}
-            onClick={e.saveDraft}
-            disabled={!e.canSaveDraft || e.isLoading}
-            disabledReason={T.draftNeedsName}
-            loading={e.isSaving}
-          >
-            {T.saveDraft}
-          </Button>
-          <Button
-            icon={
-              scheduled ? <CalendarClock size={16} /> : <Rocket size={16} />
-            }
-            onClick={e.requestLaunch}
-            disabled={e.isLoading || e.isSaving}
-            disabledReason={T.saving}
-          >
-            {scheduled ? T.scheduleAction : T.launch}
-          </Button>
-        </div>
-      </footer>
+      {e.readOnly ? (
+        <footer className={styles.actions}>
+          <div className={styles.footer}>
+            <span className={styles.readOnlyNote}>{T.readOnlyNote}</span>
+            <Button variant="outline" onClick={onClose}>
+              {T.back}
+            </Button>
+          </div>
+        </footer>
+      ) : (
+        <footer className={styles.actions}>
+          <div className={styles.footer}>
+            {/* Test campaign (warcs): send to a few numbers first. Back (←) in the title bar leaves the page. */}
+            <Button
+              variant="outline"
+              icon={<FlaskConical size={16} />}
+              onClick={e.openTest}
+              disabled={!e.canTest || e.isLoading || e.isSaving}
+              disabledReason={e.isSaving ? T.saving : T.test.needs}
+            >
+              {T.test.button}
+            </Button>
+            <Button
+              variant="outline"
+              icon={<Save size={16} />}
+              onClick={e.saveDraft}
+              disabled={!e.canSaveDraft || e.isLoading}
+              disabledReason={T.draftNeedsName}
+              loading={e.isSaving}
+            >
+              {T.saveDraft}
+            </Button>
+            <Button
+              icon={
+                scheduled ? <CalendarClock size={16} /> : <Rocket size={16} />
+              }
+              onClick={e.requestLaunch}
+              disabled={e.isLoading || e.isSaving}
+              disabledReason={T.saving}
+            >
+              {scheduled ? T.scheduleAction : T.launch}
+            </Button>
+          </div>
+        </footer>
+      )}
 
       <TestCampaignModal editor={e} />
 

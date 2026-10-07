@@ -31,7 +31,7 @@ export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
       : V.nameShort;
 
   return (
-    <div className={styles.titleCard}>
+    <div className={styles.titleCard} inert={e.readOnly}>
       <Tooltip content={T.nameLocked} disabled={!e.nameLocked}>
         <TextField
           label={T.name}

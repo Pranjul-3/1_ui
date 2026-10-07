@@ -1,3 +1,4 @@
+import { truncateText } from "@/shared/ui/reusablecomponent";
 import { useMemo, useState } from "react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { isApiError } from "@/shared/api/core";
@@ -12,7 +13,6 @@ import {
   type VariableItem,
 } from "@/entities/campaign";
 import { columnOptions } from "../lib/columns";
-import { shortName } from "../lib/fileName";
 import type { CampaignEditorState } from "./useCampaignEditor";
 
 /** Everything the variable mapping screen needs: items, groups, search, mapped count, media uploads. */
@@ -69,7 +69,7 @@ export function useVariableMapping(e: CampaignEditorState) {
               },
             }),
           );
-          toast.success(T.vars.uploaded(shortName(file.name)));
+          toast.success(T.vars.uploaded(truncateText(file.name)));
         },
         onError: (error) =>
           toast.error(isApiError(error) ? error.message : T.vars.uploadFailed),

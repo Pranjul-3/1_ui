@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cx } from "@/shared/lib";
 import { Chip } from "../chip";
 import { Tooltip } from "../tooltip";
+import { truncateText } from "../truncated-text";
 import { DEFAULT_MAX_VISIBLE_CHIPS } from "./Dropdown.config";
 import { useDropdown } from "./Dropdown.hook";
 import type { DropdownProps } from "./Dropdown.types";
@@ -240,7 +241,7 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
   );
 }
 
-const clip = (text: string, max: number | undefined) => (max && text.length > max ? `${text.slice(0, max)}…` : text);
+const clip = (text: string, max: number | undefined) => (max ? truncateText(text, max) : text);
 
 /** A label cut to `max` characters, with the full text in a tooltip when cut. */
 function ClippedLabel({ text, max }: { text: string; max?: number }) {

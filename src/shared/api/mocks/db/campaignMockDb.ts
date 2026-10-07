@@ -130,6 +130,8 @@ const campaigns = new Map<string, CampaignDetail>(
       campaign_schedule: { start_immediately: false, schedule_time: daysAhead(2), is_recurring: false },
     }),
     seedCampaign({ campaign_id: "cmp-seed-3", title: T.seed.festive, campaign_status: "completed", updated_on: daysAgo(6) }),
+    seedCampaign({ campaign_id: "cmp-seed-4", title: T.seed.flash, campaign_status: "Running", updated_on: daysAgo(2) }),
+    seedCampaign({ campaign_id: "cmp-seed-5", title: T.seed.loyalty, campaign_status: "paused", updated_on: daysAgo(3) }),
   ].map((c) => [c.campaign_id, c]),
 );
 
@@ -191,6 +193,14 @@ export const campaignMockDb = {
     c.campaign_status = c.campaign_schedule?.start_immediately ? "Running" : "scheduled";
     c.updated_on = new Date().toISOString();
     return { status: "success", message: T.scheduled };
+  },
+
+  /** Pause / resume / cancel / stop / reschedule: just the status, like the real service. */
+  setStatus(campaignId: string, status: string, message: string) {
+    const c = get(campaignId);
+    c.campaign_status = status;
+    c.updated_on = new Date().toISOString();
+    return { status: "success", message };
   },
 
   remove(campaignId: string) {

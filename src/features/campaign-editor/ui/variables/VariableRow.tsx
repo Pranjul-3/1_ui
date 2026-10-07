@@ -1,5 +1,4 @@
 import { CircleCheck, FileImage, Link2, Type, Upload } from "lucide-react";
-import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import {
   campaignDraftActions as A,
@@ -10,6 +9,7 @@ import {
 import {
   Dropdown,
   SegmentedControl,
+  TEXT_MAX_CHARS,
   TextField,
   Tooltip,
   useFilePicker,
@@ -91,7 +91,7 @@ export function VariableRow({ editor: e, m, item }: VariableRowProps) {
       <span className={styles.value}>
         {v.mode === "column" && !m.isPhonebook ? (
           <Dropdown
-            labelMaxChars={LABEL_MAX_CHARS}
+            labelMaxChars={TEXT_MAX_CHARS}
             placeholder={T.columnPlaceholder}
             options={m.options}
             value={v.column !== null ? String(v.column) : null}

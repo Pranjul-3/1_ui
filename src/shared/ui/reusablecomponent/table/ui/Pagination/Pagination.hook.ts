@@ -2,7 +2,12 @@ import { useState } from "react";
 import { PAGINATION_TEXT } from "@/shared/config/constants";
 import type { PaginationProps } from "./Pagination.types";
 
-export function usePagination({ currentPage, totalItems, pageSize, onPageChange }: PaginationProps) {
+export function usePagination({
+  currentPage,
+  totalItems,
+  pageSize,
+  onPageChange,
+}: PaginationProps) {
   const pageCount = Math.max(1, Math.ceil(totalItems / pageSize));
   const firstItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const lastItem = Math.min(currentPage * pageSize, totalItems);
@@ -19,7 +24,10 @@ export function usePagination({ currentPage, totalItems, pageSize, onPageChange 
 
   return {
     pageCount,
-    summary: totalItems === 0 ? PAGINATION_TEXT.noItems : PAGINATION_TEXT.range(firstItem, lastItem, totalItems),
+    summary:
+      totalItems === 0
+        ? PAGINATION_TEXT.noItems
+        : PAGINATION_TEXT.range(firstItem, lastItem, totalItems),
     pageInputValue: draftPage ?? String(currentPage),
     setDraftPage,
     commitDraft,

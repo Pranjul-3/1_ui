@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import {
   BookUser,
   CircleCheck,
@@ -22,11 +21,12 @@ import { campaignDraftActions as A } from "@/shared/slices";
 import {
   Button,
   Chip,
+  countryList,
   Dropdown,
   SegmentedControl,
+  TEXT_MAX_CHARS,
   TextField,
   Tooltip,
-  countryList,
 } from "@/shared/ui/reusablecomponent";
 import {
   PASTE_MAX_NUMBERS,
@@ -235,7 +235,7 @@ function PhonebookBody({ editor: e }: { editor: CampaignEditorState }) {
         )}
       </div>
       <Dropdown
-        labelMaxChars={LABEL_MAX_CHARS}
+        labelMaxChars={TEXT_MAX_CHARS}
         multiple
         placeholder={T.groupsPlaceholder}
         options={options}
@@ -288,7 +288,7 @@ function RecipientOptions({ editor: e }: { editor: CampaignEditorState }) {
       >
         {draft.options.useDefaultCountryCode && (
           <Dropdown
-            labelMaxChars={LABEL_MAX_CHARS}
+            labelMaxChars={TEXT_MAX_CHARS}
             className={styles.countrySelect}
             options={countries}
             value={draft.options.countryIso}

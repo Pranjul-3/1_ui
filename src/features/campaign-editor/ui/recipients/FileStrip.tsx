@@ -4,9 +4,13 @@ import {
   campaignDraftActions as A,
   type CampaignDraftFile,
 } from "@/shared/slices";
-import { Dropdown, Tooltip } from "@/shared/ui/reusablecomponent";
+import {
+  Dropdown,
+  TEXT_MAX_CHARS,
+  Tooltip,
+  TruncatedText,
+} from "@/shared/ui/reusablecomponent";
 import { columnOptions } from "../../lib/columns";
-import { FILE_NAME_MAX, LABEL_MAX_CHARS, shortName } from "../../lib/fileName";
 import { ColumnMappingPopover } from "./ColumnMappingPopover";
 import { FileBadge, IconAction } from "./FileParts";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
@@ -52,12 +56,7 @@ export function FileStrip({
         <FileBadge name={file.name} />
 
         <span className={styles.stripText}>
-          <Tooltip
-            content={file.name}
-            disabled={file.name.length <= FILE_NAME_MAX}
-          >
-            <span className={styles.stripName}>{shortName(file.name)}</span>
-          </Tooltip>
+          <TruncatedText text={file.name} className={styles.stripName} />
           <span className={styles.stripMeta}>{meta}</span>
         </span>
 
@@ -66,7 +65,7 @@ export function FileStrip({
           <span className={styles.stripColumn}>
             <Dropdown
               tooltip={T.recipientColumnLabel}
-              labelMaxChars={LABEL_MAX_CHARS}
+              labelMaxChars={TEXT_MAX_CHARS}
               placeholder={T.recipientColumnPlaceholder}
               options={options.map((o) => ({
                 ...o,

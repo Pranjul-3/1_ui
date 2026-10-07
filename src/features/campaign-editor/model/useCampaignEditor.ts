@@ -8,6 +8,7 @@ import {
   useCampaignDetail,
   useCheckCampaignName,
   useSaveCampaign,
+  useRescheduleCampaign,
   useScheduleCampaign,
   useSendTestCampaign,
 } from "@/shared/api/campaign";
@@ -26,6 +27,7 @@ import {
   buildCampaignUpdateRequest,
   defaultCampaignTitle,
   draftFromDetail,
+  CAMPAIGN_STEPS,
   isTitleConfirmed,
   testIssues,
   testPayloadOf,
@@ -71,15 +73,18 @@ export function useCampaignEditor(
   const checkName = useCheckCampaignName();
   const save = useSaveCampaign();
   const schedule = useScheduleCampaign();
+  const reschedule = useRescheduleCampaign();
   const sendTestRequest = useSendTestCampaign();
   // Which dialog is open is view-only, so local.
   const [testOpen, setTestOpen] = useState(false);
   const [nameStatus, setNameStatus] = useState<NameStatus>("idle");
   const [confirmLaunch, setConfirmLaunch] = useState(false);
   // Which sections are open: the user toggles them; Launch opens the first one with a problem.
+  // Preview: the whole campaign, read-only, every section open.
+  const readOnly = target.mode === "preview";
   const [openSections, setOpenSections] = useState<
     ReadonlySet<CampaignSection>
-  >(new Set());
+  >(() => new Set(readOnly ? CAMPAIGN_STEPS : []));
   const setSectionOpen = (section: CampaignSection, open: boolean) =>
     setOpenSections((prev) => {
       const next = new Set(prev);
@@ -172,11 +177,15 @@ export function useCampaignEditor(
       return onDone();
     }
     try {
-      await schedule.mutateAsync({
-        tucId: CURRENT_TUC_ID,
-        campaignId: draft.campaignId,
-      });
-      toast.success(T.launched);
+      // Reschedule mode (warcs): the final call is reschedule instead of schedule.
+      const params = { tucId: CURRENT_TUC_ID, campaignId: draft.campaignId };
+      if (target.mode === "reschedule") {
+        await reschedule.mutateAsync(params);
+        toast.success(T.rescheduled);
+      } else {
+        await schedule.mutateAsync(params);
+        toast.success(T.launched);
+      }
       onDone();
     } catch (error) {
       toast.error(isApiError(error) ? error.message : T.launchFailed);
@@ -264,6 +273,7 @@ export function useCampaignEditor(
     nameError,
     nameLocked,
     channelLocked,
+    readOnly,
     checkTitle,
     titleConfirmed,
     /** Until the title is checked every section stays closed and locked (warcs). */
@@ -273,7 +283,7 @@ export function useCampaignEditor(
     isSectionOpen: (section: CampaignSection) => openSections.has(section),
     setSectionOpen,
     canSaveDraft: isTitleConfirmed(draft) && sender.channelId !== undefined,
-    isSaving: save.isPending || schedule.isPending,
+    isSaving: save.isPending || schedule.isPending || reschedule.isPending,
     /** Test needs a saved name, a ready sender and a template (from Redux). */
     canTest:
       isTitleConfirmed(draft) &&

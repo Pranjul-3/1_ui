@@ -6,9 +6,8 @@ import {
   Checkbox,
   Chip,
   FileUpload,
-  Tooltip,
+  TruncatedText,
 } from "@/shared/ui/reusablecomponent";
-import { FILE_NAME_MAX, shortName } from "../../lib/fileName";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import { FileBadge, IconAction } from "./FileParts";
 import { FilePreviewModal } from "./FilePreviewModal";
@@ -123,12 +122,7 @@ function ExcludeRow({
       <div className={styles.excludeRow}>
         <FileBadge name={file.name} />
         <span className={styles.stripText}>
-          <Tooltip
-            content={file.name}
-            disabled={file.name.length <= FILE_NAME_MAX}
-          >
-            <span className={styles.stripName}>{shortName(file.name)}</span>
-          </Tooltip>
+          <TruncatedText text={file.name} className={styles.stripName} />
           <span className={styles.stripMeta}>{meta}</span>
         </span>
         <span className={styles.actionGroup} role="group">

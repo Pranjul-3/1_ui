@@ -8,6 +8,7 @@ import {
   DateTimePicker,
   Dropdown,
   SegmentedControl,
+  TEXT_MAX_CHARS,
   TextField,
 } from "@/shared/ui/reusablecomponent";
 import {
@@ -15,7 +16,6 @@ import {
   hasExpiry,
   shortenerVariables,
 } from "@/entities/campaign";
-import { LABEL_MAX_CHARS } from "../../lib/fileName";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import { OptionRow } from "../parts/OptionRow";
 import { EditorSection } from "./EditorSection";
@@ -65,7 +65,7 @@ export function SettingsSection({
             <>
               <div className={styles.grid2}>
                 <Dropdown
-                  labelMaxChars={LABEL_MAX_CHARS}
+                  labelMaxChars={TEXT_MAX_CHARS}
                   label={T.settings.domain}
                   placeholder={T.settings.domainPlaceholder}
                   options={(domains.data ?? []).map((d) => ({
@@ -101,7 +101,7 @@ export function SettingsSection({
               {shortener.scope === "selected" && (
                 <Dropdown
                   multiple
-                  labelMaxChars={LABEL_MAX_CHARS}
+                  labelMaxChars={TEXT_MAX_CHARS}
                   label={T.settings.variables}
                   placeholder={T.settings.variablesPlaceholder}
                   options={variableOptions}

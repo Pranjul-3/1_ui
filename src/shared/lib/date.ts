@@ -28,3 +28,10 @@ export const localToUtc = (value: string): string =>
 /** Response side (edit / clone): UTC ISO → local field value; "" when empty / invalid. */
 export const utcToLocal = (iso: string | null | undefined): string =>
   iso ? toLocalValue(iso) : "";
+
+/** For reading (lists, previews): "8 Oct 2026, 09:00" in browser-local time; "" when invalid. */
+export const formatDateTime = (input: Date | string | null | undefined): string => {
+  if (!input) return "";
+  const d = dayjs(input);
+  return d.isValid() ? d.format("D MMM YYYY, HH:mm") : "";
+};

@@ -10,7 +10,8 @@ import type {
  * actions; the request is built from it (entities/campaign/lib/payload.ts) and a saved campaign
  * is read back into exactly this shape (entities/campaign/lib/fromDetail.ts).
  */
-export type CampaignEditorMode = "create" | "edit" | "clone";
+/** "reschedule": edit a scheduled campaign; sending it calls reschedule instead of schedule (warcs). */
+export type CampaignEditorMode = "create" | "edit" | "clone" | "reschedule" | "preview";
 
 export type CampaignFileStatus = "uploading" | "ready" | "failed";
 

@@ -7,3 +7,4 @@ export * from "./lib/settings";
 export * from "./lib/batches";
 export * from "./lib/repeat";
 export * from "./lib/test";
+export * from "./lib/status";

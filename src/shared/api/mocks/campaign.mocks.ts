@@ -14,6 +14,11 @@ import {
   CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
   CAMPAIGN_SCHEDULE_ENDPOINT,
   CAMPAIGN_TEST_ENDPOINT,
+  CAMPAIGN_PAUSE_ENDPOINT,
+  CAMPAIGN_RESUME_ENDPOINT,
+  CAMPAIGN_CANCEL_ENDPOINT,
+  CAMPAIGN_RESCHEDULE_ENDPOINT,
+  CAMPAIGN_STOP_ENDPOINT,
   CAMPAIGN_UPDATE_ENDPOINT,
   CAMPAIGN_WA_TEMPLATES_ENDPOINT,
   PHONEBOOK_GROUP_COUNT_ENDPOINT,
@@ -30,6 +35,11 @@ registerMock(CAMPAIGN_UPDATE_ENDPOINT, ({ params, body }) =>
 registerMock(CAMPAIGN_SCHEDULE_ENDPOINT, ({ params }) =>
   db.schedule(params.campaignId),
 );
+registerMock(CAMPAIGN_PAUSE_ENDPOINT, ({ params }) => db.setStatus(params.campaignId, "paused", T.actions.paused));
+registerMock(CAMPAIGN_RESUME_ENDPOINT, ({ params }) => db.setStatus(params.campaignId, "Running", T.actions.resumed));
+registerMock(CAMPAIGN_CANCEL_ENDPOINT, ({ params }) => db.setStatus(params.campaignId, "cancelled", T.actions.cancelled));
+registerMock(CAMPAIGN_STOP_ENDPOINT, ({ params }) => db.setStatus(params.campaignId, "stopped", T.actions.stopped));
+registerMock(CAMPAIGN_RESCHEDULE_ENDPOINT, ({ params }) => db.setStatus(params.campaignId, "scheduled", T.actions.rescheduled));
 registerMock(CAMPAIGN_TEST_ENDPOINT, ({ body }) => ({
   status: "success",
   message: T.testSent(body.numbers.length),

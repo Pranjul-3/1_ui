@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { Accordion } from "@/shared/ui/reusablecomponent";
 import type { CAMPAIGN_STEPS } from "@/entities/campaign";
+import styles from "../CampaignEditor.module.scss";
 
 type Step = (typeof CAMPAIGN_STEPS)[number];
 
@@ -19,6 +20,9 @@ interface EditorSectionProps {
   children: ReactNode;
 }
 
+/** Preview mode: every section body is inert (shown, not editable); headers still open / close. */
+export const EditorReadOnlyContext = createContext(false);
+
 /** A campaign step as the shared Accordion (problems are shown one at a time as a toast on Launch / Schedule). */
 export function EditorSection({
   section,
@@ -30,6 +34,7 @@ export function EditorSection({
   children,
 }: EditorSectionProps) {
   const title = T.sections[section];
+  const readOnly = useContext(EditorReadOnlyContext);
   return (
     <div data-section={section} data-locked={locked || undefined}>
       <Accordion
@@ -42,7 +47,13 @@ export function EditorSection({
         open={open}
         onOpenChange={onOpenChange}
       >
-        {children}
+        {readOnly ? (
+          <div inert className={styles.readOnly}>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </Accordion>
     </div>
   );

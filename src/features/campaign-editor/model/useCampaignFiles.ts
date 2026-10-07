@@ -1,3 +1,4 @@
+import { truncateText } from "@/shared/ui/reusablecomponent";
 import { useEffect, useRef } from "react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { isApiError } from "@/shared/api/core";
@@ -17,7 +18,6 @@ import {
 } from "@/shared/slices";
 import type { CampaignInputMethod } from "@/shared/api/campaign";
 import { guessRecipientColumn, parseHeaderRow, parseRow } from "../lib/columns";
-import { shortName } from "../lib/fileName";
 
 /** warcs Copy Paste: the numbers become this one-column file. */
 export const PASTED_FILE_NAME = "pasted_numbers.csv";
@@ -61,7 +61,7 @@ export function useCampaignFiles(channelId: number | undefined) {
     );
     const files = picked.filter((file) => {
       if (taken.has(file.name)) {
-        toast.error(T.duplicateFile(shortName(file.name)));
+        toast.error(T.duplicateFile(truncateText(file.name)));
         return false;
       }
       taken.add(file.name);
@@ -103,7 +103,7 @@ export function useCampaignFiles(channelId: number | undefined) {
             const info = response[file.name] ?? Object.values(response)[0];
             if (!info || info.status !== "success") {
               dispatch(A.fileFailed(id));
-              toast.error(T.uploadError(shortName(file.name)));
+              toast.error(T.uploadError(truncateText(file.name)));
               return settle();
             }
             const columns = parseHeaderRow(info.topLines[0]);
@@ -123,7 +123,7 @@ export function useCampaignFiles(channelId: number | undefined) {
             toast.error(
               isApiError(error)
                 ? error.message
-                : T.uploadError(shortName(file.name)),
+                : T.uploadError(truncateText(file.name)),
             );
             settle();
           },
@@ -139,7 +139,7 @@ export function useCampaignFiles(channelId: number | undefined) {
     const taken = new Set(draft.excludeFiles.map((f) => f.name));
     picked.forEach((file) => {
       if (taken.has(file.name))
-        return void toast.error(T.duplicateFile(shortName(file.name)));
+        return void toast.error(T.duplicateFile(truncateText(file.name)));
       taken.add(file.name);
       const id = localId();
       dispatch(
@@ -167,7 +167,7 @@ export function useCampaignFiles(channelId: number | undefined) {
             const info = response[file.name] ?? Object.values(response)[0];
             if (!info || info.status !== "success") {
               dispatch(A.excludeFileFailed(id));
-              return void toast.error(T.uploadError(shortName(file.name)));
+              return void toast.error(T.uploadError(truncateText(file.name)));
             }
             dispatch(
               A.excludeFileUploaded({
@@ -183,7 +183,7 @@ export function useCampaignFiles(channelId: number | undefined) {
             toast.error(
               isApiError(error)
                 ? error.message
-                : T.uploadError(shortName(file.name)),
+                : T.uploadError(truncateText(file.name)),
             );
           },
         },

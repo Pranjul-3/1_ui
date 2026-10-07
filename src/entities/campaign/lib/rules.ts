@@ -16,11 +16,6 @@ export function defaultCampaignTitle(now: Date = new Date()): string {
 
 export const CAMPAIGN_NAME_MIN = 3;
 
-/** Statuses whose campaigns can still be edited or deleted (warcs CampaignCard). */
-export const CAMPAIGN_EDITABLE_STATUSES = ["draft", "created", "tested"];
-export const isCampaignEditable = (status: string | undefined) =>
-  CAMPAIGN_EDITABLE_STATUSES.includes((status ?? "").toLowerCase());
-
 /** Launch starts one minute from now when "send immediately" (warcs). */
 export const START_NOW_DELAY_MS = 60_000;
 

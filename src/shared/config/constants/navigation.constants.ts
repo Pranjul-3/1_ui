@@ -13,4 +13,6 @@ export const NAV_LABELS = {
   campaignCreate: "Create",
   campaignEdit: "Edit",
   campaignClone: "Clone",
+  campaignReschedule: "Reschedule",
+  campaignPreview: "Preview",
 } as const;

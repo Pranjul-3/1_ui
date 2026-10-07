@@ -1,0 +1,152 @@
+import {
+  LayoutTemplate,
+  MessageCircle,
+  MessagesSquare,
+  Users,
+} from "lucide-react";
+import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
+import {
+  Button,
+  ButtonGroup,
+  RowActions,
+  Tooltip,
+  TruncatedText,
+} from "@/shared/ui/reusablecomponent";
+import { campaignActionsFor, type CampaignAction } from "@/entities/campaign";
+import type { CampaignDetail } from "@/shared/api/campaign";
+import { ACTION_META, INLINE_ACTIONS } from "./campaignActions";
+import type { CampaignRowView } from "./rowView";
+import styles from "./CampaignPage.module.scss";
+
+// Pieces of a campaign line: the channel badge, the name (selects the line), the start, the actions.
+
+export const CHANNEL_ICONS = {
+  whatsapp: <MessageCircle size={16} />,
+  rcs: <MessagesSquare size={16} />,
+};
+
+export interface LineProps {
+  view: CampaignRowView;
+  selected: boolean;
+  onSelect: () => void;
+  onAction: (action: CampaignAction, row: CampaignDetail) => void;
+}
+
+export function ChannelBadge({ view }: { view: CampaignRowView }) {
+  return (
+    <span className={styles.channel} data-channel={view.channel ?? undefined}>
+      {view.channel ? (
+        <Tooltip content={T.channels[view.channel]}>
+          <span>{CHANNEL_ICONS[view.channel]}</span>
+        </Tooltip>
+      ) : (
+        T.noValue
+      )}
+    </span>
+  );
+}
+
+/**
+ * The name (cut at 20 characters, full on hover) selects the line; beside it two quiet icons whose
+ * tooltips give the recipient count and the template.
+ */
+export function NameButton({
+  view,
+  selected,
+  onSelect,
+}: Pick<LineProps, "view" | "selected" | "onSelect">) {
+  return (
+    <span className={styles.nameLine}>
+      <button
+        type="button"
+        className={styles.name}
+        onClick={onSelect}
+        aria-pressed={selected}
+        aria-label={T.details.open(view.title)}
+      >
+        <span className={styles.nameText}>
+          <TruncatedText text={view.title} />
+        </span>
+      </button>
+      <Tooltip
+        content={
+          view.recipients !== null
+            ? T.recipientsTip(view.recipients)
+            : T.noRecipients
+        }
+      >
+        <span
+          className={styles.hint}
+          aria-label={
+            view.recipients !== null
+              ? T.recipientsTip(view.recipients)
+              : T.noRecipients
+          }
+        >
+          <Users size={13} />
+        </span>
+      </Tooltip>
+      {view.template && (
+        <Tooltip content={T.templateTip(view.template)}>
+          <span
+            className={styles.hint}
+            aria-label={T.templateTip(view.template)}
+          >
+            <LayoutTemplate size={13} />
+          </span>
+        </Tooltip>
+      )}
+    </span>
+  );
+}
+
+/** The one fact under the name: the start, worded for the status. */
+export function When({ view }: { view: CampaignRowView }) {
+  return view.when ? <div className={styles.meta}>{view.when}</div> : null;
+}
+
+/**
+ * The actions the status allows as one grouped control with separators: two safe ones as buttons, then
+ * ⋯ with the rest (every destructive one is in ⋯).
+ */
+export function LineActions({
+  view,
+  onAction,
+}: Pick<LineProps, "view" | "onAction">) {
+  const actions = campaignActionsFor(view.row.campaign_status);
+  const inline = actions
+    .filter((a) => !ACTION_META[a].danger)
+    .slice(0, INLINE_ACTIONS);
+  const menu = actions.filter((a) => !inline.includes(a));
+  return (
+    <ButtonGroup
+      ariaLabel={T.actionsFor(view.title)}
+      className={styles.actions}
+    >
+      {inline.map((a) => (
+        <Button
+          key={a}
+          variant="ghost"
+          size="sm"
+          icon={ACTION_META[a].icon}
+          onClick={() => onAction(a, view.row)}
+          aria-label={ACTION_META[a].label}
+        >
+          <span className={styles.actionLabel}>{ACTION_META[a].label}</span>
+        </Button>
+      ))}
+      {menu.length > 0 && (
+        <RowActions
+          record={view.row}
+          actions={menu.map((a) => ({
+            key: a,
+            label: ACTION_META[a].label,
+            icon: ACTION_META[a].icon,
+            tone: ACTION_META[a].danger ? "danger" : "default",
+            onSelect: (row: CampaignDetail) => onAction(a, row),
+          }))}
+        />
+      )}
+    </ButtonGroup>
+  );
+}

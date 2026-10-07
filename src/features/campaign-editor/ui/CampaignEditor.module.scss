@@ -804,3 +804,15 @@
     outline-offset: 1px;
   }
 }
+
+/* ---------- preview (read-only) ---------- */
+// Section bodies are inert: shown as they are, a touch quieter, nothing reacts.
+.readOnly {
+  display: contents;
+}
+
+.readOnlyNote {
+  margin-right: auto;
+  font-size: 13px;
+  color: t.$gray-500;
+}

@@ -4,11 +4,10 @@ import type { CampaignDraftFile } from "@/shared/slices";
 import {
   Modal,
   Table,
-  Tooltip,
+  TruncatedText,
   type TableColumn,
 } from "@/shared/ui/reusablecomponent";
 import { columnLabel } from "../../lib/columns";
-import { FILE_NAME_MAX, shortName } from "../../lib/fileName";
 import styles from "./Recipients.module.scss";
 
 type PreviewRow = { index: number; cells: string[] };
@@ -42,14 +41,7 @@ export function FilePreviewModal({
       onClose={onClose}
       size="lg"
       title={T.previewModal.title}
-      subtitle={
-        <Tooltip
-          content={file.name}
-          disabled={file.name.length <= FILE_NAME_MAX}
-        >
-          <span>{shortName(file.name)}</span>
-        </Tooltip>
-      }
+      subtitle={<TruncatedText text={file.name} />}
       footer={
         <p className={styles.previewTotal}>
           <strong>{T.previewModal.total}</strong>{" "}

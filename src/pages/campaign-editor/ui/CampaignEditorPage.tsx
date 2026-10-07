@@ -17,3 +17,7 @@ export const CampaignCreatePage = () => <CampaignEditorPage mode="create" />;
 export const CampaignEditPage = () => <CampaignEditorPage mode="edit" />;
 /** /campaign/:id/clone (the new campaign the clone dialog created) */
 export const CampaignClonePage = () => <CampaignEditorPage mode="clone" />;
+/** /campaign/:id/reschedule (a scheduled campaign: edit, then reschedule) */
+export const CampaignReschedulePage = () => <CampaignEditorPage mode="reschedule" />;
+/** /campaign/:id/preview (the whole campaign, read-only) */
+export const CampaignPreviewPage = () => <CampaignEditorPage mode="preview" />;

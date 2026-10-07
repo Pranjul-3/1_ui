@@ -1,12 +1,30 @@
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
-import { Button, ConfirmationModal, Table, TitleBar } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  ConfirmationModal,
+  FilterTabs,
+  Pagination,
+  SegmentedControl,
+  TextField,
+  TitleBar,
+} from "@/shared/ui/reusablecomponent";
+import { CAMPAIGN_STATUS_TONES } from "@/entities/campaign";
+import { CampaignDetailsPanel } from "./CampaignDetailsPanel";
+import { CampaignRow } from "./CampaignRow";
 import { CloneCampaignModal } from "./CloneCampaignModal";
-import { useCampaignPage } from "./CampaignPage.hook";
+import { useCampaignPage, type ChannelFilter } from "./CampaignPage.hook";
 import styles from "./CampaignPage.module.scss";
 
+const CHANNELS: ChannelFilter[] = ["all", "whatsapp", "rcs"];
+
+/**
+ * Campaigns as a filtered list: search + channel on top, a status rail with counts, then one line per
+ * campaign with the actions its status allows. Scales with "Show more" instead of a long page.
+ */
 export function CampaignPage() {
   const p = useCampaignPage();
+  const confirm = p.pending ? T.confirm[p.pending.action] : null;
 
   return (
     <div className={styles.root}>
@@ -20,16 +38,125 @@ export function CampaignPage() {
         }
       />
 
-      <Table
-        data={p.rows}
-        columns={p.columns}
-        getRowId={(row) => row.campaign_id}
-        isLoading={p.isLoading}
-        emptyMessage={p.loadFailed ? T.loadFailed : T.empty}
-        downloadFileName={T.downloadFileName}
-      />
+      {/* One card: the header bar (status tabs, search, channel) across the full width; under it the
+          lines, with the selected campaign's details beside them (from the second row down). */}
+      <div className={styles.board}>
+        <div className={styles.boardHead}>
+          <FilterTabs
+            ariaLabel={T.statusFilter}
+            className={styles.tabs}
+            value={p.status}
+            onChange={p.setStatus}
+            tabs={[
+              { value: "all", label: T.allStatuses, count: p.allCount },
+              ...p.counts.map(({ status, count }) => ({
+                value: status,
+                label: T.statuses[status],
+                count,
+                tone: CAMPAIGN_STATUS_TONES[status],
+              })),
+            ]}
+          />
+          <div className={styles.tools}>
+            <TextField
+              value={p.search}
+              onChange={p.setSearch}
+              placeholder={T.search}
+              aria-label={T.search}
+              leftIcon={<Search size={15} />}
+              name="campaign-search"
+              className={styles.search}
+            />
+            <SegmentedControl
+              ariaLabel={T.channels.all}
+              size="sm"
+              value={p.channel}
+              onChange={p.setChannel}
+              options={CHANNELS.map((c) => ({
+                value: c,
+                label: c === "all" ? T.allStatuses : T.channels[c],
+              }))}
+            />
+          </div>
+        </div>
 
-      {p.cloneSource && <CloneCampaignModal source={p.cloneSource} onClose={p.closeClone} onCloned={p.cloned} />}
+        <div
+          className={styles.boardBody}
+          data-panel={p.selected ? true : undefined}
+        >
+          <div className={styles.lines}>
+            {p.isLoading ? (
+              <ul className={styles.list} aria-busy>
+                {Array.from({ length: 4 }, (_, k) => (
+                  <li key={k} className={styles.skeleton} />
+                ))}
+              </ul>
+            ) : p.rows.length ? (
+              <ul className={styles.list}>
+                {p.rows.map((v) => (
+                  <CampaignRow
+                    key={v.id}
+                    view={v}
+                    onAction={p.run}
+                    selected={p.selectedId === v.id}
+                    onSelect={() => p.select(v.id)}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.empty}>
+                {p.loadFailed ? T.loadFailed : p.hasAny ? T.noMatch : T.empty}
+              </p>
+            )}
+
+            {/* Client-side pages (shared Pagination): 10 per page — "1-5 of 5 items" left, "1 of 1 ‹ ›" right. */}
+            {p.total > 0 && (
+              <div className={styles.footer}>
+                <Pagination
+                  currentPage={p.page}
+                  totalItems={p.total}
+                  pageSize={p.pageSize}
+                  onPageChange={p.setPage}
+                />
+              </div>
+            )}
+          </div>
+          {p.selected && (
+            <CampaignDetailsPanel
+              view={p.selected}
+              onClose={p.closeDetails}
+              onAction={p.run}
+            />
+          )}
+        </div>
+      </div>
+
+      {p.cloneSource && (
+        <CloneCampaignModal
+          source={p.cloneSource}
+          onClose={p.closeClone}
+          onCloned={p.cloned}
+        />
+      )}
+
+      {/* Pause / Resume / Cancel / Stop (stop asks for an acknowledgement, like warcs). */}
+      <ConfirmationModal
+        variant={
+          p.pending?.action === "stop" || p.pending?.action === "cancel"
+            ? "danger"
+            : "default"
+        }
+        isOpen={!!p.pending}
+        onClose={p.closePending}
+        onConfirm={p.confirmPending}
+        title={confirm?.title ?? ""}
+        message={p.pending ? <strong>{p.pending.row.title}</strong> : undefined}
+        warning={confirm?.message}
+        acknowledgement={
+          p.pending?.action === "stop" ? T.confirm.stop.acknowledge : undefined
+        }
+        confirmLabel={confirm?.label}
+      />
 
       <ConfirmationModal
         variant="danger"

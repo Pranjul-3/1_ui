@@ -21,6 +21,11 @@ import {
   CAMPAIGN_RCS_TEMPLATES_ENDPOINT,
   CAMPAIGN_SCHEDULE_ENDPOINT,
   CAMPAIGN_TEST_ENDPOINT,
+  CAMPAIGN_PAUSE_ENDPOINT,
+  CAMPAIGN_RESUME_ENDPOINT,
+  CAMPAIGN_CANCEL_ENDPOINT,
+  CAMPAIGN_RESCHEDULE_ENDPOINT,
+  CAMPAIGN_STOP_ENDPOINT,
   CAMPAIGN_UPDATE_ENDPOINT,
   CAMPAIGN_WA_TEMPLATES_ENDPOINT,
   PHONEBOOK_GROUP_COUNT_ENDPOINT,
@@ -129,6 +134,38 @@ export function useSendTestCampaign() {
   >({
     mutationFn: ({ body, ...params }) =>
       callEndpoint(CAMPAIGN_TEST_ENDPOINT, { params, body }),
+  });
+}
+
+/** List actions that only change the status: pause, resume, cancel, stop (refreshes the list). */
+export type CampaignStatusAction = "pause" | "resume" | "cancel" | "stop";
+const STATUS_ACTION_ENDPOINTS = {
+  pause: CAMPAIGN_PAUSE_ENDPOINT,
+  resume: CAMPAIGN_RESUME_ENDPOINT,
+  cancel: CAMPAIGN_CANCEL_ENDPOINT,
+} as const;
+
+export function useCampaignStatusAction() {
+  const refresh = useRefreshList();
+  return useMutation<
+    CampaignMessageResponse,
+    ApiError,
+    CampaignActionParams & { action: CampaignStatusAction; updateBy: string }
+  >({
+    mutationFn: ({ action, updateBy, ...params }) =>
+      action === "stop"
+        ? callEndpoint(CAMPAIGN_STOP_ENDPOINT, { params: { ...params, updateBy } })
+        : callEndpoint(STATUS_ACTION_ENDPOINTS[action], { params }),
+    onSuccess: refresh,
+  });
+}
+
+/** Reschedule: the final call of the editor in reschedule mode (instead of schedule). */
+export function useRescheduleCampaign() {
+  const refresh = useRefreshList();
+  return useMutation<CampaignMessageResponse, ApiError, CampaignActionParams>({
+    mutationFn: (params) => callEndpoint(CAMPAIGN_RESCHEDULE_ENDPOINT, { params }),
+    onSuccess: refresh,
   });
 }
 
