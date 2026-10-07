@@ -403,10 +403,16 @@ export const CAMPAIGN_EDITOR_TEXT = {
   launch: "Launch",
   saving: "Saving…",
   launchTitle: "Launch campaign?",
-  launchMessage: (title: string) => `"${title}" will start sending at the scheduled time.`,
+  launchMessage: (title: string) => `"${title}" will start sending right away.`,
   confirmLaunch: "Launch",
+  // Scheduled start: the same action, worded as scheduling.
+  scheduleAction: "Schedule",
+  scheduleTitle: "Schedule campaign?",
+  scheduleMessage: (title: string) => `"${title}" will start sending at the scheduled time.`,
   draftNeedsName: "Enter a free campaign name to save a draft.",
   fixErrorsAt: (section: string) => `Please fix the highlighted fields in ${section}.`,
+  /** The one problem shown on Launch / Schedule: "Batching: Every batch must start after now…". */
+  issueToast: (section: string, message: string) => `${section}: ${message}`,
   detailsSection: "Campaign details",
 
   // toasts
@@ -450,7 +456,7 @@ export const CAMPAIGN_VALIDATION_TEXT = {
     expiryAmount: "Enter how long the message stays valid.",
     expiryTooLong: "Expiry can't be more than 15 days.",
     expiryUntil: "Pick when the message expires.",
-    expiryPast: "Pick an expiry time in the future.",
+    expiryPast: "The expiry time must be after the campaign starts.",
   },
   batching: {
     splitValue: "Choose between 2 and 10 batches, no more than the valid recipients.",
@@ -461,6 +467,7 @@ export const CAMPAIGN_VALIDATION_TEXT = {
     manualZero: "Every batch needs at least 1 recipient.",
     manualTooMany: (max: number) => `You can have at most ${max} batches.`,
     manualTime: "Pick a start time for every batch.",
+    manualPast: "Every batch must start after now: move the batch times later.",
     manualOrder: "Batches must start in order (each after the one before).",
   },
   repeat: {
@@ -468,9 +475,11 @@ export const CAMPAIGN_VALIDATION_TEXT = {
     dates: "Pick the dates of the month.",
     months: "Pick the months.",
     specific: "Add the dates and times to repeat on.",
+    specificPast: "Custom dates must be after the campaign starts.",
     interval: "Enter a repeat interval of 2 or more.",
     occurrences: "Enter how many times it repeats.",
-    endDate: "Pick an end date in the future.",
+    endDate: "Pick the date the repeat ends.",
+    endTooSoon: "The repeat must end at least 24 hours after the campaign starts.",
   },
   scheduleRequired: "Pick the date and time to send.",
   schedulePast: "Pick a time in the future.",

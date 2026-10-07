@@ -1,10 +1,5 @@
-import { format, parse, partsOf, toDate } from "./dateTime";
-
-/** Date → the picker's value ("yyyy-MM-dd HH:mm:ss", browser local time). */
-export const toLocalDateTime = (date: Date): string => format(partsOf(date));
-
-/** The picker's value → Date (null when empty / invalid). */
-export function fromLocalDateTime(value: string): Date | null {
-  const parts = parse(value);
-  return parts ? toDate(parts) : null;
-}
+/** The picker's value ("YYYY-MM-DD HH:mm:ss", browser local time) <-> Date, from the shared dayjs helpers. */
+export {
+  toLocalValue as toLocalDateTime,
+  fromLocalValue as fromLocalDateTime,
+} from "@/shared/lib/date";

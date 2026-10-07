@@ -12,7 +12,7 @@ import type {
   CampaignDraftState,
   CampaignDraftVariable,
 } from "@/shared/slices";
-import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
+import { localToUtc } from "@/shared/lib";
 import { batchesPayload, manualStartOf } from "./batches";
 import { recurrencePayload } from "./repeat";
 import { canRepeat, primaryFile, START_NOW_DELAY_MS } from "./rules";
@@ -25,7 +25,6 @@ export interface CampaignRequestContext {
   channelId: number;
   tucId: number;
   updateBy: string;
-  userName?: string;
   /** Injected for tests; defaults to the current time. */
   now?: Date;
 }
@@ -191,10 +190,10 @@ function scheduleOf(draft: CampaignDraftState, now: Date): CampaignSchedule {
       ...repeat,
     };
   }
-  const at = fromLocalDateTime(draft.schedule.time);
   return {
     start_immediately: false,
-    schedule_time: at ? at.toISOString() : "",
+    // Browser-local pick → UTC.
+    schedule_time: localToUtc(draft.schedule.time),
     time_zone,
     ...repeat,
   };
@@ -222,8 +221,6 @@ export function buildCampaignPayload(
     settings: settingsPayload(draft),
     preview: { enabled: false },
     test: { enabled: false, numbers: [], variables: [] },
-    estimate: { enabled: false },
-    is_direct_send: false,
   };
 }
 
@@ -241,6 +238,5 @@ export function buildCampaignUpdateRequest(
     update_by: ctx.updateBy,
     tuc_id: ctx.tucId,
     tenant_id: ctx.tucId,
-    aux_data: { tuc_username: ctx.userName },
   };
 }

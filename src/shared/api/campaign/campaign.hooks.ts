@@ -33,7 +33,7 @@ import type {
   CampaignNameCheckResponse,
   CampaignProcessingRequest,
   CampaignProcessingResponse,
-  CampaignUpdateBody,
+  CampaignUpdateRequest,
 } from "./campaign.types";
 
 export const CAMPAIGN_STATUS_ALL = "All";
@@ -65,15 +65,14 @@ export function useCheckCampaignName() {
   });
 }
 
-/** PUT campaigns/{id}; `launch` sets the is-launch-campaign header (warcs updateCampaign). */
+/** PUT campaigns/{id}: saves the whole campaign (Launch then calls the schedule endpoint). */
 export function useSaveCampaign() {
   const refresh = useRefreshList();
-  return useMutation<CampaignMessageResponse, ApiError, CampaignUpdateBody>({
-    mutationFn: ({ request, launch }) =>
+  return useMutation<CampaignMessageResponse, ApiError, CampaignUpdateRequest>({
+    mutationFn: (request) =>
       callEndpoint(CAMPAIGN_UPDATE_ENDPOINT, {
         params: { id: request.campaign_id },
         body: request,
-        headers: { "is-launch-campaign": String(launch) },
       }),
     onSuccess: refresh,
   });

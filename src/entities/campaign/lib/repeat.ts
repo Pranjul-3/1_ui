@@ -5,10 +5,7 @@ import type {
   RepeatFrequency,
   RepeatIntervalType,
 } from "@/shared/slices";
-import {
-  fromLocalDateTime,
-  toLocalDateTime,
-} from "@/shared/ui/reusablecomponent";
+import { fromLocalValue, localToUtc, utcToLocal } from "@/shared/lib";
 
 // Repeat campaign (warcs recurrence builder): the request's campaign_schedule.recurrence.
 
@@ -54,8 +51,6 @@ export const intervalCountOf = (
       ? 2
       : r.intervalValue;
 
-const iso = (local: string) => fromLocalDateTime(local)?.toISOString() ?? "";
-
 /** warcs interval: every → off; alternate → 1; after N → N. */
 function intervalOf(type: RepeatIntervalType, value: number) {
   if (type === "every") return { interval_enabled: false, interval_value: 0 };
@@ -80,13 +75,13 @@ export function recurrencePayload(r: CampaignDraftRepeat): CampaignRecurrence {
       months_of_year: r.frequency === "yearly" ? r.months : [],
       specific_dates:
         r.frequency === "custom"
-          ? r.specificDates.map(iso).filter(Boolean)
+          ? r.specificDates.map(localToUtc).filter(Boolean)
           : [],
     },
     end_condition: {
       end_type: r.end === "never" ? "" : r.end,
       occurrence_count: r.end === "after" ? r.occurrences : 0,
-      end_date: r.end === "on" ? iso(r.endDate) || null : null,
+      end_date: r.end === "on" ? localToUtc(r.endDate) || null : null,
     },
   };
 }
@@ -112,10 +107,6 @@ export function repeatFromPayload(
       : rec.end_condition.end_type === "on"
         ? "on"
         : "never";
-  const local = (value: string) => {
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? "" : toLocalDateTime(d);
-  };
   return {
     enabled: true,
     frequency,
@@ -127,28 +118,34 @@ export function repeatFromPayload(
     months: data.months_of_year?.length
       ? data.months_of_year
       : (data.months ?? []),
-    specificDates: (data.specific_dates ?? []).map(local).filter(Boolean),
+    specificDates: (data.specific_dates ?? []).map(utcToLocal).filter(Boolean),
     end,
     occurrences:
       end === "after" ? rec.end_condition.occurrence_count : base.occurrences,
     endDate:
       end === "on" && rec.end_condition.end_date
-        ? local(rec.end_condition.end_date)
+        ? utcToLocal(rec.end_condition.end_date)
         : "",
   };
 }
 
+/** At least this long between the campaign start and the repeat end. */
+export const REPEAT_END_MIN_MS = 24 * 60 * 60 * 1000;
+
+/** Repeat problems; `start` is when the campaign starts (custom dates and the end are measured from it). */
 export function repeatIssues(
   r: CampaignDraftRepeat,
-  now: Date,
+  start: Date,
 ): Array<
   | "days"
   | "dates"
   | "months"
   | "specific"
+  | "specificPast"
   | "interval"
   | "occurrences"
   | "endDate"
+  | "endTooSoon"
 > {
   if (!r.enabled) return [];
   const out: ReturnType<typeof repeatIssues> = [];
@@ -161,10 +158,16 @@ export function repeatIssues(
   if (r.frequency === "yearly" && !r.months.length) out.push("months");
   if (
     r.frequency === "custom" &&
-    (!r.specificDates.length ||
-      r.specificDates.some((d) => !fromLocalDateTime(d)))
+    (!r.specificDates.length || r.specificDates.some((d) => !fromLocalValue(d)))
   )
     out.push("specific");
+  else if (
+    r.frequency === "custom" &&
+    r.specificDates.some(
+      (d) => (fromLocalValue(d)?.getTime() ?? 0) <= start.getTime(),
+    )
+  )
+    out.push("specificPast");
   if (
     r.frequency !== "custom" &&
     r.intervalType === "after" &&
@@ -173,8 +176,10 @@ export function repeatIssues(
     out.push("interval");
   if (r.end === "after" && !(r.occurrences >= 1)) out.push("occurrences");
   if (r.end === "on") {
-    const at = fromLocalDateTime(r.endDate);
-    if (!at || at.getTime() <= now.getTime()) out.push("endDate");
+    const at = fromLocalValue(r.endDate);
+    if (!at) out.push("endDate");
+    else if (at.getTime() < start.getTime() + REPEAT_END_MIN_MS)
+      out.push("endTooSoon");
   }
   return out;
 }

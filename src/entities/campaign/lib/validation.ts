@@ -1,13 +1,13 @@
 import { CAMPAIGN_VALIDATION_TEXT as V } from "@/shared/config/constants";
 import type { CampaignDraftState } from "@/shared/slices";
-import { fromLocalDateTime } from "@/shared/ui/reusablecomponent";
+import { fromLocalValue } from "@/shared/lib";
 import {
   CAMPAIGN_NAME_MIN,
   isTitleConfirmed,
   primaryFile,
   validCountOf,
 } from "./rules";
-import { batchingIssues, maxBatchesOf } from "./batches";
+import { batchingIssues, manualStartOf, maxBatchesOf } from "./batches";
 import { repeatIssues } from "./repeat";
 import { canRepeat, recipientCountOf } from "./rules";
 import { settingsIssues } from "./settings";
@@ -107,8 +107,16 @@ export function validateCampaign(
       add("variables", V.variableRequired(item.name));
   });
 
-  settingsIssues(draft, now).forEach((key) => add("settings", V.settings[key]));
-  batchingIssues(draft).forEach((key) =>
+  // When the campaign starts: now (Send immediately), the picked time, or the earliest set batch.
+  const start =
+    (draft.batching.method === "manual"
+      ? manualStartOf(draft)
+      : draft.schedule.startNow
+        ? now
+        : fromLocalValue(draft.schedule.time)) ?? now;
+
+  settingsIssues(draft, start).forEach((key) => add("settings", V.settings[key]));
+  batchingIssues(draft, now).forEach((key) =>
     add(
       "batching",
       key === "manualSum"
@@ -119,15 +127,19 @@ export function validateCampaign(
     ),
   );
   if (canRepeat(draft))
-    repeatIssues(draft.repeat, now).forEach((key) =>
+    repeatIssues(draft.repeat, start).forEach((key) =>
       add("repeat", V.repeat[key]),
     );
 
   // Set batches decide the start themselves (the Schedule section is locked then).
   if (draft.batching.method !== "manual" && !draft.schedule.startNow) {
-    const at = fromLocalDateTime(draft.schedule.time);
+    const at = fromLocalValue(draft.schedule.time);
     if (!at) add("schedule", V.scheduleRequired);
     else if (at.getTime() <= now.getTime()) add("schedule", V.schedulePast);
   }
-  return issues;
+  // Top to bottom, as on screen (Details, Recipients, Sender, …).
+  const order: CampaignSection[] = ["details", ...CAMPAIGN_STEPS];
+  return issues.sort(
+    (a, b) => order.indexOf(a.section) - order.indexOf(b.section),
+  );
 }

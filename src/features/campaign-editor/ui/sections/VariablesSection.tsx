@@ -22,7 +22,6 @@ export function VariablesSection({
   return (
     <EditorSection
       section="variables"
-      issues={e.issuesOf("variables")}
       locked={e.sectionsLocked}
       open={e.isSectionOpen("variables")}
       onOpenChange={(o) => e.setSectionOpen("variables", o)}

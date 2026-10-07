@@ -1,9 +1,9 @@
+import { fromLocalValue, toLocalValue } from "@/shared/lib/date";
 import type { DateTimeParts } from "../DateTimePicker.types";
 
 // Local browser time only: no time-zone conversion anywhere.
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const PATTERN = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 
 export const partsOf = (d: Date): DateTimeParts => ({
   year: d.getFullYear(),
@@ -16,14 +16,12 @@ export const partsOf = (d: Date): DateTimeParts => ({
 
 export const toDate = (p: DateTimeParts) => new Date(p.year, p.month, p.day, p.hour, p.minute, p.second);
 
-export const format = (p: DateTimeParts) => `${p.year}-${pad(p.month + 1)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
+// Value text <-> parts through the shared dayjs helpers (strict: impossible dates are rejected).
+export const format = (p: DateTimeParts) => toLocalValue(toDate(p));
 
 export function parse(value: string): DateTimeParts | null {
-  const m = PATTERN.exec(value.trim());
-  if (!m) return null;
-  const [, y, mo, d, h, mi, s] = m.map(Number);
-  const parts = { year: y, month: mo - 1, day: d, hour: h, minute: mi, second: s };
-  return format(partsOf(toDate(parts))) === value.trim() ? parts : null;
+  const date = fromLocalValue(value);
+  return date ? partsOf(date) : null;
 }
 
 /** Start of a local day. */

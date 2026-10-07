@@ -132,8 +132,6 @@ export interface CampaignPayload {
   };
   preview: { enabled: boolean };
   test: { enabled: boolean; numbers: string[]; variables: CampaignVariable[] };
-  estimate: { enabled: boolean };
-  is_direct_send: boolean;
 }
 
 /** PUT campaigns/{id}: the payload plus the fields warcs updateCampaign adds. */
@@ -144,13 +142,6 @@ export interface CampaignUpdateRequest extends CampaignPayload {
   update_by: string;
   tuc_id: number;
   tenant_id: number;
-  aux_data: { tuc_username?: string };
-}
-
-export interface CampaignUpdateBody {
-  request: CampaignUpdateRequest;
-  /** Sent as the `is-launch-campaign` header. */
-  launch: boolean;
 }
 
 export interface CampaignProcessingFile {

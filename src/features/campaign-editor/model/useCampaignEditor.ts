@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CAMPAIGN_EDITOR_TEXT as T,
   CAMPAIGN_VALIDATION_TEXT as V,
@@ -27,7 +27,6 @@ import {
   draftFromDetail,
   isTitleConfirmed,
   validateCampaign,
-  type CampaignIssue,
   type CampaignSection,
 } from "@/entities/campaign";
 import { useCampaignFiles } from "./useCampaignFiles";
@@ -70,12 +69,6 @@ export function useCampaignEditor(
   const save = useSaveCampaign();
   const schedule = useScheduleCampaign();
   const [nameStatus, setNameStatus] = useState<NameStatus>("idle");
-  // After the first Launch attempt the issues follow the draft live, so each fix clears its own message.
-  const [showIssues, setShowIssues] = useState(false);
-  const issues = useMemo<CampaignIssue[]>(
-    () => (showIssues ? validateCampaign(draft) : []),
-    [showIssues, draft],
-  );
   const [confirmLaunch, setConfirmLaunch] = useState(false);
   // Which sections are open: the user toggles them; Launch opens the first one with a problem.
   const [openSections, setOpenSections] = useState<
@@ -163,7 +156,7 @@ export function useCampaignEditor(
       updateBy: getUpdateBy(),
     });
     try {
-      await save.mutateAsync({ request, launch });
+      await save.mutateAsync(request);
     } catch (error) {
       toast.error(isApiError(error) ? error.message : T.saveFailed);
       return;
@@ -184,28 +177,32 @@ export function useCampaignEditor(
     }
   };
 
+  /**
+   * Checks everything against the moment of the click (times included). One problem at a time, top to
+   * bottom: open and scroll to its section, and say it in a toast ("Batching: …"). True when all is right.
+   */
+  const checkBeforeSend = () => {
+    const first = validateCampaign(draft, new Date())[0];
+    if (!first) return true;
+    if (first.section !== "details") setSectionOpen(first.section, true);
+    window.requestAnimationFrame(() =>
+      document
+        .querySelector(`[data-section="${first.section}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+    toast.error(
+      T.issueToast(
+        first.section === "details"
+          ? T.detailsSection
+          : T.sections[first.section],
+        first.message,
+      ),
+    );
+    return false;
+  };
+
   const requestLaunch = () => {
-    const found = validateCampaign(draft);
-    setShowIssues(true);
-    const first = found[0];
-    if (first) {
-      // One section at a time (like the template editors): open it, scroll to it, name it in the toast.
-      if (first.section !== "details") setSectionOpen(first.section, true);
-      window.requestAnimationFrame(() =>
-        document
-          .querySelector(`[data-section="${first.section}"]`)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      );
-      toast.error(
-        T.fixErrorsAt(
-          first.section === "details"
-            ? T.detailsSection
-            : T.sections[first.section],
-        ),
-      );
-      return;
-    }
-    setConfirmLaunch(true);
+    if (checkBeforeSend()) setConfirmLaunch(true);
   };
 
   return {
@@ -227,9 +224,6 @@ export function useCampaignEditor(
     sectionsLocked: !titleConfirmed,
     canCheckTitle:
       !nameLocked && !titleConfirmed && title.length >= CAMPAIGN_NAME_MIN,
-    issues,
-    issuesOf: (section: CampaignIssue["section"]) =>
-      issues.filter((i) => i.section === section).map((i) => i.message),
     isSectionOpen: (section: CampaignSection) => openSections.has(section),
     setSectionOpen,
     canSaveDraft: isTitleConfirmed(draft) && sender.channelId !== undefined,
@@ -240,7 +234,8 @@ export function useCampaignEditor(
     closeLaunch: () => setConfirmLaunch(false),
     launch: () => {
       setConfirmLaunch(false);
-      void send(true);
+      // Time has passed since the dialog opened: check the times again at the moment of confirming.
+      if (checkBeforeSend()) void send(true);
     },
   };
 }

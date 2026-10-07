@@ -157,7 +157,6 @@ export function BatchingSection({
   return (
     <EditorSection
       section="batching"
-      issues={e.issuesOf("batching")}
       locked={e.sectionsLocked || total === 0}
       lockedReason={e.sectionsLocked ? undefined : T.batching.needsRecipients}
       open={e.isSectionOpen("batching")}
@@ -300,7 +299,11 @@ export function BatchingSection({
                       A.manualBatchChanged({ id: b.id, patch: { time } }),
                     )
                   }
-                  min="now"
+                  // Not before the previous batch (the first: not in the past).
+                  min={
+                    (i > 0 && fromLocalDateTime(batching.manual[i - 1].time)) ||
+                    "now"
+                  }
                 />
                 <Button
                   variant="ghost"

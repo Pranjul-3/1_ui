@@ -14,13 +14,6 @@ export interface HttpRequest {
   server?: ApiServerName;
 }
 
-/** Headers added to every request (e.g. auth). Set once at app start with `configureApiClient`. */
-let defaultHeaders: () => Record<string, string> = () => ({});
-
-export function configureApiClient(options: { getHeaders: () => Record<string, string> }) {
-  defaultHeaders = options.getHeaders;
-}
-
 export function buildUrl(path: string, query?: QueryParams, server: ApiServerName = API_CONFIG.defaultServer): string {
   const baseUrl = API_CONFIG.servers[server];
   if (!baseUrl) throw new ApiError(0, API_TEXT.noBaseUrl);
@@ -76,7 +69,6 @@ export async function httpRequest({ method, path, query, body, headers, signal, 
       headers: {
         Accept: "application/json",
         ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
-        ...defaultHeaders(),
         ...headers,
       },
       body: body === undefined ? undefined : isForm ? (body as BodyInit) : JSON.stringify(body),

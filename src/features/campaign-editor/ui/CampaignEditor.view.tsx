@@ -1,4 +1,5 @@
-import { ArrowLeft, Rocket, Save } from "lucide-react";
+import { ArrowLeft, CalendarClock, Rocket, Save } from "lucide-react";
+import { isScheduledStart } from "@/entities/campaign";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import {
   Button,
@@ -29,6 +30,8 @@ export interface CampaignEditorProps {
 /** Create, edit and clone page (like the RCS template editor): form + template preview, sticky actions. */
 export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
   const e = useCampaignEditor(target, onClose);
+  // "Send immediately" → Launch; a scheduled start → Schedule (from Redux).
+  const scheduled = isScheduledStart(e.draft);
 
   return (
     <div className={styles.root}>
@@ -89,12 +92,14 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
             {T.saveDraft}
           </Button>
           <Button
-            icon={<Rocket size={16} />}
+            icon={
+              scheduled ? <CalendarClock size={16} /> : <Rocket size={16} />
+            }
             onClick={e.requestLaunch}
             disabled={e.isLoading || e.isSaving}
             disabledReason={T.saving}
           >
-            {T.launch}
+            {scheduled ? T.scheduleAction : T.launch}
           </Button>
         </div>
       </footer>
@@ -103,9 +108,13 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
         isOpen={e.confirmLaunch}
         onClose={e.closeLaunch}
         onConfirm={e.launch}
-        title={T.launchTitle}
-        message={T.launchMessage(e.draft.title)}
-        confirmLabel={T.confirmLaunch}
+        title={scheduled ? T.scheduleTitle : T.launchTitle}
+        message={
+          scheduled
+            ? T.scheduleMessage(e.draft.title)
+            : T.launchMessage(e.draft.title)
+        }
+        confirmLabel={scheduled ? T.scheduleAction : T.confirmLaunch}
       />
     </div>
   );

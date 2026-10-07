@@ -15,7 +15,6 @@ export function SenderSection({ editor: e }: { editor: CampaignEditorState }) {
   return (
     <EditorSection
       section="sender"
-      issues={e.issuesOf("sender")}
       locked={e.sectionsLocked}
       open={e.isSectionOpen("sender")}
       onOpenChange={(o) => e.setSectionOpen("sender", o)}

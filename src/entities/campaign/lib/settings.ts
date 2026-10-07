@@ -4,10 +4,7 @@ import type {
   CampaignDraftState,
   ExpiryUnit,
 } from "@/shared/slices";
-import {
-  fromLocalDateTime,
-  toLocalDateTime,
-} from "@/shared/ui/reusablecomponent";
+import { fromLocalValue, localToUtc, utcToLocal } from "@/shared/lib";
 import { variableItems } from "./variables";
 
 // Additional settings: URL shortener + message expiry (warcs, without the template-TTL rules).
@@ -43,8 +40,6 @@ export function settingsPayload(
 ): CampaignPayload["settings"] {
   const { shortener, expiry } = draft.settings;
   const eligible = shortenerVariables(draft).map(placeholderOf);
-  const expiryAt =
-    expiry.mode === "until" ? fromLocalDateTime(expiry.until) : null;
   return {
     url_shortener: shortener.enabled
       ? {
@@ -71,7 +66,7 @@ export function settingsPayload(
               expiry.mode === "duration"
                 ? `${Number(expiry.amount)}${expiry.unit}`
                 : "",
-            expireTime: expiryAt ? expiryAt.toISOString() : "",
+            expireTime: expiry.mode === "until" ? localToUtc(expiry.until) : "",
           }
         : { enabled: false, ttl: "", expireTime: "" },
   };
@@ -90,7 +85,6 @@ export function settingsFromPayload(
   const short = settings?.url_shortener;
   const exp = settings?.expiry;
   const ttl = /^(\d+(?:\.\d+)?)([smhd])$/.exec(exp?.ttl ?? "");
-  const until = exp?.expireTime ? new Date(exp.expireTime) : null;
   return {
     shortener: short?.enabled
       ? {
@@ -114,10 +108,7 @@ export function settingsFromPayload(
             ...base.expiry,
             enabled: true,
             mode: "until",
-            until:
-              until && !Number.isNaN(until.getTime())
-                ? toLocalDateTime(until)
-                : "",
+            until: utcToLocal(exp.expireTime),
           }
       : base.expiry,
   };
@@ -126,7 +117,8 @@ export function settingsFromPayload(
 /** Problems with the settings (for the "settings" section), as text keys the caller maps to messages. */
 export function settingsIssues(
   draft: CampaignDraftState,
-  now: Date,
+  /** When the campaign starts: an expiry date must be after it. */
+  start: Date,
 ): Array<
   | "domain"
   | "variables"
@@ -149,10 +141,10 @@ export function settingsIssues(
       else if (amount * UNIT_MS[expiry.unit] > EXPIRY_MAX_MS)
         out.push("expiryTooLong");
     } else {
-      const at = fromLocalDateTime(expiry.until);
+      const at = fromLocalValue(expiry.until);
       if (!at) out.push("expiryUntil");
-      else if (at.getTime() <= now.getTime()) out.push("expiryPast");
-      else if (at.getTime() - now.getTime() > EXPIRY_MAX_MS)
+      else if (at.getTime() <= start.getTime()) out.push("expiryPast");
+      else if (at.getTime() - start.getTime() > EXPIRY_MAX_MS)
         out.push("expiryTooLong");
     }
   }

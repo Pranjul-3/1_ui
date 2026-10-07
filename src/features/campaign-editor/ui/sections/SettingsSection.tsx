@@ -48,7 +48,6 @@ export function SettingsSection({
   return (
     <EditorSection
       section="settings"
-      issues={e.issuesOf("settings")}
       locked={e.sectionsLocked}
       open={e.isSectionOpen("settings")}
       onOpenChange={(o) => e.setSectionOpen("settings", o)}

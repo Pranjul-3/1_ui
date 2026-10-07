@@ -27,7 +27,6 @@ export function RepeatSection({ editor: e }: { editor: CampaignEditorState }) {
   return (
     <EditorSection
       section="repeat"
-      issues={e.issuesOf("repeat")}
       // Repeat needs a scheduled start (from Redux): locked while the schedule is "Send immediately".
       locked={e.sectionsLocked || !canRepeat(e.draft)}
       lockedReason={e.sectionsLocked ? undefined : T.repeat.needsSchedule}

@@ -59,7 +59,6 @@ export function RecipientsSection({
   return (
     <EditorSection
       section="recipients"
-      issues={e.issuesOf("recipients")}
       locked={e.sectionsLocked}
       open={e.isSectionOpen("recipients")}
       onOpenChange={(o) => e.setSectionOpen("recipients", o)}

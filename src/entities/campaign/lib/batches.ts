@@ -4,10 +4,7 @@ import type {
   CampaignDraftManualBatch,
   CampaignDraftState,
 } from "@/shared/slices";
-import {
-  fromLocalDateTime,
-  toLocalDateTime,
-} from "@/shared/ui/reusablecomponent";
+import { fromLocalValue, utcToLocal } from "@/shared/lib";
 import { recipientCountOf, START_NOW_DELAY_MS } from "./rules";
 
 // Batching (warcs BatchingManagement / batchGenerator): the batch list is always computed from the draft.
@@ -32,7 +29,7 @@ export const secondsToInterval = (seconds: number) =>
 /** When the campaign (and so the first batch) starts. */
 export function startTimeOf(draft: CampaignDraftState, now: Date): Date {
   if (!draft.schedule.startNow) {
-    const at = fromLocalDateTime(draft.schedule.time);
+    const at = fromLocalValue(draft.schedule.time);
     if (at) return at;
   }
   return new Date(now.getTime() + START_NOW_DELAY_MS);
@@ -71,7 +68,7 @@ export function manualStartOf(
   draft: Pick<CampaignDraftState, "batching">,
 ): Date | null {
   const times = draft.batching.manual
-    .map((b) => fromLocalDateTime(b.time))
+    .map((b) => fromLocalValue(b.time))
     .filter((t): t is Date => !!t);
   return times.length
     ? new Date(Math.min(...times.map((t) => t.getTime())))
@@ -92,7 +89,7 @@ export function batchesPayload(
     );
   }
   if (batching.method === "manual" && batching.manual.length) {
-    const times = batching.manual.map((b) => fromLocalDateTime(b.time));
+    const times = batching.manual.map((b) => fromLocalValue(b.time));
     const first = times[0]?.getTime() ?? startTimeOf(draft, now).getTime();
     return batching.manual.map((b, i) => {
       const t = times[i];
@@ -129,9 +126,7 @@ export function batchingFromPayload(
       manual: batches.map<CampaignDraftManualBatch>((b, i) => ({
         id: `batch-${i + 1}`,
         size: b.batch_size,
-        time: b.batch_schedule_time
-          ? toLocalDateTime(new Date(b.batch_schedule_time))
-          : "",
+        time: b.batch_schedule_time ? utcToLocal(b.batch_schedule_time) : "",
       })),
     };
   }
@@ -140,6 +135,8 @@ export function batchingFromPayload(
 
 export function batchingIssues(
   draft: CampaignDraftState,
+  /** The moment Launch / Schedule is clicked. */
+  now: Date,
 ): Array<
   | "splitValue"
   | "interval"
@@ -149,6 +146,7 @@ export function batchingIssues(
   | "manualZero"
   | "manualTooMany"
   | "manualTime"
+  | "manualPast"
   | "manualOrder"
 > {
   const { batching } = draft;
@@ -169,8 +167,11 @@ export function batchingIssues(
         out.push("manualTooMany");
       if (batching.manual.reduce((n, b) => n + b.size, 0) !== total)
         out.push("manualSum");
-      const times = batching.manual.map((b) => fromLocalDateTime(b.time));
+      const times = batching.manual.map((b) => fromLocalValue(b.time));
       if (times.some((t) => !t)) out.push("manualTime");
+      // Every batch after the moment Schedule is clicked.
+      else if (times.some((t) => t && t.getTime() <= now.getTime()))
+        out.push("manualPast");
       else if (
         times.some(
           (t, i) =>

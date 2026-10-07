@@ -63,7 +63,6 @@ export function ScheduleSection({
   return (
     <EditorSection
       section="schedule"
-      issues={e.issuesOf("schedule")}
       // Set batches: the earliest batch time is the start (warcs), so there is nothing to pick here.
       locked={e.sectionsLocked || draft.batching.method === "manual"}
       lockedReason={e.sectionsLocked ? undefined : T.batching.scheduleByBatches}

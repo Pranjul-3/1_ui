@@ -15,7 +15,8 @@ import {
   type CampaignDraftVariable,
   type CampaignEditorMode,
 } from "@/shared/slices";
-import { countryList, toLocalDateTime } from "@/shared/ui/reusablecomponent";
+import { utcToLocal } from "@/shared/lib";
+import { countryList } from "@/shared/ui/reusablecomponent";
 import { batchingFromPayload } from "./batches";
 import { repeatFromPayload } from "./repeat";
 import { settingsFromPayload } from "./settings";
@@ -116,9 +117,6 @@ export function draftFromDetail(
   const base = createInitialCampaignDraft(mode);
   const variables = detail.template.variables ?? [];
   const schedule = detail.campaign_schedule;
-  const scheduledAt = schedule?.schedule_time
-    ? new Date(schedule.schedule_time)
-    : null;
   const counts = detail.processing_files?.[0]?.file_details;
 
   return {
@@ -196,12 +194,10 @@ export function draftFromDetail(
     ),
     schedule: {
       startNow: schedule ? schedule.start_immediately : true,
-      time:
-        !schedule?.start_immediately &&
-        scheduledAt &&
-        !Number.isNaN(scheduledAt.getTime())
-          ? toLocalDateTime(scheduledAt)
-          : "",
+      // UTC from the backend → browser-local field value.
+      time: schedule?.start_immediately
+        ? ""
+        : utcToLocal(schedule?.schedule_time),
     },
   };
 }

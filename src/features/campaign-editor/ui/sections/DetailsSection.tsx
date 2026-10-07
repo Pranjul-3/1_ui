@@ -23,7 +23,6 @@ const CHANNEL_ICONS = {
 /** Title (with Check) and channel, full width, above the numbered sections (warcs channelTitleGrp). */
 export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
   const { draft, dispatch } = e;
-  const issues = e.issuesOf("details");
   // When the name is locked (edit / clone) the whole field already explains it: no second tooltip on Check.
   const checkReason = e.nameLocked
     ? undefined
@@ -32,10 +31,7 @@ export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
       : V.nameShort;
 
   return (
-    <div
-      className={styles.titleCard}
-      data-invalid={issues.length ? true : undefined}
-    >
+    <div className={styles.titleCard}>
       <Tooltip content={T.nameLocked} disabled={!e.nameLocked}>
         <TextField
           label={T.name}
@@ -86,14 +82,6 @@ export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
           />
         </div>
       </Tooltip>
-
-      {issues.length > 0 && (
-        <ul className={styles.issues}>
-          {issues.map((issue) => (
-            <li key={issue}>{issue}</li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

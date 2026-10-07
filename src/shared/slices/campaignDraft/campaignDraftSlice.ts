@@ -558,6 +558,11 @@ export const campaignDraftSlice = createSlice({
         ...(end ? { occurrences: D.occurrences, endDate: D.endDate } : {}),
         ...p,
       };
+      // Custom dates always in ascending order ("yyyy-MM-dd HH:mm:ss" sorts as text); unset ones last.
+      if (p.specificDates)
+        state.repeat.specificDates = [...p.specificDates].sort((a, b) =>
+          !a ? 1 : !b ? -1 : a.localeCompare(b),
+        );
     },
 
     scheduleChanged(

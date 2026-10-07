@@ -111,10 +111,6 @@
     t.$white 100%
   );
 
-  &[data-invalid] {
-    border-color: t.$danger;
-  }
-
   @include t.below-sm {
     padding: 12px;
   }
@@ -125,18 +121,6 @@
   padding: 32px 0;
   text-align: center;
   color: t.$gray-500;
-}
-
-.issues {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 8px 10px 8px 26px;
-  border-radius: 6px;
-  background: #fef2f2;
-  font-size: 12px;
-  color: #991b1b;
 }
 
 .notice {
