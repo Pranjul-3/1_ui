@@ -151,6 +151,8 @@ export interface CampaignDraftRepeat {
 
 /** Test campaign (warcs CampaignTestModal): up to 5 numbers and a value for each template variable. */
 export interface CampaignDraftTest {
+  /** The number being typed (added to `numbers` with Add / Enter). */
+  input: string;
   numbers: string[];
   /** Typed value per template slot index (prefilled from Fixed text when not typed). */
   values: Record<number, string>;

@@ -211,15 +211,19 @@ export function useCampaignEditor(
    * Test campaign (warcs use-campaign-test-flow): check the numbers and values, save the campaign with
    * its test settings, then send it to the test numbers. One problem at a time, as a toast.
    */
+  // Closing the dialog (any way, or after sending) clears its state in Redux.
+  const closeTest = () => {
+    setTestOpen(false);
+    dispatch(A.testCleared());
+  };
+
   const sendTest = async () => {
     const issue = testIssues(draft)[0];
     if (issue) {
       toast.error(
         issue.key === "numbersRequired"
           ? T.test.issues.numbersRequired
-          : issue.key === "numberInvalid"
-            ? T.test.issues.numberInvalid(issue.number)
-            : T.test.issues.valueRequired(issue.name),
+          : T.test.issues.valueRequired(issue.name),
       );
       return;
     }
@@ -237,7 +241,7 @@ export function useCampaignEditor(
         body: testPayloadOf(draft),
       });
       toast.success(T.test.sent);
-      setTestOpen(false);
+      closeTest();
     } catch (error) {
       toast.error(isApiError(error) ? error.message : T.test.failed);
     }
@@ -277,7 +281,7 @@ export function useCampaignEditor(
       !!draft.template.id,
     testOpen,
     openTest: () => setTestOpen(true),
-    closeTest: () => setTestOpen(false),
+    closeTest,
     sendTest,
     isTesting: sendTestRequest.isPending,
     saveDraft: () => void send(false),

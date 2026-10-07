@@ -103,7 +103,7 @@ export const createInitialCampaignDraft = (
   settings: DEFAULT_SETTINGS,
   batching: DEFAULT_BATCHING,
   repeat: DEFAULT_REPEAT,
-  test: { numbers: [""], values: {} },
+  test: { input: "", numbers: [], values: {} },
   schedule: { startNow: true, time: "" },
 });
 
@@ -578,8 +578,22 @@ export const campaignDraftSlice = createSlice({
     },
 
     /* ---------- test campaign ---------- */
-    testNumbersChanged(state, action: PayloadAction<string[]>) {
-      state.test.numbers = action.payload;
+    testInputChanged(state, action: PayloadAction<string>) {
+      state.test.input = action.payload;
+    },
+    /** The typed number becomes a chip (the caller has checked it). */
+    testNumberAdded(state) {
+      state.test.numbers.push(state.test.input.trim());
+      state.test.input = "";
+    },
+    testNumberRemoved(state, action: PayloadAction<string>) {
+      state.test.numbers = state.test.numbers.filter(
+        (n) => n !== action.payload,
+      );
+    },
+    /** Closing the test dialog: nothing of it stays. */
+    testCleared(state) {
+      state.test = { input: "", numbers: [], values: {} };
     },
     testValueChanged(
       state,

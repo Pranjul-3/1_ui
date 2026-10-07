@@ -19,8 +19,25 @@ export function testValueOf(draft: CampaignDraftState, index: number): string {
   return mapped?.mode === "static" ? mapped.value : "";
 }
 
-const filledNumbers = (draft: CampaignDraftState) =>
-  draft.test.numbers.map((n) => n.trim()).filter(Boolean);
+const filledNumbers = (draft: CampaignDraftState) => draft.test.numbers;
+
+/** Can the typed number be added? Checked on Add / Enter (one problem, as a text key). */
+export function testNumberIssue(
+  draft: CampaignDraftState,
+): "empty" | "invalid" | "duplicate" | "max" | null {
+  const n = draft.test.input.trim();
+  if (!n) return "empty";
+  const digits = n.replace(/^\+/, "");
+  if (
+    !/^\d+$/.test(digits) ||
+    digits.length < TEST_NUMBER_MIN_DIGITS ||
+    digits.length > TEST_NUMBER_MAX_DIGITS
+  )
+    return "invalid";
+  if (draft.test.numbers.includes(n)) return "duplicate";
+  if (draft.test.numbers.length >= TEST_NUMBERS_MAX) return "max";
+  return null;
+}
 
 /** The `test` part of the request: every template slot, named ones with their test value (static). */
 export function testPayloadOf(draft: CampaignDraftState): CampaignTestPayload {
@@ -42,20 +59,8 @@ export function testPayloadOf(draft: CampaignDraftState): CampaignTestPayload {
 /** What stops a test, first problem first (as text keys the caller maps to messages). */
 export function testIssues(
   draft: CampaignDraftState,
-): Array<
-  | { key: "numbersRequired" }
-  | { key: "numberInvalid"; number: string }
-  | { key: "valueRequired"; name: string }
-> {
-  const numbers = filledNumbers(draft);
-  if (!numbers.length) return [{ key: "numbersRequired" }];
-  const bad = numbers.find(
-    (n) =>
-      !/^\+?\d+$/.test(n) ||
-      n.replace("+", "").length < TEST_NUMBER_MIN_DIGITS ||
-      n.replace("+", "").length > TEST_NUMBER_MAX_DIGITS,
-  );
-  if (bad) return [{ key: "numberInvalid", number: bad }];
+): Array<{ key: "numbersRequired" } | { key: "valueRequired"; name: string }> {
+  if (!draft.test.numbers.length) return [{ key: "numbersRequired" }];
   const empty = variableItems(draft.template.slots).find(
     (item) => !testValueOf(draft, item.index).trim(),
   );
