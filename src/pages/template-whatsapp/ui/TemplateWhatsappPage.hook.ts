@@ -6,6 +6,7 @@ import { CURRENT_TUC_ID, getUpdateBy } from "@/shared/config/session";
 import { isApiError } from "@/shared/api/core";
 import {
   useDeleteWaTemplate,
+  useSyncWaTemplates,
   useWaTemplateList,
   type WaCategory,
   type WaDeleteErrorDetails,
@@ -98,6 +99,7 @@ export function useTemplateWhatsappPage() {
   /* ---------- row actions (edit + delete only) ---------- */
   const [toDelete, setToDelete] = useState<WaTemplateListItem | null>(null);
   const deleteMutation = useDeleteWaTemplate();
+  const syncMutation = useSyncWaTemplates();
 
   const columns = useMemo(
     () =>
@@ -151,6 +153,22 @@ export function useTemplateWhatsappPage() {
         setPage(1);
       },
     },
+    /** Sync this WABA's templates with Meta, then only the list reloads (warcs handleSync). */
+    sync: async () => {
+      if (!wabaId) return;
+      try {
+        const result = await syncMutation.mutateAsync({ params: { wabaId } });
+        toast.success(T.synced(result.synced_count));
+        (result.errors ?? []).forEach((e) =>
+          toast.warning(T.syncTemplateError(e.template_id, e.error)),
+        );
+      } catch (error) {
+        toast.error(
+          isApiError(error) && error.message ? error.message : T.syncFailed,
+        );
+      }
+    },
+    isSyncing: syncMutation.isPending,
     toDelete,
     closeDelete: () => setToDelete(null),
     confirmDelete: async () => {

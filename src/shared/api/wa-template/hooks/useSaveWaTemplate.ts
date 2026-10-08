@@ -6,7 +6,11 @@ import {
   WA_TEMPLATE_LIST_ENDPOINT,
   WA_TEMPLATE_UPDATE_ENDPOINT,
 } from "../waTemplate.api";
-import type { WaCreateRequest, WaSaveResponse, WaUpdateRequest } from "../waTemplate.types";
+import type {
+  WaCreateRequest,
+  WaSaveResponse,
+  WaUpdateRequest,
+} from "../waTemplate.types";
 import { logWaSubmission } from "./logWaSubmission";
 
 /** POST templates/wa; refreshes the list. */
@@ -16,7 +20,9 @@ export function useCreateWaTemplate() {
     mutationFn: (body) => callEndpoint(WA_TEMPLATE_CREATE_ENDPOINT, { body }),
     onSuccess: (response, body) => {
       logWaSubmission("POST", body, response);
-      void client.invalidateQueries({ queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT) });
+      void client.invalidateQueries({
+        queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT),
+      });
     },
   });
 }
@@ -28,8 +34,12 @@ export function useUpdateWaTemplate() {
     mutationFn: (body) => callEndpoint(WA_TEMPLATE_UPDATE_ENDPOINT, { body }),
     onSuccess: (response, body) => {
       logWaSubmission("PUT", body, response);
-      void client.invalidateQueries({ queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT) });
-      void client.invalidateQueries({ queryKey: apiEndpointKey(WA_TEMPLATE_BY_ID_ENDPOINT) });
+      void client.invalidateQueries({
+        queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT),
+      });
+      void client.invalidateQueries({
+        queryKey: apiEndpointKey(WA_TEMPLATE_BY_ID_ENDPOINT),
+      });
     },
   });
 }

@@ -30,14 +30,16 @@ export function EmbeddedSignupPage() {
               icon={
                 <RefreshCw
                   size={16}
-                  className={cx(p.isRefreshing && styles.spin)}
+                  className={cx(p.isSyncing && styles.spin)}
                 />
               }
-              onClick={p.refresh}
-              disabled={p.isRefreshing}
-              disabledReason={BUTTON_TEXT.loading}
+              onClick={() => void p.sync()}
+              disabled={!p.selectedWabaId || p.isSyncing}
+              disabledReason={
+                p.isSyncing ? BUTTON_TEXT.loading : T.syncNeedsWaba
+              }
             >
-              {T.refresh}
+              {T.sync}
             </Button>
             <Button
               icon={<CirclePlus size={18} />}

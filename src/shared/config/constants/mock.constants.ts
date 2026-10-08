@@ -14,6 +14,7 @@ export const MOCK_HAS_UNREAD_NOTIFICATIONS = true;
 
 /** Names and server messages used by the dummy (mock) backend. */
 export const MOCK_API_TEXT = {
+  phoneSyncStarted: "Phone number sync started",
   businessName: "Demo Business",
   newBusinessName: "New Business",
   wabaName: (suffix: string) => `WABA ${suffix}`,
@@ -62,6 +63,7 @@ export const MOCK_API_TEXT = {
 
 /** Dummy WhatsApp template data (texts the mock backend answers with). */
 export const MOCK_WA_TEXT = {
+  syncDone: "Templates synced successfully",
   notFound: (id: number | string) => `Template ${id} not found`,
   usedInCampaigns: "Template is used in active campaigns",
   created: "Template created successfully",

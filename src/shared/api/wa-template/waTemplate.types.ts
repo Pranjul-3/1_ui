@@ -16,7 +16,14 @@ export type WaTemplateStatus =
   | "REJECTED"
   | "REINSTATED";
 
-export type WaSortColumn = "template_name" | "status" | "created_on" | "updated_on" | "category" | "language" | "quality_rating";
+export type WaSortColumn =
+  | "template_name"
+  | "status"
+  | "created_on"
+  | "updated_on"
+  | "category"
+  | "language"
+  | "quality_rating";
 
 /* ---------- Meta template body ---------- */
 
@@ -140,7 +147,11 @@ export interface WaTemplateListItem {
   category: WaCategory;
   language: string;
   quality_rating: string | null;
-  data: { reason?: string; web_template_type?: string; [key: string]: unknown } | null;
+  data: {
+    reason?: string;
+    web_template_type?: string;
+    [key: string]: unknown;
+  } | null;
   meta_template_id?: string;
 }
 
@@ -162,7 +173,11 @@ export interface WaTemplateDetail {
   created_on: string;
   updated_on: string;
   request: WaMetaTemplate;
-  data?: { web_template_type?: string; reason?: string; [key: string]: unknown };
+  data?: {
+    web_template_type?: string;
+    reason?: string;
+    [key: string]: unknown;
+  };
 }
 
 export interface WaTemplateIdParams {
@@ -185,4 +200,17 @@ export interface WaTemplateDeleteResponse {
 export interface WaDeleteErrorDetails {
   message?: string;
   active_campaigns?: unknown[];
+}
+
+/** GET templates/sync/{wabaId}: pulls the WABA's templates from Meta (warcs syncMetaTemplates). */
+export interface WaSyncParams {
+  wabaId: string;
+}
+
+export interface WaSyncResponse {
+  success?: boolean;
+  message?: string;
+  synced_count?: number;
+  /** Templates that could not be synced. */
+  errors?: Array<{ template_id: string; error: string }>;
 }

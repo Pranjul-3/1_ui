@@ -1,4 +1,8 @@
-import { MOCK_API_TEXT, MOCK_CAMPAIGN_TEXT as T, MOCK_WA_TEXT } from "@/shared/config/constants";
+import {
+  MOCK_API_TEXT,
+  MOCK_CAMPAIGN_TEXT as T,
+  MOCK_WA_TEXT,
+} from "@/shared/config/constants";
 import { mockError } from "../../core";
 import type {
   CampaignDetail,
@@ -23,65 +27,130 @@ import { readXlsxRows } from "../lib/readXlsx";
 const TUC = 2001;
 const WA_CHANNEL = 2;
 const RCS_CHANNEL = 3;
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
-const daysAhead = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
+const daysAgo = (n: number) =>
+  new Date(Date.now() - n * 86_400_000).toISOString();
+const daysAhead = (n: number) =>
+  new Date(Date.now() + n * 86_400_000).toISOString();
 
 let seq = 1000;
 const newId = () => `cmp-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
-const body = (variable: string, placeHolder: string): CampaignVariableSlot => ({ variable, componentType: "body", parameterType: "text", placeHolder });
+const body = (variable: string, placeHolder: string): CampaignVariableSlot => ({
+  variable,
+  componentType: "body",
+  parameterType: "text",
+  placeHolder,
+});
 
 const PLACEHOLDER_WA = /{{\s*(\w+)\s*}}/g;
 const PLACEHOLDER_RCS = /\[([A-Za-z0-9_]+)\]/g;
-const names = (text: string | undefined, re: RegExp) => [...new Set([...(text ?? "").matchAll(re)].map((m) => m[1]))];
+const names = (text: string | undefined, re: RegExp) => [
+  ...new Set([...(text ?? "").matchAll(re)].map((m) => m[1])),
+];
 
 /** WhatsApp variable_details: a media header, {{x}} in header / body text, {{x}} in URL buttons. */
-function waSlots(components: Array<{ type: string; format?: string; text?: string; buttons?: Array<{ type: string; url?: string }> }>): CampaignVariableSlot[] {
+function waSlots(
+  components: Array<{
+    type: string;
+    format?: string;
+    text?: string;
+    buttons?: Array<{ type: string; url?: string }>;
+  }>,
+): CampaignVariableSlot[] {
   return components.flatMap<CampaignVariableSlot>((c) => {
     const type = c.type.toLowerCase();
     const format = (c.format ?? "").toUpperCase();
-    if (type === "header" && ["IMAGE", "VIDEO", "DOCUMENT", "GIF"].includes(format)) {
-      return [{ variable: "header_media", componentType: "header", parameterType: format, placeHolder: "{{header_media}}" }];
+    if (
+      type === "header" &&
+      ["IMAGE", "VIDEO", "DOCUMENT", "GIF"].includes(format)
+    ) {
+      return [
+        {
+          variable: "header_media",
+          componentType: "header",
+          parameterType: format,
+          placeHolder: "{{header_media}}",
+        },
+      ];
     }
     if (type === "buttons") {
       return (c.buttons ?? []).flatMap((button, buttonIndex) =>
         button.type.toLowerCase() === "url"
-          ? names(button.url, PLACEHOLDER_WA).map((v) => ({ variable: v, componentType: "button", parameterType: "url", buttonIndex, placeHolder: `{{${v}}}#url${buttonIndex}` }))
+          ? names(button.url, PLACEHOLDER_WA).map((v) => ({
+              variable: v,
+              componentType: "button",
+              parameterType: "url",
+              buttonIndex,
+              placeHolder: `{{${v}}}#url${buttonIndex}`,
+            }))
           : [],
       );
     }
-    return names(c.text, PLACEHOLDER_WA).map((v) => ({ variable: v, componentType: type, parameterType: "text", placeHolder: `{{${v}}}` }));
+    return names(c.text, PLACEHOLDER_WA).map((v) => ({
+      variable: v,
+      componentType: type,
+      parameterType: "text",
+      placeHolder: `{{${v}}}`,
+    }));
   });
 }
 
 /** RCS variable_details: [x] in a media URL → IMAGE, in a suggestion URL → url, anywhere else → text. */
 function rcsSlots(data: unknown): CampaignVariableSlot[] {
   const slots = new Map<string, CampaignVariableSlot>();
-  const add = (variable: string, parameterType: string, componentType: string) =>
-    slots.set(`${variable}:${parameterType}`, { variable, componentType, parameterType, cardIndex: 0, placeHolder: `[${variable}]${parameterType === "text" ? "" : `#${parameterType}`}` });
+  const add = (
+    variable: string,
+    parameterType: string,
+    componentType: string,
+  ) =>
+    slots.set(`${variable}:${parameterType}`, {
+      variable,
+      componentType,
+      parameterType,
+      cardIndex: 0,
+      placeHolder: `[${variable}]${parameterType === "text" ? "" : `#${parameterType}`}`,
+    });
   const walk = (value: unknown, key: string) => {
     if (typeof value === "string") {
-      const parameterType = key === "mediaUrl" || key === "thumbnailUrl" ? "IMAGE" : key === "url" ? "url" : "text";
-      const componentType = parameterType === "url" ? "suggestion" : "standalone";
-      names(value, PLACEHOLDER_RCS).forEach((v) => add(v, parameterType, componentType));
+      const parameterType =
+        key === "mediaUrl" || key === "thumbnailUrl"
+          ? "IMAGE"
+          : key === "url"
+            ? "url"
+            : "text";
+      const componentType =
+        parameterType === "url" ? "suggestion" : "standalone";
+      names(value, PLACEHOLDER_RCS).forEach((v) =>
+        add(v, parameterType, componentType),
+      );
     } else if (Array.isArray(value)) value.forEach((v) => walk(v, key));
-    else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => walk(v, k));
+    else if (value && typeof value === "object")
+      Object.entries(value).forEach(([k, v]) => walk(v, k));
   };
   walk(data, "");
   return [...slots.values()];
 }
 
-const phonebookGroups: PhonebookGroup[] = T.phonebookGroups.map((group_name, i) => ({ group_id: 501 + i, group_name }));
+const phonebookGroups: PhonebookGroup[] = T.phonebookGroups.map(
+  (group_name, i) => ({ group_id: 501 + i, group_name }),
+);
 const GROUP_SIZES = [1250, 87, 3400, 410];
 
 const primaryMapping = {
   file_name: T.files.customers,
   is_primary: true,
   recipient_column_number: 0,
-  columns: T.columns.map((column_name, index) => ({ column_name, primary_file_index: index, index })),
+  columns: T.columns.map((column_name, index) => ({
+    column_name,
+    primary_file_index: index,
+    index,
+  })),
 };
 
-function seedCampaign(partial: Partial<CampaignDetail> & Pick<CampaignDetail, "campaign_id" | "title" | "campaign_status">): CampaignDetail {
+function seedCampaign(
+  partial: Partial<CampaignDetail> &
+    Pick<CampaignDetail, "campaign_id" | "title" | "campaign_status">,
+): CampaignDetail {
   return {
     channel_id: WA_CHANNEL,
     created_on: daysAgo(3),
@@ -93,7 +162,16 @@ function seedCampaign(partial: Partial<CampaignDetail> & Pick<CampaignDetail, "c
       remove_duplicates: true,
       use_default_country_code: false,
       country_code: "+91",
-      uploaded_files: [{ id: "f-1", name: T.files.customers, file_size: 2048, file_type: "text/csv", is_primary: true, total_lines: 120 }],
+      uploaded_files: [
+        {
+          id: "f-1",
+          name: T.files.customers,
+          file_size: 2048,
+          file_type: "text/csv",
+          is_primary: true,
+          total_lines: 120,
+        },
+      ],
       header_mapping: [primaryMapping],
     },
     template: {
@@ -101,20 +179,63 @@ function seedCampaign(partial: Partial<CampaignDetail> & Pick<CampaignDetail, "c
       template_name: MOCK_WA_TEXT.seed.welcome.name,
       channel: "whatsapp",
       variables: [
-        { ...body("1", "{{1}}"), value: { type: "dynamic", variable_value: "first_name", primary_file_index: 1 } },
-        { ...body("2", "{{2}}"), value: { type: "static", variable_value: "WELCOME10", primary_file_index: -1 } },
+        {
+          ...body("1", "{{1}}"),
+          value: {
+            type: "dynamic",
+            variable_value: "first_name",
+            primary_file_index: 1,
+          },
+        },
+        {
+          ...body("2", "{{2}}"),
+          value: {
+            type: "static",
+            variable_value: "WELCOME10",
+            primary_file_index: -1,
+          },
+        },
       ],
     },
-    batches: [{ batch_index: 1, batch_name: "batch1", batch_size: 118, batch_schedule_interval: "00:00:00", batches_type: "initial", method: "all" }],
-    campaign_schedule: { start_immediately: true, schedule_time: daysAgo(1), is_recurring: false },
-    processing_files: [{ campaign_id: partial.campaign_id, file_details: [{ fileName: T.files.customers, totalCount: 120, validCount: 118, excludeCount: 2 }] }],
+    batches: [
+      {
+        batch_index: 1,
+        batch_name: "batch1",
+        batch_size: 118,
+        batch_schedule_interval: "00:00:00",
+        batches_type: "initial",
+        method: "all",
+      },
+    ],
+    campaign_schedule: {
+      start_immediately: true,
+      schedule_time: daysAgo(1),
+      is_recurring: false,
+    },
+    processing_files: [
+      {
+        campaign_id: partial.campaign_id,
+        file_details: [
+          {
+            fileName: T.files.customers,
+            totalCount: 120,
+            validCount: 118,
+            excludeCount: 2,
+          },
+        ],
+      },
+    ],
     ...partial,
   };
 }
 
 const campaigns = new Map<string, CampaignDetail>(
   [
-    seedCampaign({ campaign_id: "cmp-seed-1", title: T.seed.welcome, campaign_status: "Draft" }),
+    seedCampaign({
+      campaign_id: "cmp-seed-1",
+      title: T.seed.welcome,
+      campaign_status: "Draft",
+    }),
     seedCampaign({
       campaign_id: "cmp-seed-2",
       title: T.seed.reminder,
@@ -125,26 +246,98 @@ const campaigns = new Map<string, CampaignDetail>(
         template_id: "101",
         template_name: MOCK_API_TEXT.seedTextName,
         channel: "rcs",
-        variables: [{ variable: "name", componentType: "standalone", parameterType: "cardDescription", cardIndex: 0, placeHolder: "[name]", value: { type: "dynamic", variable_value: "first_name", primary_file_index: 1 } }],
+        variables: [
+          {
+            variable: "name",
+            componentType: "standalone",
+            parameterType: "cardDescription",
+            cardIndex: 0,
+            placeHolder: "[name]",
+            value: {
+              type: "dynamic",
+              variable_value: "first_name",
+              primary_file_index: 1,
+            },
+          },
+        ],
       },
-      campaign_schedule: { start_immediately: false, schedule_time: daysAhead(2), is_recurring: false },
+      campaign_schedule: {
+        start_immediately: false,
+        schedule_time: daysAhead(2),
+        is_recurring: false,
+      },
     }),
-    seedCampaign({ campaign_id: "cmp-seed-3", title: T.seed.festive, campaign_status: "completed", updated_on: daysAgo(6) }),
-    seedCampaign({ campaign_id: "cmp-seed-4", title: T.seed.flash, campaign_status: "Running", updated_on: daysAgo(2) }),
-    seedCampaign({ campaign_id: "cmp-seed-5", title: T.seed.loyalty, campaign_status: "paused", updated_on: daysAgo(3) }),
+    seedCampaign({
+      campaign_id: "cmp-seed-3",
+      title: T.seed.festive,
+      campaign_status: "completed",
+      updated_on: daysAgo(6),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-4",
+      title: T.seed.flash,
+      campaign_status: "Running",
+      updated_on: daysAgo(2),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-5",
+      title: T.seed.loyalty,
+      campaign_status: "paused",
+      updated_on: daysAgo(3),
+    }),
     // One campaign for every other status, so each status (chip colour, filter, actions) can be seen.
-    seedCampaign({ campaign_id: "cmp-seed-6", title: T.seed.created, campaign_status: "created", updated_on: daysAgo(1) }),
-    seedCampaign({ campaign_id: "cmp-seed-7", title: T.seed.tested, campaign_status: "tested", updated_on: daysAgo(4) }),
-    seedCampaign({ campaign_id: "cmp-seed-8", title: T.seed.pending, campaign_status: "pending", updated_on: daysAgo(5) }),
-    seedCampaign({ campaign_id: "cmp-seed-9", title: T.seed.rejected, campaign_status: "rejected", updated_on: daysAgo(7) }),
-    seedCampaign({ campaign_id: "cmp-seed-10", title: T.seed.stopped, campaign_status: "stopped", updated_on: daysAgo(8), failure_reason: T.seed.stopReason }),
-    seedCampaign({ campaign_id: "cmp-seed-11", title: T.seed.cancelled, campaign_status: "cancelled", updated_on: daysAgo(9) }),
-    seedCampaign({ campaign_id: "cmp-seed-12", title: T.seed.failed, campaign_status: "failed", updated_on: daysAgo(10), failure_reason: T.seed.failureReason }),
+    seedCampaign({
+      campaign_id: "cmp-seed-6",
+      title: T.seed.created,
+      campaign_status: "created",
+      updated_on: daysAgo(1),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-7",
+      title: T.seed.tested,
+      campaign_status: "tested",
+      updated_on: daysAgo(4),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-8",
+      title: T.seed.pending,
+      campaign_status: "pending",
+      updated_on: daysAgo(5),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-9",
+      title: T.seed.rejected,
+      campaign_status: "rejected",
+      updated_on: daysAgo(7),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-10",
+      title: T.seed.stopped,
+      campaign_status: "stopped",
+      updated_on: daysAgo(8),
+      failure_reason: T.seed.stopReason,
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-11",
+      title: T.seed.cancelled,
+      campaign_status: "cancelled",
+      updated_on: daysAgo(9),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-12",
+      title: T.seed.failed,
+      campaign_status: "failed",
+      updated_on: daysAgo(10),
+      failure_reason: T.seed.failureReason,
+    }),
   ].map((c) => [c.campaign_id, c]),
 );
 
 /** Files uploaded per campaign: name → { header, lines }. */
-const files = new Map<string, Map<string, { columns: string[]; totalLines: number }>>();
+const files = new Map<
+  string,
+  Map<string, { columns: string[]; totalLines: number }>
+>();
 const filesOf = (campaignId: string) => {
   let map = files.get(campaignId);
   if (!map) files.set(campaignId, (map = new Map()));
@@ -155,13 +348,25 @@ const get = (id: string) => campaigns.get(id) ?? mockError(404, T.notFound(id));
 const copy = <V>(value: V): V => JSON.parse(JSON.stringify(value)) as V;
 
 export const campaignMockDb = {
-  list: (tucId: number) => [...campaigns.values()].filter((c) => c.tuc_id === tucId).sort((a, b) => b.updated_on.localeCompare(a.updated_on)),
+  list: (tucId: number) =>
+    [...campaigns.values()]
+      .filter((c) => c.tuc_id === tucId)
+      .sort((a, b) => b.updated_on.localeCompare(a.updated_on)),
 
   get,
 
   /** A free name gets an id and a "Created" campaign (warcs: the name check creates it). */
-  checkName({ id, title, tuc_id }: CampaignNameCheckRequest): CampaignNameCheckResponse {
-    const taken = [...campaigns.values()].some((c) => c.tuc_id === tuc_id && c.campaign_id !== id && c.title.trim().toLowerCase() === title.trim().toLowerCase());
+  checkName({
+    id,
+    title,
+    tuc_id,
+  }: CampaignNameCheckRequest): CampaignNameCheckResponse {
+    const taken = [...campaigns.values()].some(
+      (c) =>
+        c.tuc_id === tuc_id &&
+        c.campaign_id !== id &&
+        c.title.trim().toLowerCase() === title.trim().toLowerCase(),
+    );
     if (taken) return { already_exists: true, campaign_id: "" };
     const campaignId = id || newId();
     const existing = campaigns.get(campaignId);
@@ -198,7 +403,9 @@ export const campaignMockDb = {
 
   schedule(campaignId: string) {
     const c = get(campaignId);
-    c.campaign_status = c.campaign_schedule?.start_immediately ? "Running" : "scheduled";
+    c.campaign_status = c.campaign_schedule?.start_immediately
+      ? "Running"
+      : "scheduled";
     c.updated_on = new Date().toISOString();
     return { status: "success", message: T.scheduled };
   },
@@ -236,15 +443,32 @@ export const campaignMockDb = {
 
   /* ---------- files ---------- */
 
-  async upload(campaignId: string, file: File): Promise<CampaignFileUploadResponse> {
+  async upload(
+    campaignId: string,
+    file: File,
+  ): Promise<CampaignFileUploadResponse> {
     // The backend answers the first lines as text; .xlsx rows are joined with commas.
     const lines = file.name.toLowerCase().endsWith(".xlsx")
-      ? (await readXlsxRows(file)).filter((r) => r.some((c) => c.trim())).map((r) => r.join(","))
+      ? (await readXlsxRows(file))
+          .filter((r) => r.some((c) => c.trim()))
+          .map((r) => r.join(","))
       : (await file.text()).split(/\r?\n/).filter((l) => l.trim() !== "");
     if (!lines.length) mockError(400, T.emptyFile);
-    const columns = lines[0].split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
-    filesOf(campaignId).set(file.name, { columns, totalLines: lines.length - 1 });
-    return { [file.name]: { status: "success", filePath: `/uploads/${campaignId}/${file.name}`, topLines: lines.slice(0, 11), totalLines: lines.length - 1 } };
+    const columns = lines[0]
+      .split(/[,;\t]/)
+      .map((c) => c.trim().replace(/^"|"$/g, ""));
+    filesOf(campaignId).set(file.name, {
+      columns,
+      totalLines: lines.length - 1,
+    });
+    return {
+      [file.name]: {
+        status: "success",
+        filePath: `/uploads/${campaignId}/${file.name}`,
+        topLines: lines.slice(0, 11),
+        totalLines: lines.length - 1,
+      },
+    };
   },
 
   removeFile(campaignId: string, fileName: string) {
@@ -257,34 +481,51 @@ export const campaignMockDb = {
   /** About 1 in 20 numbers is invalid; duplicates are not detected by the dummy. */
   process(request: CampaignProcessingRequest) {
     const stored = filesOf(request.campaign_uuid);
-    const file_wise_counts: CampaignFileCount[] = request.recipient_mapping.map((m) => {
-      const total = stored.get(m.file_name)?.totalLines ?? 0;
-      const excluded = Math.floor(total / 20);
-      return { fileName: m.file_name, totalCount: total, validCount: total - excluded, excludeCount: excluded };
-    });
+    const file_wise_counts: CampaignFileCount[] = request.recipient_mapping.map(
+      (m) => {
+        const total = stored.get(m.file_name)?.totalLines ?? 0;
+        const excluded = Math.floor(total / 20);
+        return {
+          fileName: m.file_name,
+          totalCount: total,
+          validCount: total - excluded,
+          excludeCount: excluded,
+        };
+      },
+    );
     const campaign = campaigns.get(request.campaign_uuid);
-    if (campaign) campaign.processing_files = [{ campaign_id: request.campaign_uuid, file_details: file_wise_counts }];
+    if (campaign)
+      campaign.processing_files = [
+        { campaign_id: request.campaign_uuid, file_details: file_wise_counts },
+      ];
     return { status: "success" as const, file_wise_counts };
   },
 
   /* ---------- templates ---------- */
 
   waTemplates(wabaId: string): CampaignTemplatesResponse {
-    const templates = waTemplateMockDb.forBot(wabaId).map<CampaignTemplate>(({ detail, status }) => ({
-      id: detail.id,
-      template_name: detail.template_name,
-      template_status: status,
-      variable_details: waSlots(detail.request.components),
-    }));
+    const templates = waTemplateMockDb
+      .forBot(wabaId)
+      .map<CampaignTemplate>(({ detail, status }) => ({
+        id: detail.id,
+        template_name: detail.template_name,
+        template_status: status,
+        variable_details: waSlots(detail.request.components),
+      }));
     return { template_details: [{ bot_id: wabaId, templates }] };
   },
-  rcsTemplates(profile: string, messageType: string): CampaignTemplatesResponse {
-    const templates = rcsMockDb.forSender(profile, messageType).map<CampaignTemplate>(({ detail, status }) => ({
-      id: detail.id,
-      template_name: detail.template_name,
-      template_status: status,
-      variable_details: rcsSlots(detail.request.rich_template_data),
-    }));
+  rcsTemplates(
+    profile: string,
+    messageType: string,
+  ): CampaignTemplatesResponse {
+    const templates = rcsMockDb
+      .forSender(profile, messageType)
+      .map<CampaignTemplate>(({ detail, status }) => ({
+        id: detail.id,
+        template_name: detail.template_name,
+        template_status: status,
+        variable_details: rcsSlots(detail.request.rich_template_data),
+      }));
     return { template_details: [{ bot_id: profile, templates }] };
   },
 

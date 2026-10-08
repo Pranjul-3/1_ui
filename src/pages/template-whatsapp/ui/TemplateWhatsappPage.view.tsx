@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { WA_LIST_TEXT as T } from "@/shared/config/constants";
 import {
   Button,
@@ -20,14 +20,30 @@ export function TemplateWhatsappPage() {
         title={T.title}
         subtitle={T.subtitle}
         actions={
-          <Button
-            icon={<Plus size={16} />}
-            onClick={p.create}
-            disabled={!p.wabaId}
-            disabledReason={p.noWabas ? T.noWabas : T.selectWabaFirst}
-          >
-            {T.create}
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              icon={
+                <RefreshCw
+                  size={16}
+                  className={p.isSyncing ? styles.spin : undefined}
+                />
+              }
+              onClick={() => void p.sync()}
+              disabled={!p.wabaId || p.isSyncing}
+              disabledReason={p.isSyncing ? undefined : T.syncNeedsWaba}
+            >
+              {T.sync}
+            </Button>
+            <Button
+              icon={<Plus size={16} />}
+              onClick={p.create}
+              disabled={!p.wabaId}
+              disabledReason={p.noWabas ? T.noWabas : T.selectWabaFirst}
+            >
+              {T.create}
+            </Button>
+          </>
         }
       />
 

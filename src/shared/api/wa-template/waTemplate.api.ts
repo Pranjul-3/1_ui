@@ -6,6 +6,8 @@ import type {
   WaTemplateDeleteResponse,
   WaTemplateDetail,
   WaTemplateIdParams,
+  WaSyncParams,
+  WaSyncResponse,
   WaTemplateListRequest,
   WaTemplateListResponse,
   WaUpdateRequest,
@@ -23,26 +25,39 @@ const encodeCreate = (body: WaCreateRequest): FormData => {
 /** Update: multipart, "data" = a JSON Blob (warcs updateWhatsAppTemplate). */
 const encodeUpdate = (body: WaUpdateRequest): FormData => {
   const form = new FormData();
-  form.append("data", new Blob([JSON.stringify(body)], { type: "application/json" }));
+  form.append(
+    "data",
+    new Blob([JSON.stringify(body)], { type: "application/json" }),
+  );
   return form;
 };
 
 /** POST templates/get_template/wa (paginated list; filters in the body) */
-export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<WaTemplateListResponse, WaTemplateListRequest>({
+export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<
+  WaTemplateListResponse,
+  WaTemplateListRequest
+>({
   key: "waTemplateList",
   method: "POST",
   path: () => "templates/get_template/wa",
 });
 
 /** GET templates/{id} */
-export const WA_TEMPLATE_BY_ID_ENDPOINT = defineEndpoint<WaTemplateDetail, undefined, WaTemplateIdParams>({
+export const WA_TEMPLATE_BY_ID_ENDPOINT = defineEndpoint<
+  WaTemplateDetail,
+  undefined,
+  WaTemplateIdParams
+>({
   key: "waTemplateById",
   method: "GET",
   path: ({ id }) => `templates/${id}`,
 });
 
 /** POST templates/wa */
-export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaCreateRequest>({
+export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<
+  WaSaveResponse,
+  WaCreateRequest
+>({
   key: "waTemplateCreate",
   method: "POST",
   path: () => "templates/wa",
@@ -50,7 +65,10 @@ export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaCrea
 });
 
 /** PUT templates/wa (every edit) */
-export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaUpdateRequest>({
+export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<
+  WaSaveResponse,
+  WaUpdateRequest
+>({
   key: "waTemplateUpdate",
   method: "PUT",
   path: () => "templates/wa",
@@ -58,8 +76,22 @@ export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<WaSaveResponse, WaUpda
 });
 
 /** DELETE templates/wa with `{ id, update_by }` */
-export const WA_TEMPLATE_DELETE_ENDPOINT = defineEndpoint<WaTemplateDeleteResponse, WaTemplateDeleteRequest>({
+export const WA_TEMPLATE_DELETE_ENDPOINT = defineEndpoint<
+  WaTemplateDeleteResponse,
+  WaTemplateDeleteRequest
+>({
   key: "waTemplateDelete",
   method: "DELETE",
   path: () => "templates/wa",
+});
+
+/** GET templates/sync/{wabaId}: re-reads the WABA's templates from Meta. */
+export const WA_TEMPLATE_SYNC_ENDPOINT = defineEndpoint<
+  WaSyncResponse,
+  undefined,
+  WaSyncParams
+>({
+  key: "waTemplateSync",
+  method: "GET",
+  path: ({ wabaId }) => `templates/sync/${encodeURIComponent(wabaId)}`,
 });

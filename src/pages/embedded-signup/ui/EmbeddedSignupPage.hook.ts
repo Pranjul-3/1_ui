@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { API_CONFIG } from "@/shared/api";
-import { MOCK_USER, WA_LIST_TEXT } from "@/shared/config/constants";
+import { API_CONFIG, isApiError } from "@/shared/api";
+import {
+  EMBEDDED_SIGNUP_TEXT as T,
+  MOCK_USER,
+  WA_LIST_TEXT,
+} from "@/shared/config/constants";
 import { useToast } from "@/shared/slices";
 import type { DropdownOption } from "@/shared/ui/reusablecomponent";
-import { usePhoneNumbers } from "@/shared/api/phone-numbers";
+import {
+  usePhoneNumbers,
+  useSyncPhoneNumbers,
+} from "@/shared/api/phone-numbers";
 import { useWabaIds } from "@/shared/api/waba-ids";
 import { useWabaDetails } from "@/shared/api/waba-details";
 import { useEmbeddedSignup } from "@/features/embedded-signup";
@@ -37,6 +44,7 @@ export function useEmbeddedSignupPage() {
     candidate && wabaIds.includes(candidate) ? candidate : (wabaIds[0] ?? null);
 
   const phoneNumbers = usePhoneNumbers(tucId, selectedWabaId ?? undefined);
+  const syncNumbers = useSyncPhoneNumbers();
 
   // "WABA Name (WABA Id)" like warcs; the id alone until names arrive.
   const wabaOptions = useMemo<DropdownOption[]>(() => {
@@ -62,11 +70,23 @@ export function useEmbeddedSignupPage() {
     phoneNumbers: phoneNumbers.data ?? [],
     isLoadingNumbers:
       wabas.isPending || (!!selectedWabaId && phoneNumbers.isPending),
-    isRefreshing: wabas.isFetching || phoneNumbers.isFetching,
-    refresh: () => {
-      void wabas.refetch();
-      void wabaDetails.refetch();
-      if (selectedWabaId) void phoneNumbers.refetch();
+    isSyncing: syncNumbers.isPending,
+    /**
+     * Sync the selected WABA's numbers with Meta, then reload only the phone numbers (warcs). The WABA list
+     * and names are loaded once for the dropdown and are not refetched here.
+     */
+    sync: async () => {
+      if (!selectedWabaId) return;
+      try {
+        await syncNumbers.mutateAsync({
+          params: { tucId, wabaId: selectedWabaId },
+        });
+        toast.success(T.synced);
+      } catch (error) {
+        toast.error(
+          isApiError(error) && error.message ? error.message : T.syncFailed,
+        );
+      }
     },
   };
 }

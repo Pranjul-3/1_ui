@@ -29,8 +29,28 @@ const JIO = 11;
 const VI = 12;
 
 export const mockPayloadProviders: TemplatePayloadProvider[] = [
-  { id: JIO, provider_name: T.rcsProviders.jio, is_tenant_approve: false, template_payload_type: "jio", channel_id: MOCK_RCS_CHANNEL_ID, data: {}, status: 1, is_direct_meta: false, connectivity_id: 1 },
-  { id: VI, provider_name: T.rcsProviders.vi, is_tenant_approve: false, template_payload_type: "vi", channel_id: MOCK_RCS_CHANNEL_ID, data: {}, status: 1, is_direct_meta: false, connectivity_id: 1 },
+  {
+    id: JIO,
+    provider_name: T.rcsProviders.jio,
+    is_tenant_approve: false,
+    template_payload_type: "jio",
+    channel_id: MOCK_RCS_CHANNEL_ID,
+    data: {},
+    status: 1,
+    is_direct_meta: false,
+    connectivity_id: 1,
+  },
+  {
+    id: VI,
+    provider_name: T.rcsProviders.vi,
+    is_tenant_approve: false,
+    template_payload_type: "vi",
+    channel_id: MOCK_RCS_CHANNEL_ID,
+    data: {},
+    status: 1,
+    is_direct_meta: false,
+    connectivity_id: 1,
+  },
 ];
 
 export const mockMessageTypes: MessageType[] = [
@@ -46,13 +66,45 @@ const business: RcsBusinessResponse = {
     {
       profile_name: T.rcsProfiles.bank,
       profile_config: [
-        { msg_type_id: 1, msg_type_config: [{ id: 1, status: 1, provider_id: JIO, data: { waba_bot_id: "bot_bank_txn" } }] },
-        { msg_type_id: 2, msg_type_config: [{ id: 2, status: 1, provider_id: JIO, data: { waba_bot_id: "bot_bank_promo" } }] },
+        {
+          msg_type_id: 1,
+          msg_type_config: [
+            {
+              id: 1,
+              status: 1,
+              provider_id: JIO,
+              data: { waba_bot_id: "bot_bank_txn" },
+            },
+          ],
+        },
+        {
+          msg_type_id: 2,
+          msg_type_config: [
+            {
+              id: 2,
+              status: 1,
+              provider_id: JIO,
+              data: { waba_bot_id: "bot_bank_promo" },
+            },
+          ],
+        },
       ],
     },
     {
       profile_name: T.rcsProfiles.retail,
-      profile_config: [{ msg_type_id: 3, msg_type_config: [{ id: 3, status: 1, provider_id: VI, data: { waba_bot_id: "bot_retail_otp" } }] }],
+      profile_config: [
+        {
+          msg_type_id: 3,
+          msg_type_config: [
+            {
+              id: 3,
+              status: 1,
+              provider_id: VI,
+              data: { waba_bot_id: "bot_retail_otp" },
+            },
+          ],
+        },
+      ],
     },
   ],
 };
@@ -75,17 +127,29 @@ const now = () => new Date().toISOString();
 function profileForBot(botId: string) {
   for (const profile of business.sender_profile_name) {
     for (const config of profile.profile_config) {
-      const active = config.msg_type_config.find((c) => c.status === 1 && c.data.waba_bot_id === botId);
+      const active = config.msg_type_config.find(
+        (c) => c.status === 1 && c.data.waba_bot_id === botId,
+      );
       if (active) {
         const type = mockMessageTypes.find((m) => m.id === config.msg_type_id);
-        return { profile: profile.profile_name, messageType: type?.name.toLowerCase() ?? "", providerId: active.provider_id ?? 0 };
+        return {
+          profile: profile.profile_name,
+          messageType: type?.name.toLowerCase() ?? "",
+          providerId: active.provider_id ?? 0,
+        };
       }
     }
   }
   return mockError(400, `bot_id ${botId} is not configured`);
 }
 
-function makeDetail(id: number, botId: string, data: RcsRichTemplateData, files: string[], status: string): RcsTemplateDetail {
+function makeDetail(
+  id: number,
+  botId: string,
+  data: RcsRichTemplateData,
+  files: string[],
+  status: string,
+): RcsTemplateDetail {
   const owner = profileForBot(botId);
   return {
     id,
@@ -119,8 +183,18 @@ const templates = new Map<number, StoredTemplate>([
           textMessageContent: T.seedText,
           templateState: "Create",
           suggestions: [
-            { suggestionType: "reply", displayText: T.seedReply, postback: "explore" },
-            { suggestionType: "url_action", displayText: T.seedUrlButton, postback: "visit", url: "https://example.com", application: "BROWSER" },
+            {
+              suggestionType: "reply",
+              displayText: T.seedReply,
+              postback: "explore",
+            },
+            {
+              suggestionType: "url_action",
+              displayText: T.seedUrlButton,
+              postback: "visit",
+              url: "https://example.com",
+              application: "BROWSER",
+            },
           ],
         },
         [],
@@ -146,7 +220,13 @@ const templates = new Map<number, StoredTemplate>([
             cardDescription: T.seedCardDescription,
             fileName: "",
             mediaUrl: SAMPLE_IMAGE,
-            suggestions: [{ suggestionType: "reply", displayText: T.seedCardReply, postback: "shop" }],
+            suggestions: [
+              {
+                suggestionType: "reply",
+                displayText: T.seedCardReply,
+                postback: "shop",
+              },
+            ],
           },
         },
         [],
@@ -172,7 +252,15 @@ const templates = new Map<number, StoredTemplate>([
             cardDescription: T.seedMediaDescription,
             fileName: "",
             mediaUrl: T.seedMediaBanner,
-            suggestions: [{ suggestionType: "url_action", displayText: T.seedMediaTrack, postback: "track", url: T.seedMediaUrl, application: "BROWSER" }],
+            suggestions: [
+              {
+                suggestionType: "url_action",
+                displayText: T.seedMediaTrack,
+                postback: "track",
+                url: T.seedMediaUrl,
+                application: "BROWSER",
+              },
+            ],
           },
         },
         [],
@@ -188,7 +276,13 @@ const templates = new Map<number, StoredTemplate>([
       detail: makeDetail(
         103,
         "bot_bank_promo",
-        { name: T.seedRejectedName, type: "text_message", textMessageContent: T.seedRejectedText, templateState: "Create", suggestions: [] },
+        {
+          name: T.seedRejectedName,
+          type: "text_message",
+          textMessageContent: T.seedRejectedText,
+          templateState: "Create",
+          suggestions: [],
+        },
         [],
         "REJECTED",
       ),
@@ -202,7 +296,13 @@ const templates = new Map<number, StoredTemplate>([
       detail: makeDetail(
         104,
         "bot_bank_txn",
-        { name: T.seedRejectedLongName, type: "text_message", textMessageContent: T.seedRejectedLongText, templateState: "Create", suggestions: [] },
+        {
+          name: T.seedRejectedLongName,
+          type: "text_message",
+          textMessageContent: T.seedRejectedLongText,
+          templateState: "Create",
+          suggestions: [],
+        },
         [],
         "REJECTED",
       ),
@@ -222,11 +322,18 @@ MOCK_BULK_TEXT.topics.forEach((topic, i) => {
   const [status, raw] = RCS_BULK_STATUSES[i % RCS_BULK_STATUSES.length];
   templates.set(id, {
     status,
-    reason: status === "Rejected" ? MOCK_BULK_TEXT.rcsRejectedReason : undefined,
+    reason:
+      status === "Rejected" ? MOCK_BULK_TEXT.rcsRejectedReason : undefined,
     detail: makeDetail(
       id,
       i % 2 ? "bot_bank_promo" : "bot_bank_txn",
-      { name: MOCK_BULK_TEXT.rcsName(topic, i + 1), type: "text_message", textMessageContent: MOCK_BULK_TEXT.rcsText(topic), templateState: "Create", suggestions: [] },
+      {
+        name: MOCK_BULK_TEXT.rcsName(topic, i + 1),
+        type: "text_message",
+        textMessageContent: MOCK_BULK_TEXT.rcsText(topic),
+        templateState: "Create",
+        suggestions: [],
+      },
       [],
       raw,
     ),
@@ -237,7 +344,10 @@ MOCK_BULK_TEXT.topics.forEach((topic, i) => {
 let nextId = Math.max(...templates.keys()) + 1;
 
 /** Uploaded files get a local URL so previews of saved templates work in demo mode. */
-function attachUploadUrls(data: RcsRichTemplateData, files: File[]): RcsRichTemplateData {
+function attachUploadUrls(
+  data: RcsRichTemplateData,
+  files: File[],
+): RcsRichTemplateData {
   const urlFor = (name?: string) => {
     const file = name ? files.find((f) => f.name === name) : undefined;
     return file ? URL.createObjectURL(file) : undefined;
@@ -257,7 +367,11 @@ function attachUploadUrls(data: RcsRichTemplateData, files: File[]): RcsRichTemp
   }
 }
 
-const toListItem = ({ detail, status, reason }: StoredTemplate): RcsTemplateListItem => ({
+const toListItem = ({
+  detail,
+  status,
+  reason,
+}: StoredTemplate): RcsTemplateListItem => ({
   id: String(detail.id),
   template_name: detail.template_name,
   status: [status],
@@ -269,14 +383,22 @@ const toListItem = ({ detail, status, reason }: StoredTemplate): RcsTemplateList
 
 export const rcsMockDb = {
   getBusiness(tucId: number, channelId: number): RcsBusinessResponse {
-    if (tucId !== business.tuc_id || channelId !== MOCK_RCS_CHANNEL_ID) return { tuc_id: tucId, tuc_name: "", sender_profile_name: [] };
+    if (tucId !== business.tuc_id || channelId !== MOCK_RCS_CHANNEL_ID)
+      return { tuc_id: tucId, tuc_name: "", sender_profile_name: [] };
     return business;
   },
 
   /** Templates of a sender profile + message type (lower-case name), with their status (campaign template list). */
-  forSender(profile: string, messageType: string): Array<{ detail: RcsTemplateDetail; status: string }> {
+  forSender(
+    profile: string,
+    messageType: string,
+  ): Array<{ detail: RcsTemplateDetail; status: string }> {
     return [...templates.values()]
-      .filter((t) => t.detail.sender_profile === profile && t.detail.message_type === messageType)
+      .filter(
+        (t) =>
+          t.detail.sender_profile === profile &&
+          t.detail.message_type === messageType,
+      )
       .map((t) => ({ detail: t.detail, status: t.status }));
   },
 
@@ -290,37 +412,78 @@ export const rcsMockDb = {
       ({ detail, status }) =>
         detail.sender_profile === request.sender_profile &&
         detail.message_type === request.message_type &&
-        (!nameFilter || detail.template_name.toLowerCase().includes(nameFilter)) &&
-        (!request.template_type || detail.template_type === request.template_type) &&
+        (!nameFilter ||
+          detail.template_name.toLowerCase().includes(nameFilter)) &&
+        (!request.template_type ||
+          detail.template_type === request.template_type) &&
         (!request.status?.length || request.status.includes(status)),
     );
     const column = request.sort_by_column ?? "updated_on";
     const sortValue = (t: StoredTemplate) =>
-      column === "template_name" ? t.detail.template_name : column === "status" ? t.status : column === "template_type" ? t.detail.template_type : t.detail.updated_on;
-    rows = rows.sort((a, b) => sortValue(a).localeCompare(sortValue(b)) * (request.is_asc ? 1 : -1));
+      column === "template_name"
+        ? t.detail.template_name
+        : column === "status"
+          ? t.status
+          : column === "template_type"
+            ? t.detail.template_type
+            : t.detail.updated_on;
+    rows = rows.sort(
+      (a, b) =>
+        sortValue(a).localeCompare(sortValue(b)) * (request.is_asc ? 1 : -1),
+    );
     const start = (request.page_no - 1) * request.limit;
     return {
-      page_details: { pageNo: request.page_no, limit: request.limit, total_count: rows.length },
+      page_details: {
+        pageNo: request.page_no,
+        limit: request.limit,
+        total_count: rows.length,
+      },
       data: rows.slice(start, start + request.limit).map(toListItem),
     };
   },
 
   create(submission: RcsTemplateSubmission): RcsTemplateDetail {
     const name = submission.payload.template_name;
-    const duplicate = [...templates.values()].some((t) => t.detail.template_name === name && t.detail.bot_id === submission.payload.bot_id);
+    const duplicate = [...templates.values()].some(
+      (t) =>
+        t.detail.template_name === name &&
+        t.detail.bot_id === submission.payload.bot_id,
+    );
     if (duplicate) mockError(400, T.templateExists(name));
     const id = nextId++;
-    const data = attachUploadUrls(submission.provider.rich_template_data, submission.files);
-    const detail = makeDetail(id, submission.payload.bot_id, data, submission.provider.multimedia_files, "PENDING");
+    const data = attachUploadUrls(
+      submission.provider.rich_template_data,
+      submission.files,
+    );
+    const detail = makeDetail(
+      id,
+      submission.payload.bot_id,
+      data,
+      submission.provider.multimedia_files,
+      "PENDING",
+    );
     templates.set(id, { detail, status: "Pending" });
     return detail;
   },
 
   update(submission: RcsTemplateSubmission): RcsTemplateDetail {
     const id = Number(submission.payload.template_id);
-    const existing = templates.get(id) ?? mockError(404, T.templateNotFound(id));
-    const data = attachUploadUrls(submission.provider.rich_template_data, submission.files);
-    const detail = { ...makeDetail(id, submission.payload.bot_id, data, submission.provider.multimedia_files, "PENDING"), created_on: existing.detail.created_on };
+    const existing =
+      templates.get(id) ?? mockError(404, T.templateNotFound(id));
+    const data = attachUploadUrls(
+      submission.provider.rich_template_data,
+      submission.files,
+    );
+    const detail = {
+      ...makeDetail(
+        id,
+        submission.payload.bot_id,
+        data,
+        submission.provider.multimedia_files,
+        "PENDING",
+      ),
+      created_on: existing.detail.created_on,
+    };
     templates.set(id, { detail, status: "Pending" });
     return detail;
   },
