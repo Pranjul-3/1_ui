@@ -12,7 +12,12 @@ import {
 } from "@/shared/api/campaign";
 import { CURRENT_TUC_ID } from "@/shared/config/session";
 import { useToast } from "@/shared/slices";
-import { Button, Modal, TextField } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  Modal,
+  TextField,
+  Tooltip,
+} from "@/shared/ui/reusablecomponent";
 import { CAMPAIGN_NAME_MIN } from "@/entities/campaign";
 import styles from "./CampaignPage.module.scss";
 
@@ -64,8 +69,17 @@ export function CloneCampaignModal({
       onClose={onClose}
       size="sm"
       icon={<Copy size={18} />}
-      title={T.title}
-      subtitle={T.subtitle(source.title)}
+      // The explanation sits in an ⓘ next to the title instead of a line under it.
+      title={
+        <span className={styles.modalTitle}>
+          {T.title}
+          <Tooltip
+            isInfotip
+            ariaLabel={T.title}
+            content={T.subtitle(source.title)}
+          />
+        </span>
+      }
       hideCloseButton={busy}
       footer={
         <div className={styles.cloneFooter}>

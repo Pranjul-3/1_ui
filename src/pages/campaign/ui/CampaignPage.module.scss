@@ -503,6 +503,12 @@ $status-colours: (
 }
 
 /* ---------- clone dialog ---------- */
+.modalTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .cloneBody {
   display: flex;
   flex-direction: column;
