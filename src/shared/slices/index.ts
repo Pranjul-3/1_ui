@@ -13,6 +13,7 @@ export const rootReducer = combineSlices(campaignDraftSlice, navigationSlice, rc
 
 export type RootState = ReturnType<typeof rootReducer>;
 
+export * from "./app.actions";
 export * from "./campaignDraft";
 export * from "./navigation";
 export * from "./rcsSender";

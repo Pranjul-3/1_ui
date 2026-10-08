@@ -1,8 +1,8 @@
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { securityHeaders } from "./build-tools/securityHeaders";
-import { precompress } from "./build-tools/precompress";
+import { securityHeaders } from "./build-tools/securityHeaders.ts";
+import { precompress } from "./build-tools/precompress.ts";
 
 /**
  * Where the APP itself runs (the address you open in the browser).

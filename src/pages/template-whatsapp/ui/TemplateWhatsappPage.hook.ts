@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { WA_LIST_TEXT as T } from "@/shared/config/constants";
 import { ROUTE_PATHS, waTemplateEditPath } from "@/shared/config/navigation";
@@ -16,7 +16,7 @@ import {
   type WaTemplateStatus,
 } from "@/shared/api/wa-template";
 import { useWabaOptions } from "@/shared/api/waba-details";
-import { useSelectedWaba, useToast } from "@/shared/slices";
+import { resolveWabaId, useSelectedWaba, useToast } from "@/shared/slices";
 import { DEFAULT_PAGE_SIZE } from "@/shared/ui/reusablecomponent/table/config/constants";
 import { waTemplateColumns } from "./waTemplateColumns";
 
@@ -53,12 +53,9 @@ export function useTemplateWhatsappPage() {
 
   /* ---------- WABA (shared with the editor) ---------- */
   const wabas = useWabaOptions(CURRENT_TUC_ID);
-  const [wabaId, setWabaId] = useSelectedWaba();
-  // Like warcs: keep the chosen WABA when it still exists, else pick the first one.
-  useEffect(() => {
-    if (!wabas.ids) return;
-    if (!wabaId || !wabas.ids.includes(wabaId)) setWabaId(wabas.ids[0] ?? null);
-  }, [wabas.ids, wabaId, setWabaId]);
+  const [savedWabaId, setWabaId] = useSelectedWaba();
+  // Like warcs: the saved WABA while it still exists, else the first one — derived, no effect.
+  const wabaId = resolveWabaId(savedWabaId, wabas.ids);
 
   /* ---------- server-side list state ---------- */
   const [page, setPage] = useState(1);

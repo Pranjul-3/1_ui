@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import {
   BookUser,
   CircleCheck,
@@ -180,11 +180,9 @@ function CopyPasteBody({ editor: e }: { editor: CampaignEditorState }) {
 function PhonebookBody({ editor: e }: { editor: CampaignEditorState }) {
   const { draft, dispatch } = e;
   const groups = usePhonebookGroups(CURRENT_TUC_ID, true);
+  // The count is fetched and stored by the campaign listener when the groups change; this query only
+  // tells the chip it is still loading (same cache, so no second request).
   const total = usePhonebookCount(draft.phonebook.groupIds.map(Number));
-  useEffect(() => {
-    if (!total.isLoading && total.count !== draft.phonebook.count)
-      dispatch(A.phonebookCounted(total.count));
-  }, [total.isLoading, total.count, draft.phonebook.count, dispatch]);
 
   const options = (groups.data ?? []).map((g) => ({
     value: String(g.group_id),

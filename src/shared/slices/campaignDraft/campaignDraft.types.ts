@@ -178,6 +178,8 @@ export interface CampaignDraftState {
   campaignId: string | null;
   /** The status the campaign had when it was opened (edit / clone / …); "" for a new one. */
   sourceStatus: string;
+  /** Files whose processing failed (their process key): not retried until something changes. */
+  processFailedKey: string | null;
   title: string;
   /** Title that the backend confirmed as free (null = not checked yet). */
   checkedTitle: string | null;

@@ -7,7 +7,7 @@ import { isApiError } from "@/shared/api/core";
 import { useCreateWaTemplate, useGetWaTemplateById, useUpdateWaTemplate, type WaCategory } from "@/shared/api/wa-template";
 import { useWabaOptions } from "@/shared/api/waba-details";
 import { isWabaMmLite, useWabaMmLite } from "@/shared/api/waba-mmlite";
-import { useSelectedWaba, useToast, useWaSetupChoice } from "@/shared/slices";
+import { resolveWabaId, useSelectedWaba, useToast, useWaSetupChoice } from "@/shared/slices";
 import {
   buildCreateRequest,
   buildUpdateRequest,
@@ -35,16 +35,11 @@ export function useWaTemplateEditor(templateId?: number) {
   const wabas = useWabaOptions(CURRENT_TUC_ID);
   const mmLite = useWabaMmLite(CURRENT_TUC_ID);
   const detail = useGetWaTemplateById(templateId);
-  // Editing keeps the template's own WABA.
-  const wabaId = isEdit ? detail.data?.bot_id ?? null : selectedWaba;
+  // Editing keeps the template's own WABA; creating uses the saved one while it exists, else the first
+  // (derived like the list page — nothing written until the user picks).
+  const wabaId = isEdit ? detail.data?.bot_id ?? null : resolveWabaId(selectedWaba, wabas.ids);
   const isMmLiteKnown = isWabaMmLite(mmLite.data, wabaId);
   const isMmLite = isMmLiteKnown === true;
-
-  // Create: preselect the first WABA when none (or an unknown one) is chosen, like the list page.
-  useEffect(() => {
-    if (isEdit || !wabas.ids) return;
-    if (!selectedWaba || !wabas.ids.includes(selectedWaba)) setSelectedWaba(wabas.ids[0] ?? null);
-  }, [isEdit, wabas.ids, selectedWaba, setSelectedWaba]);
 
   /* ---------- steps ---------- */
   const [step, setStep] = useState<WaEditorStep>(isEdit ? "edit" : "setup");

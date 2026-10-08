@@ -528,6 +528,7 @@ export const CAMPAIGN_EDITOR_TEXT = {
   removeFailed: "Could not remove the file.",
   primaryFailed: "Could not change the primary file.",
   processFailed: "Could not process the files.",
+  groupsCountFailed: "Could not count the contacts of the chosen groups.",
   processed: "Files processed.",
 } as const;
 

@@ -1,9 +1,7 @@
 import { truncateText } from "@/shared/ui/reusablecomponent";
-import { useEffect, useRef } from "react";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { isApiError } from "@/shared/api/core";
 import {
-  useProcessCampaignFiles,
   useRemoveCampaignFile,
   useSetPrimaryCampaignFile,
   useUploadCampaignFile,
@@ -14,9 +12,9 @@ import {
   useCampaignDraft,
   useCampaignDraftDispatch,
   useToast,
-  type CampaignDraftFile,
 } from "@/shared/slices";
 import type { CampaignInputMethod } from "@/shared/api/campaign";
+import { needsProcessing } from "@/entities/campaign";
 import { guessRecipientColumn, parseHeaderRow, parseRow } from "../lib/columns";
 
 /** warcs Copy Paste: the numbers become this one-column file. */
@@ -43,7 +41,6 @@ export function useCampaignFiles(channelId: number | undefined) {
   const upload = useUploadCampaignFile();
   const remove = useRemoveCampaignFile();
   const setPrimary = useSetPrimaryCampaignFile();
-  const processFiles = useProcessCampaignFiles();
   const campaignId = draft.campaignId;
 
   /** Uploads files; `then` runs with the new draft file ids once every upload answered. */
@@ -289,79 +286,9 @@ export function useCampaignFiles(channelId: number | undefined) {
     dispatch(A.methodChosen(method));
   };
 
-  const ready = draft.files.filter((f) => f.status === "ready");
-  // Every file uploaded and its recipient column confirmed in the modal.
-  const canProcess =
-    !!campaignId &&
-    channelId !== undefined &&
-    ready.length > 0 &&
-    ready.length === draft.files.length &&
-    ready.every((f) => f.columnConfirmed && f.recipientColumn !== null);
-
-  const runProcessing = (
-    files: Array<
-      Pick<CampaignDraftFile, "name" | "columns" | "recipientColumn">
-    >,
-    onFail?: () => void,
-    isCurrent: () => boolean = () => true,
-  ) => {
-    if (!campaignId || channelId === undefined) return;
-    processFiles.mutate(
-      {
-        tuc_id: CURRENT_TUC_ID,
-        campaign_uuid: campaignId,
-        recipient_mapping: files.map((f) => ({
-          file_name: f.name,
-          recipient_header_name: f.columns[f.recipientColumn ?? 0] ?? "",
-          recipient_header_number: f.recipientColumn ?? 0,
-        })),
-        options: {
-          exclude_duplicates: draft.options.removeDuplicates,
-          exclude_invalid_numbers: true,
-        },
-        channel_id: channelId,
-      },
-      {
-        onSuccess: (response) => {
-          if (!isCurrent()) return;
-          dispatch(A.filesProcessed(response.file_wise_counts));
-          toast.success(T.processed);
-        },
-        onError: (error) => {
-          onFail?.();
-          toast.error(isApiError(error) ? error.message : T.processFailed);
-        },
-      },
-    );
-  };
-  /*
-   * Automatic processing: every change to the files (add, remove, primary, recipient column, duplicates
-   * option) clears `counts` in the slice; once all files are ready again, start_processing runs by itself.
-   * A failed run is not retried for the same files until something changes.
-   */
-  const processKey = `${campaignId}|${draft.options.removeDuplicates}|${draft.files.map((f) => `${f.name}:${f.status}:${f.recipientColumn}`).join(",")}`;
-  const failedKey = useRef<string | null>(null);
-  // Results for files that changed meanwhile are dropped (the effect then runs again for the new set).
-  const latestKey = useRef(processKey);
-  latestKey.current = processKey;
-  const needsProcessing =
-    draft.method !== "phonebook" &&
-    draft.counts === null &&
-    canProcess &&
-    !processFiles.isPending &&
-    failedKey.current !== processKey;
-  useEffect(() => {
-    if (!needsProcessing) return;
-    processFiles.reset();
-    const key = processKey;
-    runProcessing(
-      ready,
-      () => (failedKey.current = key),
-      () => latestKey.current === key,
-    );
-    // `ready` / `runProcessing` change with the key; the key decides when to run.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsProcessing, processKey]);
+  // start_processing runs in the campaign listener (model/campaignListeners) as soon as the files are
+  // ready, and again whenever they change; here it only shows as "Processing…", derived from the draft.
+  const isProcessing = channelId !== undefined && needsProcessing(draft);
 
   /**
    * Copy Paste (warcs): "Number" + one number per line → pasted_numbers.csv, uploaded as the only
@@ -403,8 +330,7 @@ export function useCampaignFiles(channelId: number | undefined) {
     switchMethod,
     remove: removeFile,
     makePrimary,
-    canProcess,
-    isProcessing: processFiles.isPending,
+    isProcessing,
     /** Files are stored under the campaign id, which the name check gives. */
     canUpload: !!campaignId && channelId !== undefined,
     busyId: remove.isPending

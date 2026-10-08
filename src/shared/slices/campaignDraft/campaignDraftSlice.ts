@@ -82,6 +82,7 @@ export const createInitialCampaignDraft = (
   mode,
   campaignId: null,
   sourceStatus: "",
+  processFailedKey: null,
   title: "",
   checkedTitle: null,
   channel: null,
@@ -267,7 +268,8 @@ export const campaignDraftSlice = createSlice({
       state,
       action: PayloadAction<{ groupIds: string[]; groupNames: string[] }>,
     ) {
-      state.phonebook = { ...state.phonebook, ...action.payload };
+      // The count belongs to the old groups: the campaign listener counts the new ones.
+      state.phonebook = { ...state.phonebook, ...action.payload, count: 0 };
     },
     phonebookCounted(state, action: PayloadAction<number>) {
       state.phonebook.count = action.payload;
@@ -453,8 +455,13 @@ export const campaignDraftSlice = createSlice({
         if (f.status === "uploading") f.status = "failed";
       });
     },
+    /** start_processing failed for these files (their process key). */
+    filesProcessFailed(state, action: PayloadAction<string>) {
+      state.processFailedKey = action.payload;
+    },
     filesProcessed(state, action: PayloadAction<CampaignFileCount[]>) {
       state.counts = action.payload;
+      state.processFailedKey = null;
     },
 
     optionsChanged(
