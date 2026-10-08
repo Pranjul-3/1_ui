@@ -27,18 +27,29 @@ $status-colours: (
   }
 }
 
+// The page fills exactly the space under the app bar and never scrolls itself (only the rows do):
+// flex: 1 1 0 + min-height: 0 take the free height without letting the content grow the page.
 .root {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  min-height: 0;
+
+  > * {
+    flex: none;
+  }
 }
 
 /* ---------- the board: header bar + lines + footer, one card ---------- */
+// Grows with its rows, but never past the page: then the rows scroll inside it.
 .board {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid t.$gray-200;
   border-radius: t.$radius;
@@ -320,34 +331,38 @@ $status-colours: (
 
 /* ---------- under the header bar: the lines, and the details panel beside them ---------- */
 .boardBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex: 0 1 auto;
   align-items: stretch;
-
-  &[data-panel] {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-
-  // Narrow screens: the panel slides over the page instead of taking a column.
-  @include t.below-md {
-    &[data-panel] {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  min-height: 0;
 }
 
+// Rows + pagination: the rows scroll, the pagination stays under them (pinned at the bottom once the
+// card reaches the bottom of the page).
 .lines {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 // Part of the card: a column on the right, divided from the lines by a border.
 .panel {
   position: relative;
   display: flex;
+  flex: none;
   flex-direction: column;
+  width: 360px;
   min-width: 0;
+  overflow-y: auto;
   border-left: 1px solid t.$gray-200;
   background: t.$white;
   animation: panel-in 0.18s ease-out;

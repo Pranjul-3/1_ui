@@ -1,4 +1,4 @@
-import { MOCK_WA_TEXT as T } from "@/shared/config/constants";
+import { MOCK_BULK_TEXT, MOCK_WA_TEXT as T } from "@/shared/config/constants";
 import { mockError } from "../../core";
 import type {
   WaCreateRequest,
@@ -239,7 +239,34 @@ const seed: StoredTemplate[] = [
 ];
 
 const templates = new Map<number, StoredTemplate>(seed.map((t) => [t.detail.id, t]));
-let nextId = 309;
+
+// More templates (so the list has 10+ rows): body-only, mixed status, category, language and WABA.
+const WA_BULK_STATUSES: WaTemplateStatus[] = ["APPROVED", "PENDING", "APPROVED", "REJECTED", "PAUSED"];
+MOCK_BULK_TEXT.topics.forEach((topic, i) => {
+  const id = 400 + i;
+  const status = WA_BULK_STATUSES[i % WA_BULK_STATUSES.length];
+  templates.set(id, {
+    status,
+    quality: status === "APPROVED" ? (i % 2 ? T.quality.medium : T.quality.high) : null,
+    reason: status === "REJECTED" ? MOCK_BULK_TEXT.waRejectedReason : undefined,
+    detail: makeDetail(
+      id,
+      "Custom",
+      {
+        name: MOCK_BULK_TEXT.waName(topic, i + 1),
+        language: i % 3 === 2 ? "hi" : "en",
+        category: i % 2 ? "UTILITY" : "MARKETING",
+        components: [{ type: "body", text: MOCK_BULK_TEXT.waBody(topic), example: { body_text: [[MOCK_BULK_TEXT.waExample]] } }],
+      },
+      status === "APPROVED" || status === "PAUSED" ? `${9_000_000 + id}` : undefined,
+      daysAgo(i + 1),
+      i % 3 === 1 ? WABA_B : WABA_A,
+    ),
+  });
+});
+
+/** New templates get the next free id (after every seeded one). */
+let nextId = Math.max(...templates.keys()) + 1;
 
 const toListItem = (t: StoredTemplate): WaTemplateListItem => ({
   id: String(t.detail.id),

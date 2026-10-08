@@ -94,29 +94,32 @@ export function CampaignPage() {
           data-panel={p.selected ? true : undefined}
         >
           <div className={styles.lines}>
-            {p.isLoading ? (
-              <ul className={styles.list} aria-busy>
-                {Array.from({ length: 4 }, (_, k) => (
-                  <li key={k} className={styles.skeleton} />
-                ))}
-              </ul>
-            ) : p.rows.length ? (
-              <ul className={styles.list}>
-                {p.rows.map((v) => (
-                  <CampaignRow
-                    key={v.id}
-                    view={v}
-                    onAction={p.run}
-                    selected={p.selectedId === v.id}
-                    onSelect={() => p.select(v.id)}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.empty}>
-                {p.loadFailed ? T.loadFailed : p.hasAny ? T.noMatch : T.empty}
-              </p>
-            )}
+            {/* Only the rows scroll; the header bar above and the pagination below stay put. */}
+            <div className={styles.scroll}>
+              {p.isLoading ? (
+                <ul className={styles.list} aria-busy>
+                  {Array.from({ length: 4 }, (_, k) => (
+                    <li key={k} className={styles.skeleton} />
+                  ))}
+                </ul>
+              ) : p.rows.length ? (
+                <ul className={styles.list}>
+                  {p.rows.map((v) => (
+                    <CampaignRow
+                      key={v.id}
+                      view={v}
+                      onAction={p.run}
+                      selected={p.selectedId === v.id}
+                      onSelect={() => p.select(v.id)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.empty}>
+                  {p.loadFailed ? T.loadFailed : p.hasAny ? T.noMatch : T.empty}
+                </p>
+              )}
+            </div>
 
             {/* Client-side pages (shared Pagination): 10 per page — "1-5 of 5 items" left, "1 of 1 ‹ ›" right. */}
             {p.total > 0 && (

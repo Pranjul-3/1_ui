@@ -2,6 +2,8 @@
 
 .root {
   display: flex;
+  // Never squeezed: the page content below scrolls instead (MainLayout).
+  flex: none;
   align-items: stretch;
   gap: 8px;
   height: 44px;

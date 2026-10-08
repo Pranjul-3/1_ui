@@ -136,3 +136,17 @@ export const MOCK_CAMPAIGN_TEXT = {
   notFound: (id: string) => `Campaign ${id} not found`,
   emptyFile: "The file is empty",
 } as const;
+
+/** Extra mock rows so every list / table has more than one page (10+ rows). */
+export const MOCK_BULK_TEXT = {
+  topics: ["order_update", "delivery_alert", "payment_due", "festive_offer", "account_notice", "feedback_request", "cart_reminder", "loyalty_points", "appointment_reminder", "policy_update", "new_arrivals", "service_outage"],
+  rcsName: (topic: string, n: number) => `${topic}_rcs_${n}`,
+  rcsText: (topic: string) => `Hello! A quick ${topic.replace(/_/g, " ")} from Relaycast Bank.`,
+  rcsRejectedReason: "Content does not match the selected message type.",
+  waName: (topic: string, n: number) => `${topic}_${n}`,
+  waBody: (topic: string) => `Hi {{1}}, here is your ${topic.replace(/_/g, " ")}.`,
+  waExample: "Asha",
+  waRejectedReason: "INVALID_FORMAT",
+  phones: ["+91 98110 22334", "+91 98220 33445", "+91 98330 44556", "+91 98440 55667", "+91 98550 66778", "+91 98660 77889", "+971 52 234 5678", "+971 55 345 6789", "+44 7700 900123", "+44 7700 900456", "+1 202 555 0143", "+1 202 555 0178"],
+} as const;
+

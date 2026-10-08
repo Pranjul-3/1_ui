@@ -1,4 +1,4 @@
-import { MOCK_API_TEXT as T } from "@/shared/config/constants";
+import { MOCK_API_TEXT as T, MOCK_BULK_TEXT } from "@/shared/config/constants";
 import { mockError } from "../../core";
 import type { Channel } from "../../channels/channels.types";
 import type { MessageType } from "../../message-types/messageTypes.types";
@@ -70,7 +70,6 @@ interface StoredTemplate {
 
 const SAMPLE_IMAGE = "https://picsum.photos/seed/relaycast/1440/720";
 const now = () => new Date().toISOString();
-let nextId = 103;
 
 /** Which profile / message type a bot id belongs to (the backend stores it with the template). */
 function profileForBot(botId: string) {
@@ -210,6 +209,32 @@ const templates = new Map<number, StoredTemplate>([
     },
   ],
 ]);
+
+// More templates (so the list has 10+ rows): text messages with mixed status and sender.
+const RCS_BULK_STATUSES: Array<[RcsTemplateStatus, string]> = [
+  ["Approved", "APPROVED"],
+  ["Pending", "PENDING"],
+  ["Approved", "APPROVED"],
+  ["Rejected", "REJECTED"],
+];
+MOCK_BULK_TEXT.topics.forEach((topic, i) => {
+  const id = 200 + i;
+  const [status, raw] = RCS_BULK_STATUSES[i % RCS_BULK_STATUSES.length];
+  templates.set(id, {
+    status,
+    reason: status === "Rejected" ? MOCK_BULK_TEXT.rcsRejectedReason : undefined,
+    detail: makeDetail(
+      id,
+      i % 2 ? "bot_bank_promo" : "bot_bank_txn",
+      { name: MOCK_BULK_TEXT.rcsName(topic, i + 1), type: "text_message", textMessageContent: MOCK_BULK_TEXT.rcsText(topic), templateState: "Create", suggestions: [] },
+      [],
+      raw,
+    ),
+  });
+});
+
+/** New templates get the next free id (after every seeded one, so none is overwritten). */
+let nextId = Math.max(...templates.keys()) + 1;
 
 /** Uploaded files get a local URL so previews of saved templates work in demo mode. */
 function attachUploadUrls(data: RcsRichTemplateData, files: File[]): RcsRichTemplateData {

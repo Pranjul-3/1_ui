@@ -1,6 +1,6 @@
 import type { WabaDetail } from "../../waba-details";
 import { mockError } from "../../core";
-import { MOCK_API_TEXT } from "@/shared/config/constants";
+import { MOCK_API_TEXT, MOCK_BULK_TEXT } from "@/shared/config/constants";
 import type { WhatsAppPhoneNumber } from "../../phone-numbers/phoneNumbers.types";
 
 /**
@@ -33,6 +33,15 @@ const phone = (wabaId: string, index: number, display: string, region: string): 
   region_code: region,
 });
 
+/** More numbers on the first WABA (so its table has 10+ rows): mixed status, quality, tier and region. */
+const REGION_BY_PREFIX: Array<[string, string]> = [["+971", "AE"], ["+44", "GB"], ["+1", "US"]];
+const bulkPhones: WhatsAppPhoneNumber[] = MOCK_BULK_TEXT.phones.map((display, i) => ({
+  ...phone(MOCK_WABA_IDS[0], 10 + i, display, REGION_BY_PREFIX.find(([p]) => display.startsWith(p))?.[1] ?? "IN"),
+  status: ["CONNECTED", "CONNECTED", "PENDING", "DISCONNECTED"][i % 4],
+  quality_rating: ["GREEN", "YELLOW", "GREEN", "RED"][i % 4],
+  messaging_limit_tier: ["TIER_1K", "TIER_10K", "TIER_100K", "TIER_250"][i % 4],
+}));
+
 /** `${tucId}:${wabaId}` → phone numbers */
 const phonesByWaba = new Map<string, WhatsAppPhoneNumber[]>([
   [
@@ -54,6 +63,7 @@ const phonesByWaba = new Map<string, WhatsAppPhoneNumber[]>([
         outgoing_throughput: 80,
         region_code: "IN",
       },
+      ...bulkPhones,
     ],
   ],
   [`2001:${MOCK_WABA_IDS[1]}`, [phone(MOCK_WABA_IDS[1], 2, "+91 99887 76655", "IN")]],
