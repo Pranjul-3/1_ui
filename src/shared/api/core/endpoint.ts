@@ -1,3 +1,4 @@
+import { logger } from "@/shared/lib/logger";
 import { API_TEXT } from "@/shared/config/constants";
 import { httpRequest } from "./http";
 import { findMock, runMock } from "./mock";
@@ -40,7 +41,7 @@ export async function callEndpoint<TResponse, TBody, TParams>(
     if (error instanceof ApiError && error.status === 404 && endpoint.onNotFound) return endpoint.onNotFound();
     // Real backend not reachable / failing yet: answer with the mock (never for caller cancellations).
     if (mock && !args.signal?.aborted) {
-      console.warn(API_TEXT.mockFallback(endpoint.method, endpoint.key), error);
+      logger.warn(API_TEXT.mockFallback(endpoint.method, endpoint.key), error);
       return useMock();
     }
     throw error;

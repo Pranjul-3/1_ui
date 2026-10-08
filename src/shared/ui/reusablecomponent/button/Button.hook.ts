@@ -1,3 +1,4 @@
+import { logger } from "@/shared/lib/logger";
 import type { MouseEvent } from "react";
 import { BUTTON_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
@@ -28,7 +29,7 @@ export function useButton(props: ButtonProps) {
   const isIconOnly = !!icon && !hasLabel;
 
   if (import.meta.env.DEV && isIconOnly && !domProps["aria-label"]) {
-    console.warn(BUTTON_TEXT.iconOnlyWarning);
+    logger.warn(BUTTON_TEXT.iconOnlyWarning);
   }
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
