@@ -122,6 +122,7 @@ export function draftFromDetail(
   return {
     ...base,
     campaignId: detail.campaign_id,
+    sourceStatus: detail.campaign_status ?? "",
     title: detail.title,
     // A saved campaign already owns its name.
     checkedTitle: detail.title.trim(),

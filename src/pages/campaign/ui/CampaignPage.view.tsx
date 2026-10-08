@@ -13,7 +13,12 @@ import { CAMPAIGN_STATUS_TONES } from "@/entities/campaign";
 import { CampaignDetailsPanel } from "./CampaignDetailsPanel";
 import { CampaignRow } from "./CampaignRow";
 import { CloneCampaignModal } from "./CloneCampaignModal";
-import { useCampaignPage, type ChannelFilter } from "./CampaignPage.hook";
+import { FILTER_TABS_VISIBLE } from "./campaignList.config";
+import {
+  useCampaignPage,
+  type ChannelFilter,
+  type StatusFilter,
+} from "./CampaignPage.hook";
 import styles from "./CampaignPage.module.scss";
 
 const CHANNELS: ChannelFilter[] = ["all", "whatsapp", "rcs"];
@@ -42,12 +47,15 @@ export function CampaignPage() {
           lines, with the selected campaign's details beside them (from the second row down). */}
       <div className={styles.board}>
         <div className={styles.boardHead}>
-          <FilterTabs
+          <FilterTabs<StatusFilter>
             ariaLabel={T.statusFilter}
             variant="boxed"
+            maxVisible={FILTER_TABS_VISIBLE}
             className={styles.tabs}
-            value={p.status}
-            onChange={p.setStatus}
+            isMultiSelect
+            allValue="all"
+            value={p.statuses}
+            onChange={p.setStatuses}
             tabs={[
               { value: "all", label: T.allStatuses, count: p.allCount },
               ...p.counts.map(({ status, count }) => ({

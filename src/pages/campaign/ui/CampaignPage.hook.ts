@@ -41,7 +41,8 @@ export function useCampaignPage() {
 
   const [search, setSearch] = useState("");
   const [channel, setChannel] = useState<ChannelFilter>("all");
-  const [status, setStatus] = useState<StatusFilter>("all");
+  // Picked statuses (several at once); none picked = all.
+  const [statuses, setStatuses] = useState<StatusFilter[]>([]);
   // Client-side pages (1-based).
   const [page, setPage] = useState(1);
   const pageSize = PAGE_SIZE;
@@ -83,7 +84,9 @@ export function useCampaignPage() {
     }));
   }, [narrowed]);
   const filtered =
-    status === "all" ? narrowed : narrowed.filter((v) => v.status === status);
+    statuses.length === 0
+      ? narrowed
+      : narrowed.filter((v) => statuses.includes(v.status));
 
   // Any filter change goes back to page 1; a page past the end (e.g. after a delete) shows the last one.
   const resetPaging = () => setPage(1);
@@ -129,9 +132,9 @@ export function useCampaignPage() {
       setChannel(c);
       resetPaging();
     },
-    status,
-    setStatus: (s: StatusFilter) => {
-      setStatus(s);
+    statuses,
+    setStatuses: (s: StatusFilter[]) => {
+      setStatuses(s);
       resetPaging();
     },
 

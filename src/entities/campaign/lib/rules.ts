@@ -1,6 +1,10 @@
 import { CAMPAIGN_EDITOR_TEXT } from "@/shared/config/constants";
 import type { CampaignChannelKey } from "@/shared/api/campaign";
-import type { CampaignDraftFile, CampaignDraftState } from "@/shared/slices";
+import type {
+  CampaignDraftFile,
+  CampaignDraftState,
+  CampaignEditorMode,
+} from "@/shared/slices";
 
 /** Channel order (warcs lists RCS first); the first one is preselected for a new campaign. */
 export const CAMPAIGN_CHANNELS: CampaignChannelKey[] = ["rcs", "whatsapp"];
@@ -32,6 +36,18 @@ export const isTitleConfirmed = (
 ) => !!draft.campaignId && draft.checkedTitle === draft.title.trim();
 
 /** Recipients the campaign sends to: processed valid numbers, or the phonebook total. */
+/**
+ * Who can change the channel: a new campaign, any clone, and an edit of a campaign still "created"
+ * (nothing built on the channel yet). Edit of anything else, reschedule and preview keep it.
+ */
+export const canChangeChannel = (
+  mode: CampaignEditorMode,
+  sourceStatus: string,
+) =>
+  mode === "create" ||
+  mode === "clone" ||
+  (mode === "edit" && sourceStatus.trim().toLowerCase() === "created");
+
 /** Starts at a set time: "Schedule for later", or Set batches (they always schedule the start). */
 export const isScheduledStart = (
   draft: Pick<CampaignDraftState, "schedule" | "batching">,

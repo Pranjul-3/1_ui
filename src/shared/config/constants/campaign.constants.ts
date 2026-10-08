@@ -14,6 +14,7 @@ export const CAMPAIGN_LIST_TEXT = {
   statusFilter: "Filter by status",
   allStatuses: "All",
   statuses: {
+    created: "Created",
     draft: "Draft",
     tested: "Tested",
     pending: "Pending",
@@ -41,6 +42,8 @@ export const CAMPAIGN_LIST_TEXT = {
   recipientsTip: (n: number) => `${n.toLocaleString()} recipients`,
   noRecipients: "Recipients not processed yet",
   templateTip: (name: string) => `Template: ${name}`,
+  /** warcs failure_reason: shown for any status when the campaign has one. */
+  reasonTip: (reason: string) => `Reason: ${reason}`,
   moreActions: (title: string) => `More actions for ${title}`,
   actionsFor: (title: string) => `Actions for ${title}`,
   actions: {
@@ -93,7 +96,7 @@ export const CAMPAIGN_LIST_TEXT = {
     scheduledOn: "Scheduled on",
     createdBy: "Created by",
     id: "Campaign ID",
-    failure: "Failure reason",
+    reason: "Reason",
     createdByTuc: (tuc: number) => `TUC_${tuc}`,
   },
 } as const;

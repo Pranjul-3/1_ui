@@ -1,24 +1,29 @@
 @use "@/shared/styles/tokens" as t;
 
-// Status tone → colour (same families as the shared Chip).
+// Status tone → colour (one per status; same families as the shared Chip).
+$status-colours: (
+  "neutral": t.$gray-400,
+  "slate": #64748b,
+  "brand": t.$brand,
+  "success": t.$success,
+  "warning": t.$warning,
+  "danger": t.$danger,
+  "info": t.$info,
+  "purple": #7c3aed,
+  "teal": #0d9488,
+  "indigo": #4f46e5,
+  "pink": #db2777,
+  "cyan": #0891b2,
+  "rose": #e11d48,
+  "lime": #65a30d,
+  "brown": #92400e,
+);
+
 @mixin tone-colour($prop) {
-  &[data-tone="neutral"] {
-    #{$prop}: t.$gray-400;
-  }
-  &[data-tone="info"] {
-    #{$prop}: t.$info;
-  }
-  &[data-tone="success"] {
-    #{$prop}: t.$success;
-  }
-  &[data-tone="warning"] {
-    #{$prop}: t.$warning;
-  }
-  &[data-tone="danger"] {
-    #{$prop}: t.$danger;
-  }
-  &[data-tone="brand"] {
-    #{$prop}: t.$brand;
+  @each $tone, $colour in $status-colours {
+    &[data-tone="#{$tone}"] {
+      #{$prop}: $colour;
+    }
   }
 }
 
@@ -229,6 +234,23 @@
   }
 }
 
+// The reason icon: red, so a line with a reason stands out.
+.reasonHint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: t.$danger;
+  cursor: default;
+
+  &:hover {
+    background: rgba(t.$danger, 0.08);
+  }
+}
+
 // The start, worded for the status.
 .meta {
   font-size: 12px;
@@ -429,6 +451,21 @@
 
       & + div {
         border-top: 1px dashed t.$gray-200;
+      }
+
+      // An alert line (the reason): the whole line on a red background.
+      &[data-alert] {
+        margin: 2px -8px;
+        padding: 7px 8px;
+        border-top-color: transparent;
+        border-radius: 6px;
+        background: rgba(t.$danger, 0.08);
+
+        // Same font and weight as the other lines; only the colour differs.
+        dt,
+        dd {
+          color: t.$danger;
+        }
       }
     }
   }

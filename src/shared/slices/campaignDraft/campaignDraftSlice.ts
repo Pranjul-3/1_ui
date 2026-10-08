@@ -81,6 +81,7 @@ export const createInitialCampaignDraft = (
 ): CampaignDraftState => ({
   mode,
   campaignId: null,
+  sourceStatus: "",
   title: "",
   checkedTitle: null,
   channel: null,

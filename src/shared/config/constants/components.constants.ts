@@ -262,3 +262,10 @@ export const DURATION_FIELD_TEXT = {
     return parts.length ? parts.join(" ") : "0 min";
   },
 } as const;
+
+export const FILTER_TABS_TEXT = {
+  more: "More",
+  moreLabel: (n: number) => `${n} more filters`,
+  /** Multi-select: how many of the hidden ("More") values are picked. */
+  morePicked: (n: number) => `+${n}`,
+} as const;

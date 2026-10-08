@@ -14,6 +14,7 @@ import {
 } from "@/entities/campaign";
 import type { CampaignDetail } from "@/shared/api/campaign";
 import { ACTION_META } from "./campaignActions";
+import { REASON_MAX_CHARS } from "./campaignList.config";
 import { CHANNEL_ICONS } from "./CampaignRowParts";
 import { detailsOf, filesOf, type CampaignRowView } from "./rowView";
 import styles from "./CampaignPage.module.scss";
@@ -82,11 +83,15 @@ export function CampaignDetailsPanel({
       <section className={styles.panelBody}>
         <h3>{T.details.facts}</h3>
         <dl>
-          {details.map(([label, value]) => (
-            <div key={label}>
+          {details.map(([label, value, alert]) => (
+            <div key={label} data-alert={alert || undefined}>
               <dt>{label}</dt>
+              {/* The reason is cut after 25 characters, other values after 20 (full text in a tooltip). */}
               <dd>
-                <TruncatedText text={value} />
+                <TruncatedText
+                  text={value}
+                  max={alert ? REASON_MAX_CHARS : undefined}
+                />
               </dd>
             </div>
           ))}

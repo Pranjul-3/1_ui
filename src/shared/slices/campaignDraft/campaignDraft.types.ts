@@ -176,6 +176,8 @@ export interface CampaignDraftState {
   mode: CampaignEditorMode;
   /** Given by the name check (create) or the saved campaign (edit / clone). */
   campaignId: string | null;
+  /** The status the campaign had when it was opened (edit / clone / …); "" for a new one. */
+  sourceStatus: string;
   title: string;
   /** Title that the backend confirmed as free (null = not checked yet). */
   checkedTitle: string | null;

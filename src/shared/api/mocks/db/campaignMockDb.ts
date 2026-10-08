@@ -132,6 +132,14 @@ const campaigns = new Map<string, CampaignDetail>(
     seedCampaign({ campaign_id: "cmp-seed-3", title: T.seed.festive, campaign_status: "completed", updated_on: daysAgo(6) }),
     seedCampaign({ campaign_id: "cmp-seed-4", title: T.seed.flash, campaign_status: "Running", updated_on: daysAgo(2) }),
     seedCampaign({ campaign_id: "cmp-seed-5", title: T.seed.loyalty, campaign_status: "paused", updated_on: daysAgo(3) }),
+    // One campaign for every other status, so each status (chip colour, filter, actions) can be seen.
+    seedCampaign({ campaign_id: "cmp-seed-6", title: T.seed.created, campaign_status: "created", updated_on: daysAgo(1) }),
+    seedCampaign({ campaign_id: "cmp-seed-7", title: T.seed.tested, campaign_status: "tested", updated_on: daysAgo(4) }),
+    seedCampaign({ campaign_id: "cmp-seed-8", title: T.seed.pending, campaign_status: "pending", updated_on: daysAgo(5) }),
+    seedCampaign({ campaign_id: "cmp-seed-9", title: T.seed.rejected, campaign_status: "rejected", updated_on: daysAgo(7) }),
+    seedCampaign({ campaign_id: "cmp-seed-10", title: T.seed.stopped, campaign_status: "stopped", updated_on: daysAgo(8), failure_reason: T.seed.stopReason }),
+    seedCampaign({ campaign_id: "cmp-seed-11", title: T.seed.cancelled, campaign_status: "cancelled", updated_on: daysAgo(9) }),
+    seedCampaign({ campaign_id: "cmp-seed-12", title: T.seed.failed, campaign_status: "failed", updated_on: daysAgo(10), failure_reason: T.seed.failureReason }),
   ].map((c) => [c.campaign_id, c]),
 );
 

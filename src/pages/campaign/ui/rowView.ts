@@ -30,6 +30,7 @@ export function whenOf(row: CampaignDetail): string {
   const when = s?.schedule_time ? formatDateTime(s.schedule_time) : "";
   const W = T.when;
   switch (status) {
+    case "created":
     case "draft":
     case "tested":
     case "pending":
@@ -65,8 +66,11 @@ export function filesOf(row: CampaignDetail): string[] {
   return [...new Set(uploaded.length ? uploaded : processed)].filter(Boolean);
 }
 
-/** What warcs mapper.ts shows for a campaign, as label → value (empty ones are left out by the UI). */
-export function detailsOf(row: CampaignDetail): Array<[string, string]> {
+/** One line of the details: label, value, and whether it is an alert (shown in red). */
+export type DetailLine = [label: string, value: string, alert?: boolean];
+
+/** What warcs mapper.ts shows for a campaign (empty values are left out by the UI). */
+export function detailsOf(row: CampaignDetail): DetailLine[] {
   const D = T.details;
   const channel = channelOf(row);
   const recipients = recipientsOf(row);
@@ -80,7 +84,8 @@ export function detailsOf(row: CampaignDetail): Array<[string, string]> {
     [D.updatedOn, formatDateTime(row.updated_on)],
     [D.createdBy, D.createdByTuc(row.tuc_id)],
     [D.id, row.campaign_id],
-    [D.failure, row.failure_reason ?? ""],
+    // warcs failure_reason, for any status that has one: the line is shown in red.
+    [D.reason, (row.failure_reason ?? "").trim(), true],
   ];
 }
 
@@ -94,6 +99,8 @@ export interface CampaignRowView {
   recipients: number | null;
   /** The start, worded for the status (the one fact under the name). */
   when: string;
+  /** Why it stopped / failed / was cancelled (warcs failure_reason), whatever the status; "" when none. */
+  reason: string;
 }
 
 export function toRowView(row: CampaignDetail): CampaignRowView {
@@ -106,5 +113,6 @@ export function toRowView(row: CampaignDetail): CampaignRowView {
     template: row.template.template_name ?? "",
     recipients: recipientsOf(row),
     when: whenOf(row),
+    reason: (row.failure_reason ?? "").trim(),
   };
 }

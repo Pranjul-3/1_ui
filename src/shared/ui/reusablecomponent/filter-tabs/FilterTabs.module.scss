@@ -10,6 +10,13 @@
   --filter-tab-brand: #{t.$brand};
   --filter-tab-purple: #7c3aed;
   --filter-tab-teal: #0d9488;
+  --filter-tab-slate: #64748b;
+  --filter-tab-indigo: #4f46e5;
+  --filter-tab-pink: #db2777;
+  --filter-tab-cyan: #0891b2;
+  --filter-tab-rose: #e11d48;
+  --filter-tab-lime: #65a30d;
+  --filter-tab-brown: #92400e;
 
   display: flex;
   max-width: 100%;
@@ -33,7 +40,10 @@
   color: t.$gray-500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color t.$transition, background t.$transition, border-color t.$transition;
+  transition:
+    color t.$transition,
+    background t.$transition,
+    border-color t.$transition;
 
   i {
     width: 7px;
@@ -96,7 +106,13 @@
     width: 1.5px;
     height: 18px;
     border-radius: 1px;
-    background: linear-gradient(to bottom, transparent, t.$gray-300 30%, t.$gray-300 70%, transparent);
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      t.$gray-300 30%,
+      t.$gray-300 70%,
+      transparent
+    );
     transform: translateY(-50%) rotate(18deg);
   }
 }
@@ -146,5 +162,147 @@
 @media (prefers-reduced-motion: reduce) {
   .tab i {
     animation: none !important;
+  }
+}
+
+/* ---------- "More ▾" and its list ---------- */
+.chevron {
+  color: t.$gray-400;
+  transition: transform t.$transition;
+
+  &[data-open] {
+    transform: rotate(180deg);
+  }
+}
+
+.menu {
+  // Same dot colours inside the popover (it renders outside .root).
+  --filter-tab-neutral: #{t.$gray-400};
+  --filter-tab-info: #{t.$info};
+  --filter-tab-success: #{t.$success};
+  --filter-tab-warning: #{t.$warning};
+  --filter-tab-danger: #{t.$danger};
+  --filter-tab-brand: #{t.$brand};
+  --filter-tab-purple: #7c3aed;
+  --filter-tab-teal: #0d9488;
+  --filter-tab-slate: #64748b;
+  --filter-tab-indigo: #4f46e5;
+  --filter-tab-pink: #db2777;
+  --filter-tab-cyan: #0891b2;
+  --filter-tab-rose: #e11d48;
+  --filter-tab-lime: #65a30d;
+  --filter-tab-brown: #92400e;
+
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: t.$gray-700;
+  text-align: left;
+  cursor: pointer;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tone, #{t.$gray-400});
+  }
+  // Count pushed to the right.
+  span {
+    margin-left: auto;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: t.$gray-100;
+    font-size: 11px;
+    font-weight: 600;
+    color: t.$gray-600;
+    text-align: center;
+  }
+
+  &:hover {
+    background: t.$gray-50;
+  }
+  &[aria-checked="true"] {
+    background: rgba(t.$brand, 0.08);
+    color: t.$brand;
+    font-weight: 600;
+  }
+  &:focus-visible {
+    outline: 2px solid t.$brand;
+    outline-offset: -2px;
+  }
+}
+
+.check {
+  flex: none;
+  color: t.$brand;
+}
+
+/* ---------- multi-select ---------- */
+// The ✓ that replaces the dot on a picked tab: white tick in a circle of the tab's own colour.
+.tick {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--tone, #{t.$brand});
+  color: t.$white;
+}
+
+// Boxed + multi: each picked cell is tinted in its own status colour (not all brand), so several picks
+// read at a glance; "All" (no tone) keeps the brand fill.
+.root[data-variant="boxed"][data-multi] .tab[aria-pressed="true"][data-tone] {
+  background: color-mix(in srgb, var(--tone) 12%, #{t.$white});
+  color: color-mix(in srgb, var(--tone) 80%, #{t.$gray-900});
+
+  span {
+    background: var(--tone);
+    color: t.$white;
+  }
+}
+
+// Checkbox in the "More" list (multi-select).
+.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid t.$gray-300;
+  border-radius: 4px;
+  background: t.$white;
+  color: t.$white;
+
+  .menuItem[aria-checked="true"] & {
+    border-color: var(--tone, #{t.$brand});
+    background: var(--tone, #{t.$brand});
+  }
+}
+
+// In multi-select the list keeps a neutral row background; the checkbox shows what is picked.
+.menuItem[role="menuitemcheckbox"][aria-checked="true"] {
+  background: none;
+  color: t.$gray-800;
+  font-weight: 500;
+
+  &:hover {
+    background: t.$gray-50;
   }
 }

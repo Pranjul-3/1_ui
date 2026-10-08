@@ -28,6 +28,7 @@ import {
   defaultCampaignTitle,
   draftFromDetail,
   CAMPAIGN_STEPS,
+  canChangeChannel,
   isTitleConfirmed,
   testIssues,
   testPayloadOf,
@@ -123,8 +124,8 @@ export function useCampaignEditor(
 
   const isSaved = target.mode !== "create";
   const nameLocked = isSaved;
-  // Only a saved campaign keeps its channel; while creating it can change any time (warcs).
-  const channelLocked = isSaved;
+  // A clone, or a still-"created" campaign, may switch channel; only the name is fixed then (from Redux).
+  const channelLocked = !canChangeChannel(target.mode, draft.sourceStatus);
 
   const title = draft.title.trim();
   const titleConfirmed = isTitleConfirmed(draft);

@@ -13,6 +13,7 @@ export type CampaignAction =
   | "reschedule";
 
 export type CampaignStatusKey =
+  | "created"
   | "draft"
   | "tested"
   | "scheduled"
@@ -28,8 +29,9 @@ export type CampaignStatusKey =
 
 /** API status text (any case / spelling warcs saw) → one key. */
 const ALIASES: Record<string, CampaignStatusKey> = {
+  // "created": the name was checked, nothing saved yet (warcs mapper: its own "Created").
+  created: "created",
   draft: "draft",
-  created: "draft",
   tested: "tested",
   scheduled: "scheduled",
   running: "running",
@@ -53,6 +55,7 @@ export const campaignStatusKey = (
 
 /** Actions per status, in the order they are offered (warcs CampaignCard; Report is not ported). */
 const ACTIONS: Record<CampaignStatusKey, CampaignAction[]> = {
+  created: ["edit", "clone", "delete"],
   draft: ["edit", "clone", "delete"],
   tested: ["edit", "preview", "clone", "delete"],
   pending: ["edit", "preview", "clone"],
@@ -71,25 +74,41 @@ export const campaignActionsFor = (
   status: string | undefined,
 ): CampaignAction[] => ACTIONS[campaignStatusKey(status)];
 
-/** Colour family per status (the UI maps it to its tones). */
+/** Colour family per status, one each (the UI maps it to its tones: Chip, dots, rails). */
 export type CampaignStatusTone =
-  "neutral" | "info" | "success" | "warning" | "danger" | "brand";
+  | "neutral"
+  | "slate"
+  | "brand"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "purple"
+  | "teal"
+  | "indigo"
+  | "pink"
+  | "cyan"
+  | "rose"
+  | "lime"
+  | "brown";
 export const CAMPAIGN_STATUS_TONES: Record<
   CampaignStatusKey,
   CampaignStatusTone
 > = {
+  // One clearly different hue each.
+  created: "lime",
   draft: "neutral",
-  tested: "info",
-  pending: "warning",
-  rejected: "danger",
+  tested: "cyan",
+  pending: "indigo",
+  rejected: "pink",
   scheduled: "info",
   running: "brand",
   paused: "warning",
   completed: "success",
-  stopped: "danger",
-  cancelled: "neutral",
+  stopped: "brown",
+  cancelled: "purple",
   failed: "danger",
-  other: "neutral",
+  other: "teal",
 };
 
 /** Order of the status filter (most actionable first). */
@@ -97,6 +116,7 @@ export const CAMPAIGN_STATUS_ORDER: CampaignStatusKey[] = [
   "running",
   "scheduled",
   "paused",
+  "created",
   "draft",
   "tested",
   "pending",

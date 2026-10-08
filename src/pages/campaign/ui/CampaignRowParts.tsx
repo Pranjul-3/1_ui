@@ -1,4 +1,5 @@
 import {
+  CircleAlert,
   LayoutTemplate,
   MessageCircle,
   MessagesSquare,
@@ -93,6 +94,17 @@ export function NameButton({
             aria-label={T.templateTip(view.template)}
           >
             <LayoutTemplate size={13} />
+          </span>
+        </Tooltip>
+      )}
+      {/* Why it stopped / failed / was cancelled — for any status that has a reason. */}
+      {view.reason && (
+        <Tooltip content={T.reasonTip(view.reason)}>
+          <span
+            className={styles.reasonHint}
+            aria-label={T.reasonTip(view.reason)}
+          >
+            <CircleAlert size={13} />
           </span>
         </Tooltip>
       )}
