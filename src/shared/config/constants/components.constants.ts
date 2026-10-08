@@ -197,7 +197,6 @@ export const CONFIRMATION_MODAL_TEXT = {
 
 export const API_TEXT = {
   noBaseUrl: "Configuration error: API server not configured correctly",
-  timeout: "Request timeout - API server is not responding",
   network: "Unable to connect to API server - service unavailable",
   unknown: "Unknown error occurred",
   httpStatus: (status: number, statusText: string) => `HTTP ${status}${statusText ? `: ${statusText}` : ""}`,

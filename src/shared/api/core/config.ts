@@ -47,7 +47,6 @@ export const API_CONFIG = {
   defaultServer: "main" as ApiServerName,
   /** Dummy responses while the backend is not available. Never in a production build, whatever the env says. */
   useMocks: !IS_PROD_BUILD && env.VITE_USE_MOCK_API !== "false",
-  timeoutMs: Number(env.VITE_API_TIMEOUT_MS) || 10_000,
   /** Simulated network latency for dummy responses. */
   mockDelayMs: 600,
 } as const;

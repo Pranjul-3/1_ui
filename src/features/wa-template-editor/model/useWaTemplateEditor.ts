@@ -47,7 +47,15 @@ export function useWaTemplateEditor(templateId?: number) {
   const [choice, setChoice] = useWaSetupChoice();
   const setup = { category: choice.category, type: choice.templateType as WaTemplateType };
   const [state, dispatch] = useReducer(waEditorReducer, undefined, () => ({ draft: createDraft(setup.category, setup.type), dirty: false }));
-  const { draft } = state;
+  // A GIF header needs an MM Lite WABA (warcs): when this one isn't, the draft is read with no header
+  // (derived on every render, so validation, preview and the request all agree; nothing is rewritten).
+  const draft = useMemo(
+    () =>
+      state.draft.header.format === "GIF" && isMmLiteKnown === false
+        ? { ...state.draft, header: { ...state.draft.header, format: "NONE" as const, handle: "", previewUrl: "", fileName: "" } }
+        : state.draft,
+    [state.draft, isMmLiteKnown],
+  );
 
   // Edit: load once.
   const [loaded, setLoaded] = useState(false);
@@ -56,11 +64,6 @@ export function useWaTemplateEditor(templateId?: number) {
     setLoaded(true);
     dispatch({ type: "init", draft: draftFromDetail(detail.data) });
   }, [isEdit, loaded, detail.data]);
-
-  // A GIF header needs an MM Lite WABA: drop it once we know this one isn't (warcs).
-  useEffect(() => {
-    if (draft.header.format === "GIF" && isMmLiteKnown === false) dispatch({ type: "setHeader", patch: { format: "NONE", handle: "", previewUrl: "", fileName: "" } });
-  }, [draft.header.format, isMmLiteKnown]);
 
   const chooseCategory = (category: WaCategory) => setChoice(category, WA_TYPES_BY_CATEGORY[category][0]);
   const chooseType = (type: WaTemplateType) => setChoice(setup.category, type);

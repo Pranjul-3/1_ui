@@ -90,7 +90,7 @@ Settings come from env files (Vite modes). `.env` is shared; the mode file wins 
 
 | File | Used by | Holds |
 | --- | --- | --- |
-| `.env` | every command | shared settings (request timeout) |
+| `.env` | every command | shared settings for every mode |
 | `.env.dev` | `npm run dev`, `npm run build:dev` | local backend URL, demo (mock) data on |
 | `.env.prod` | `npm run build:prod` / `npm run build` | **production backend URL**, demo data off |
 | `.env.*.local` | that machine only (git-ignored) | personal overrides |

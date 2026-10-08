@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useChannelId } from "@/shared/api/channels";
 import { useMessageTypes } from "@/shared/api/message-types";
 import { useRcsBusiness } from "@/shared/api/rcs-business";
@@ -30,9 +30,15 @@ export function useRcsSender(tucId: number, options: RcsSenderOptions = {}) {
   const channelId = useChannelId("RCS");
   const business = useRcsBusiness(tucId, channelId);
   const [stored, store] = useSharedRcsSender();
-  const [local, setLocal] = useState<RcsSenderSelection>(stored);
+  const [initial] = useState<RcsSenderSelection>(stored);
+  const [local, setLocal] = useState<RcsSenderSelection>(initial);
   const picked = options.shared ? stored : local;
   const setPicked = options.shared ? store : setLocal;
+  // The first profile / message type fills in when nothing is picked: always on the list page; in the
+  // editor only while its copy is untouched (derived on every render, nothing is written back to Redux).
+  const autoFirst = options.shared
+    ? !!options.autoSelectFirst
+    : !!options.autoSelectFirst || local === initial;
 
   const profiles = useMemo(
     () => activeProfiles(business.data),
@@ -40,14 +46,14 @@ export function useRcsSender(tucId: number, options: RcsSenderOptions = {}) {
   );
   const profileName =
     picked.profileName ??
-    (options.autoSelectFirst ? (profiles[0]?.profile_name ?? null) : null);
+    (autoFirst ? (profiles[0]?.profile_name ?? null) : null);
   const profile = profiles.find((p) => p.profile_name === profileName);
 
   const typeIds = useMemo(() => activeMessageTypeIds(profile), [profile]);
   const messageTypeId =
     picked.messageTypeId !== null && typeIds.includes(picked.messageTypeId)
       ? picked.messageTypeId
-      : options.autoSelectFirst
+      : autoFirst
         ? (typeIds[0] ?? null)
         : null;
 
@@ -58,16 +64,6 @@ export function useRcsSender(tucId: number, options: RcsSenderOptions = {}) {
     .find((c) => c.provider_id)?.provider_id;
   const messageTypes = useMessageTypes(config?.provider_id ?? anyProviderId);
   const providerKey = usePayloadKeyForProvider(config?.provider_id);
-
-  // List page: keep Redux in step with what is shown, so the create page preselects the same sender.
-  useEffect(() => {
-    if (!options.shared || !profileName) return;
-    if (
-      stored.profileName !== profileName ||
-      stored.messageTypeId !== messageTypeId
-    )
-      store({ profileName, messageTypeId });
-  }, [options.shared, profileName, messageTypeId, stored, store]);
 
   const nameOf = (id: number) =>
     messageTypes.data?.find((m) => m.id === id)?.name ?? String(id);

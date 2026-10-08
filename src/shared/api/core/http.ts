@@ -9,7 +9,6 @@ export interface HttpRequest {
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
-  timeoutMs?: number;
   /** Which backend (see API_SERVERS). Default: API_CONFIG.defaultServer. */
   server?: ApiServerName;
 }
@@ -48,24 +47,15 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-/** fetch + base URL + JSON/FormData + timeout + caller cancellation + one error shape (`ApiError`). */
-export async function httpRequest({ method, path, query, body, headers, signal, server, timeoutMs = API_CONFIG.timeoutMs }: HttpRequest): Promise<unknown> {
+/** fetch + base URL + JSON/FormData + caller cancellation + one error shape (`ApiError`). No time limit: a slow backend is waited for. */
+export async function httpRequest({ method, path, query, body, headers, signal, server }: HttpRequest): Promise<unknown> {
   const url = buildUrl(path, query, server);
-  const controller = new AbortController();
-  let timedOut = false;
-  const timer = window.setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, timeoutMs);
-  const onCallerAbort = () => controller.abort();
-  signal?.addEventListener("abort", onCallerAbort);
-
   try {
     // FormData and raw files (Blob) go as they are; anything else is JSON.
     const isForm = body instanceof FormData || body instanceof Blob;
     const response = await fetch(url, {
       method,
-      signal: controller.signal,
+      signal,
       headers: {
         Accept: "application/json",
         ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
@@ -80,15 +70,9 @@ export async function httpRequest({ method, path, query, body, headers, signal, 
     return data;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    if (error instanceof DOMException && error.name === "AbortError") {
-      // Caller cancellation (e.g. TanStack unmount) is passed through untouched.
-      if (!timedOut) throw error;
-      throw new ApiError(408, API_TEXT.timeout);
-    }
+    // Caller cancellation (e.g. TanStack unmount) is passed through untouched.
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
     if (error instanceof TypeError) throw new ApiError(503, API_TEXT.network);
     throw new ApiError(500, error instanceof Error && error.message ? error.message : API_TEXT.unknown);
-  } finally {
-    window.clearTimeout(timer);
-    signal?.removeEventListener("abort", onCallerAbort);
   }
 }
