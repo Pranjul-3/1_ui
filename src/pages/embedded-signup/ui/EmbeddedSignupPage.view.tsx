@@ -1,7 +1,13 @@
 import { CirclePlus, Info, Loader2, RefreshCw } from "lucide-react";
 import { BUTTON_TEXT, EMBEDDED_SIGNUP_TEXT } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
-import { Button, Dropdown, Table, TitleBar } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  Dropdown,
+  Table,
+  TitleBar,
+  TEXT_MAX_CHARS,
+} from "@/shared/ui/reusablecomponent";
 import { useEmbeddedSignupPage } from "./EmbeddedSignupPage.hook";
 import { PHONE_NUMBER_COLUMNS } from "./phoneNumberColumns";
 import styles from "./EmbeddedSignupPage.module.scss";
@@ -19,10 +25,27 @@ export function EmbeddedSignupPage() {
         subtitle={T.pageSubtitle}
         actions={
           <>
-            <Button variant="outline" icon={<RefreshCw size={16} className={cx(p.isRefreshing && styles.spin)} />} onClick={p.refresh} disabled={p.isRefreshing} disabledReason={BUTTON_TEXT.loading}>
+            <Button
+              variant="outline"
+              icon={
+                <RefreshCw
+                  size={16}
+                  className={cx(p.isRefreshing && styles.spin)}
+                />
+              }
+              onClick={p.refresh}
+              disabled={p.isRefreshing}
+              disabledReason={BUTTON_TEXT.loading}
+            >
               {T.refresh}
             </Button>
-            <Button icon={<CirclePlus size={18} />} onClick={signup.start} loading={signup.isBusy} disabled={!signup.canStart} disabledReason={signup.disabledReason}>
+            <Button
+              icon={<CirclePlus size={18} />}
+              onClick={signup.start}
+              loading={signup.isBusy}
+              disabled={!signup.canStart}
+              disabledReason={signup.disabledReason}
+            >
               {T.connect}
             </Button>
           </>
@@ -43,28 +66,30 @@ export function EmbeddedSignupPage() {
         </p>
       )}
 
-      <div className={styles.wabaPicker}>
-        <Dropdown
-          label={T.wabaLabel}
-          placeholder={T.wabaPlaceholder}
-          options={p.wabaOptions}
-          value={p.selectedWabaId}
-          onChange={p.selectWaba}
-          clearable={false}
-          searchable
-          disabled={p.wabaOptions.length === 0}
-          disabledReason={T.noWabas}
-          helperText={p.hasNoWabas ? T.noWabas : undefined}
-        />
-      </div>
-
       <Table
         data={p.phoneNumbers}
         columns={PHONE_NUMBER_COLUMNS}
         getRowId={(row) => row.phone_number_id}
         isLoading={p.isLoadingNumbers}
-        showSearchInput
-        emptyMessage={T.emptyNumbers}
+        // No search: the WABA picker sits in the table header (far left) instead.
+        emptyMessage={p.hasNoWabas ? T.noWabas : T.emptyNumbers}
+        resetPageKey={p.selectedWabaId}
+        leftHeaderComponent={
+          <Dropdown
+            className={styles.waba}
+            placeholder={T.wabaLabel}
+            options={p.wabaOptions}
+            // Long WABA names are cut at 20 characters; the full name shows on hover.
+            labelMaxChars={TEXT_MAX_CHARS}
+            value={p.selectedWabaId}
+            onChange={p.selectWaba}
+            clearable={false}
+            searchable
+            disabled={p.wabaOptions.length === 0}
+            disabledReason={T.noWabas}
+            name="waba"
+          />
+        }
         downloadFileName={T.downloadFileName}
       />
     </div>

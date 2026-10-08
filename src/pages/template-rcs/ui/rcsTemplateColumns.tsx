@@ -1,8 +1,20 @@
-import { RCS_LIST_TEXT as T, RCS_STATUS_LABELS, RCS_TEMPLATE_TYPE_LABELS } from "@/shared/config/constants";
+import {
+  RCS_LIST_TEXT as T,
+  RCS_STATUS_LABELS,
+  RCS_TEMPLATE_TYPE_LABELS,
+} from "@/shared/config/constants";
 import type { RcsTemplateListItem } from "@/shared/api/rcs-template";
-import { Chip, ROW_ACTION_PRESETS, RowActions, Tooltip, type TableColumn } from "@/shared/ui/reusablecomponent";
+import {
+  Chip,
+  ROW_ACTION_PRESETS,
+  RowActions,
+  Tooltip,
+  type TableColumn,
+} from "@/shared/ui/reusablecomponent";
 
-const typeLabel = (type: string) => RCS_TEMPLATE_TYPE_LABELS[type as keyof typeof RCS_TEMPLATE_TYPE_LABELS] ?? type;
+const typeLabel = (type: string) =>
+  RCS_TEMPLATE_TYPE_LABELS[type as keyof typeof RCS_TEMPLATE_TYPE_LABELS] ??
+  type;
 
 export interface RcsColumnActions {
   onEdit: (row: RcsTemplateListItem) => void;
@@ -10,7 +22,9 @@ export interface RcsColumnActions {
 }
 
 /** Filter / sort keys are the list API field names (server-side). */
-export const rcsTemplateColumns = (actions: RcsColumnActions): TableColumn<RcsTemplateListItem>[] => [
+export const rcsTemplateColumns = (
+  actions: RcsColumnActions,
+): TableColumn<RcsTemplateListItem>[] => [
   {
     id: "template_name",
     header: T.columns.name,
@@ -26,9 +40,13 @@ export const rcsTemplateColumns = (actions: RcsColumnActions): TableColumn<RcsTe
     filterType: "name",
     filterConfig: {
       filterMode: "dropdown",
-      options: (["text_message", "rich_card", "carousel"] as const).map((value) => ({ value, label: typeLabel(value) })),
+      options: (["text_message", "rich_card", "carousel"] as const).map(
+        (value) => ({ value, label: typeLabel(value) }),
+      ),
     },
-    cell: ({ value }) => <Chip label={typeLabel(String(value))} tone="info" size="sm" />,
+    cell: ({ value }) => (
+      <Chip label={typeLabel(String(value))} tone="info" size="sm" />
+    ),
   },
   {
     id: "status",
@@ -38,14 +56,19 @@ export const rcsTemplateColumns = (actions: RcsColumnActions): TableColumn<RcsTe
     filterConfig: {
       filterMode: "dropdown",
       isMultiSelect: true,
-      options: Object.values(RCS_STATUS_LABELS).map((value) => ({ value, label: value })),
+      options: Object.values(RCS_STATUS_LABELS).map((value) => ({
+        value,
+        label: value,
+      })),
     },
     cell: ({ row }) => (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
         {row.status.map((status) => (
           <Chip key={status} label={status} size="sm" />
         ))}
-        {row.data?.reason && <Tooltip isInfotip content={T.rejectionReason(row.data.reason)} />}
+        {row.data?.reason && (
+          <Tooltip isInfotip content={T.rejectionReason(row.data.reason)} />
+        )}
       </span>
     ),
   },

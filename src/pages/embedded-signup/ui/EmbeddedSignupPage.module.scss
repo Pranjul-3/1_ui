@@ -37,9 +37,13 @@
   color: #991b1b;
 }
 
-.wabaPicker {
-  width: 100%;
-  max-width: 360px;
+// The WABA picker in the table header (right side).
+.waba {
+  width: 260px;
+
+  @include t.below-sm {
+    width: 100%;
+  }
 }
 
 .spin {

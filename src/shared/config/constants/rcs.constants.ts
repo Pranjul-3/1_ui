@@ -46,7 +46,8 @@ export const RCS_LIST_TEXT = {
   messageType: "Message type",
   selectProfileFirst:
     "Select a sender profile and message type to see templates.",
-  noProfiles: "No sender profiles are configured for RCS.",
+  noProfiles: "No sender profile",
+  createNeedsProfile: "Add an RCS sender profile first to create templates.",
   empty: "No templates found.",
   downloadFileName: "rcs_templates",
   columns: {

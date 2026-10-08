@@ -7,16 +7,13 @@
   min-width: 0;
 }
 
+// The WABA picker in the table header (right side).
 .waba {
-  max-width: 360px;
-}
+  width: 260px;
 
-.notice {
-  margin: 0;
-  padding: 24px;
-  text-align: center;
-  font-size: 13px;
-  color: t.$gray-500;
+  @include t.below-sm {
+    width: 100%;
+  }
 }
 
 .status {

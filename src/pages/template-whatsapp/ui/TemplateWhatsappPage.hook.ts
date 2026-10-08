@@ -19,11 +19,21 @@ import { useSelectedWaba, useToast } from "@/shared/slices";
 import { DEFAULT_PAGE_SIZE } from "@/shared/ui/reusablecomponent/table/config/constants";
 import { waTemplateColumns } from "./waTemplateColumns";
 
-const SORT_COLUMNS: WaSortColumn[] = ["template_name", "status", "created_on", "updated_on", "category", "language", "quality_rating"];
-const isSortColumn = (key: string): key is WaSortColumn => (SORT_COLUMNS as string[]).includes(key);
+const SORT_COLUMNS: WaSortColumn[] = [
+  "template_name",
+  "status",
+  "created_on",
+  "updated_on",
+  "category",
+  "language",
+  "quality_rating",
+];
+const isSortColumn = (key: string): key is WaSortColumn =>
+  (SORT_COLUMNS as string[]).includes(key);
 const CATEGORIES: WaCategory[] = ["MARKETING", "UTILITY", "AUTHENTICATION"];
 
-const isDeleteDetails = (value: unknown): value is WaDeleteErrorDetails => typeof value === "object" && value !== null;
+const isDeleteDetails = (value: unknown): value is WaDeleteErrorDetails =>
+  typeof value === "object" && value !== null;
 
 /** warcs delete error texts (active campaigns get their own message). */
 function deleteErrorMessage(error: unknown): string {
@@ -52,23 +62,33 @@ export function useTemplateWhatsappPage() {
   /* ---------- server-side list state ---------- */
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-  const [sort, setSort] = useState<{ column: WaSortColumn; isAsc: boolean }>({ column: "updated_on", isAsc: false });
+  const [sort, setSort] = useState<{ column: WaSortColumn; isAsc: boolean }>({
+    column: "updated_on",
+    isAsc: false,
+  });
   const [filters, setFilters] = useState<Record<string, string>>({});
 
   const request = useMemo<WaTemplateListRequest | undefined>(() => {
     if (!wabaId) return undefined;
     const category = filters.category as WaCategory | undefined;
-    const statuses = (filters.status ?? "").split(",").map((s) => s.trim()).filter(Boolean) as WaTemplateStatus[];
+    const statuses = (filters.status ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean) as WaTemplateStatus[];
     return {
       bot_id: wabaId,
       limit: pageSize,
       page_no: page,
       sort_by_column: sort.column,
       is_asc: sort.isAsc,
-      ...(filters.template_name ? { template_name: filters.template_name } : {}),
+      ...(filters.template_name
+        ? { template_name: filters.template_name }
+        : {}),
       ...(filters.language ? { language: filters.language } : {}),
       ...(category && CATEGORIES.includes(category) ? { category } : {}),
-      ...(filters.quality_rating ? { quality_rating: filters.quality_rating } : {}),
+      ...(filters.quality_rating
+        ? { quality_rating: filters.quality_rating }
+        : {}),
       ...(statuses.length ? { status: statuses } : {}),
     };
   }, [wabaId, page, pageSize, sort, filters]);
@@ -80,7 +100,11 @@ export function useTemplateWhatsappPage() {
   const deleteMutation = useDeleteWaTemplate();
 
   const columns = useMemo(
-    () => waTemplateColumns({ onEdit: (row) => navigate(waTemplateEditPath(row.id)), onDelete: setToDelete }),
+    () =>
+      waTemplateColumns({
+        onEdit: (row) => navigate(waTemplateEditPath(row.id)),
+        onDelete: setToDelete,
+      }),
     [navigate],
   );
 
@@ -96,6 +120,8 @@ export function useTemplateWhatsappPage() {
     },
     isWabaLoading: wabas.isPending,
     hasWabas: (wabas.ids?.length ?? 0) > 0,
+    /** No WABA at all: the table says so and Create is disabled. */
+    noWabas: !wabas.isPending && (wabas.ids?.length ?? 0) === 0,
     rows: list.data?.data ?? [],
     isLoading: wabas.isPending || (!!request && list.isPending),
     hasSelection: !!request,
@@ -115,7 +141,8 @@ export function useTemplateWhatsappPage() {
       sortColumn: sort.column,
       sortDirection: sort.isAsc ? ("asc" as const) : ("desc" as const),
       onSortChange: (column: string, direction: "asc" | "desc") => {
-        if (isSortColumn(column)) setSort({ column, isAsc: direction === "asc" });
+        if (isSortColumn(column))
+          setSort({ column, isAsc: direction === "asc" });
       },
     },
     filtering: {
@@ -129,7 +156,9 @@ export function useTemplateWhatsappPage() {
     confirmDelete: async () => {
       if (!toDelete) return;
       try {
-        await deleteMutation.mutateAsync({ body: { id: Number(toDelete.id), update_by: getUpdateBy() } });
+        await deleteMutation.mutateAsync({
+          body: { id: Number(toDelete.id), update_by: getUpdateBy() },
+        });
         toast.success(T.deleted);
       } catch (error) {
         toast.error(deleteErrorMessage(error));

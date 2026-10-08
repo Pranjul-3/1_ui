@@ -18,25 +18,50 @@ import { isApiError } from "@/shared/api/core";
 import { useRcsSender } from "@/features/rcs-sender";
 import { rcsTemplateColumns } from "./rcsTemplateColumns";
 
-const SORT_COLUMNS: RcsSortColumn[] = ["template_name", "status", "updated_on", "template_type"];
-const isSortColumn = (key: string): key is RcsSortColumn => (SORT_COLUMNS as string[]).includes(key);
-const LIST_TYPES: RcsListTemplateType[] = ["text_message", "rich_card", "carousel"];
+const SORT_COLUMNS: RcsSortColumn[] = [
+  "template_name",
+  "status",
+  "updated_on",
+  "template_type",
+];
+const isSortColumn = (key: string): key is RcsSortColumn =>
+  (SORT_COLUMNS as string[]).includes(key);
+const LIST_TYPES: RcsListTemplateType[] = [
+  "text_message",
+  "rich_card",
+  "carousel",
+];
 const STATUSES: RcsTemplateStatus[] = ["Approved", "Pending", "Rejected"];
 
 export function useTemplateRcsPage() {
   const navigate = useNavigate();
-  const sender = useRcsSender(CURRENT_TUC_ID, { autoSelectFirst: true, shared: true });
+  const sender = useRcsSender(CURRENT_TUC_ID, {
+    autoSelectFirst: true,
+    shared: true,
+  });
 
   /* ---------- server-side list state ---------- */
-  const [page, setPage] = useState(1);
+  // The page belongs to one sender profile + message type: changing either starts at page 1 again
+  // (derived from the selection, so there is no effect and no request for a stale page).
+  const selectionKey = `${sender.profileName ?? ""}|${sender.messageTypeName ?? ""}`;
+  const [paged, setPaged] = useState({ key: selectionKey, page: 1 });
+  const page = paged.key === selectionKey ? paged.page : 1;
+  const setPage = (next: number) => setPaged({ key: selectionKey, page: next });
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-  const [sort, setSort] = useState<{ column: RcsSortColumn; isAsc: boolean }>({ column: "updated_on", isAsc: false });
+  const [sort, setSort] = useState<{ column: RcsSortColumn; isAsc: boolean }>({
+    column: "updated_on",
+    isAsc: false,
+  });
   const [filters, setFilters] = useState<Record<string, string>>({});
 
   const request = useMemo<RcsTemplateListRequest | undefined>(() => {
     if (!sender.profileName || !sender.messageTypeName) return undefined;
     const type = filters.template_type as RcsListTemplateType | undefined;
-    const statuses = (filters.status ?? "").split(",").filter((s): s is RcsTemplateStatus => (STATUSES as string[]).includes(s));
+    const statuses = (filters.status ?? "")
+      .split(",")
+      .filter((s): s is RcsTemplateStatus =>
+        (STATUSES as string[]).includes(s),
+      );
     return {
       sender_profile: sender.profileName,
       message_type: sender.messageTypeName,
@@ -45,11 +70,20 @@ export function useTemplateRcsPage() {
       page_no: page,
       sort_by_column: sort.column,
       is_asc: sort.isAsc,
-      ...(filters.template_name ? { template_name: filters.template_name } : {}),
+      ...(filters.template_name
+        ? { template_name: filters.template_name }
+        : {}),
       ...(type && LIST_TYPES.includes(type) ? { template_type: type } : {}),
       ...(statuses.length ? { status: statuses } : {}),
     };
-  }, [sender.profileName, sender.messageTypeName, page, pageSize, sort, filters]);
+  }, [
+    sender.profileName,
+    sender.messageTypeName,
+    page,
+    pageSize,
+    sort,
+    filters,
+  ]);
 
   const list = useRcsTemplateList(request);
 
@@ -72,6 +106,8 @@ export function useTemplateRcsPage() {
     rows: list.data?.data ?? [],
     isLoading: sender.isLoading || (!!request && list.isPending),
     hasSelection: !!request,
+    /** No RCS sender profile at all: the table says so and Create is disabled. */
+    noProfiles: !sender.isLoading && !sender.hasProfiles,
     columns,
     create: () => navigate(ROUTE_PATHS.templateRcsCreate),
     pagination: {
@@ -88,7 +124,8 @@ export function useTemplateRcsPage() {
       sortColumn: sort.column,
       sortDirection: sort.isAsc ? ("asc" as const) : ("desc" as const),
       onSortChange: (column: string, direction: "asc" | "desc") => {
-        if (isSortColumn(column)) setSort({ column, isAsc: direction === "asc" });
+        if (isSortColumn(column))
+          setSort({ column, isAsc: direction === "asc" });
       },
     },
     filtering: {
@@ -102,7 +139,9 @@ export function useTemplateRcsPage() {
     confirmDelete: async () => {
       if (!toDelete) return;
       try {
-        await deleteMutation.mutateAsync({ body: { id: Number(toDelete.id), update_by: getUpdateBy() } });
+        await deleteMutation.mutateAsync({
+          body: { id: Number(toDelete.id), update_by: getUpdateBy() },
+        });
         toast.success(T.deleted(toDelete.template_name));
       } catch (error) {
         toast.error(isApiError(error) ? error.message : T.deleteFailed);

@@ -9,3 +9,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+// Toolbar look: two small dropdowns side by side (they wrap on phones).
+.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  > * {
+    width: 200px;
+  }
+
+  @include t.below-sm {
+    width: 100%;
+
+    > * {
+      flex: 1 1 140px;
+      width: auto;
+    }
+  }
+}

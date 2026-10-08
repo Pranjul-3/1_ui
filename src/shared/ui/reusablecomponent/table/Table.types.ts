@@ -141,6 +141,16 @@ export interface TableProps<TData> {
 
   /* Toolbar */
   toolbarContent?: ReactNode;
+  /**
+   * Shown at the far left of the toolbar (e.g. the selectors that decide what the table lists: WABA,
+   * sender profile + message type). Dropdowns inside take the buttons' height.
+   */
+  leftHeaderComponent?: ReactNode;
+  /**
+   * Client-side paging goes back to page 1 whenever this value changes (e.g. the selected WABA).
+   * Server-side paging resets in the page's own state instead.
+   */
+  resetPageKey?: string | number | null;
   showSearchInput?: boolean;
   searchPlaceholder?: string;
   excludeFromSearch?: string[];

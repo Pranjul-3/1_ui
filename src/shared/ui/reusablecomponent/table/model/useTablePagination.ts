@@ -6,10 +6,15 @@ interface Options<TData> {
   enabled: boolean;
   defaultPageSize: number;
   server?: ServerSidePagination;
+  /** Back to page 1 whenever this changes (client-side paging). */
+  resetKey?: string | number | null;
 }
 
-export function useTablePagination<TData>({ rows, enabled, defaultPageSize, server }: Options<TData>) {
-  const [page, setPage] = useState(1);
+export function useTablePagination<TData>({ rows, enabled, defaultPageSize, server, resetKey }: Options<TData>) {
+  // The page belongs to one reset key: a new key starts at page 1 (derived, so no effect / flash).
+  const [paged, setPaged] = useState<{ key: Options<TData>["resetKey"]; page: number }>({ key: resetKey, page: 1 });
+  const page = paged.key === resetKey ? paged.page : 1;
+  const setPage = useCallback((next: number) => setPaged({ key: resetKey, page: next }), [resetKey]);
   const [clientPageSize, setClientPageSize] = useState(defaultPageSize);
 
   const totalItems = server ? server.totalRecords : rows.length;

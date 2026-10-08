@@ -9,8 +9,18 @@ export const PHONE_NUMBER_COLUMNS: TableColumn<WhatsAppPhoneNumber>[] = [
   { id: "display_phone_number", header: C.phoneNumber, filterType: "name" },
   { id: "phone_number_id", header: C.phoneNumberId },
   { id: "verified_name", header: C.displayName, filterType: "name" },
-  { id: "region_code", header: C.region, filterType: "name", filterConfig: { filterMode: "dropdown" } },
-  { id: "messaging_limit_tier", header: C.tier, filterType: "name", filterConfig: { filterMode: "dropdown" } },
+  {
+    id: "region_code",
+    header: C.region,
+    filterType: "name",
+    filterConfig: { filterMode: "dropdown" },
+  },
+  {
+    id: "messaging_limit_tier",
+    header: C.tier,
+    filterType: "name",
+    filterConfig: { filterMode: "dropdown" },
+  },
   {
     id: "quality_rating",
     header: C.quality,
@@ -22,7 +32,10 @@ export const PHONE_NUMBER_COLUMNS: TableColumn<WhatsAppPhoneNumber>[] = [
     id: "is_official_business_account",
     header: C.blueTick,
     // The API sends "true"/"false" strings; warcs showed Enabled/Disabled.
-    accessorFn: (row) => (row.is_official_business_account === "true" ? C.blueTickEnabled : C.blueTickDisabled),
+    accessorFn: (row) =>
+      row.is_official_business_account === "true"
+        ? C.blueTickEnabled
+        : C.blueTickDisabled,
     filterType: "name",
     filterConfig: { filterMode: "dropdown" },
   },

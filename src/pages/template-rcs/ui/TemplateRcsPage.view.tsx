@@ -19,29 +19,36 @@ export function TemplateRcsPage() {
         title={T.title}
         subtitle={T.subtitle}
         actions={
-          <Button icon={<Plus size={16} />} onClick={p.create}>
+          <Button
+            icon={<Plus size={16} />}
+            onClick={p.create}
+            disabled={p.noProfiles}
+            disabledReason={T.createNeedsProfile}
+          >
             {T.create}
           </Button>
         }
       />
 
-      <RcsSenderSelect sender={p.sender} className={styles.sender} />
-
-      {!p.sender.isLoading && !p.sender.hasProfiles ? (
-        <p className={styles.notice}>{T.noProfiles}</p>
-      ) : (
-        <Table
-          data={p.rows}
-          columns={p.columns}
-          getRowId={(row) => row.id}
-          isLoading={p.isLoading}
-          emptyMessage={p.hasSelection ? T.empty : T.selectProfileFirst}
-          downloadFileName={T.downloadFileName}
-          serverSidePagination={p.pagination}
-          serverSideSorting={p.sorting}
-          serverSideFiltering={p.filtering}
-        />
-      )}
+      {/* The sender profile + message type pickers sit in the table header (far left). */}
+      <Table
+        data={p.rows}
+        columns={p.columns}
+        getRowId={(row) => row.id}
+        isLoading={p.isLoading}
+        emptyMessage={
+          p.noProfiles
+            ? T.noProfiles
+            : p.hasSelection
+              ? T.empty
+              : T.selectProfileFirst
+        }
+        downloadFileName={T.downloadFileName}
+        serverSidePagination={p.pagination}
+        serverSideSorting={p.sorting}
+        serverSideFiltering={p.filtering}
+        leftHeaderComponent={<RcsSenderSelect sender={p.sender} compact />}
+      />
 
       <ConfirmationModal
         variant="danger"

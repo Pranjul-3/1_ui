@@ -14,6 +14,8 @@ export function TableToolbar<TData>({ table }: TableSectionProps<TData>) {
 
   return (
     <div className={styles.root}>
+      {props.leftHeaderComponent && <div className={styles.left}>{props.leftHeaderComponent}</div>}
+
       {ui.showSearchInput && (
         <SearchBox
           className={styles.search}

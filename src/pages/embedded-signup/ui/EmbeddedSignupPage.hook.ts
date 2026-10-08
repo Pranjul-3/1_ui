@@ -33,16 +33,22 @@ export function useEmbeddedSignupPage() {
   const wabaIds = wabas.data ?? [];
   // Priority: the user's pick, then the WABA just connected, then the first one.
   const candidate = pickedWabaId ?? signup.connectedWabaId ?? null;
-  const selectedWabaId = candidate && wabaIds.includes(candidate) ? candidate : wabaIds[0] ?? null;
+  const selectedWabaId =
+    candidate && wabaIds.includes(candidate) ? candidate : (wabaIds[0] ?? null);
 
   const phoneNumbers = usePhoneNumbers(tucId, selectedWabaId ?? undefined);
 
   // "WABA Name (WABA Id)" like warcs; the id alone until names arrive.
   const wabaOptions = useMemo<DropdownOption[]>(() => {
-    const names = new Map((wabaDetails.data ?? []).map((d) => [d.waba_bot_id, d.waba_name]));
+    const names = new Map(
+      (wabaDetails.data ?? []).map((d) => [d.waba_bot_id, d.waba_name]),
+    );
     return wabaIds.map((id) => {
       const name = names.get(id);
-      return { value: id, label: name ? WA_LIST_TEXT.wabaOption(name, id) : id };
+      return {
+        value: id,
+        label: name ? WA_LIST_TEXT.wabaOption(name, id) : id,
+      };
     });
   }, [wabaIds, wabaDetails.data]);
 
@@ -54,7 +60,8 @@ export function useEmbeddedSignupPage() {
     selectWaba: setPickedWabaId,
     hasNoWabas: wabas.isSuccess && wabaIds.length === 0,
     phoneNumbers: phoneNumbers.data ?? [],
-    isLoadingNumbers: wabas.isPending || (!!selectedWabaId && phoneNumbers.isPending),
+    isLoadingNumbers:
+      wabas.isPending || (!!selectedWabaId && phoneNumbers.isPending),
     isRefreshing: wabas.isFetching || phoneNumbers.isFetching,
     refresh: () => {
       void wabas.refetch();

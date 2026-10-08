@@ -91,6 +91,7 @@ export function useTable<TData>(props: TableProps<TData>) {
     enabled: pagination,
     defaultPageSize,
     server: serverSidePagination,
+    resetKey: props.resetPageKey,
   });
 
   const selection = useRowSelection({

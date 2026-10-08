@@ -27,12 +27,26 @@
   gap: 8px;
 }
 
+// Page selectors at the far left (WABA, sender profile, …); they wrap on narrow screens.
+.left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+
+  // Same height as the toolbar buttons (Download, Filter: 38px).
+  [role="combobox"] {
+    min-height: 38px;
+  }
+}
+
 .buttons {
   display: flex;
   align-items: stretch;
   gap: 16px;
   margin-left: auto;
 }
+
 
 .filterButton {
   @include t.ghost-button;
