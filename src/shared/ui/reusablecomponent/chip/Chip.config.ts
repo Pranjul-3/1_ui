@@ -29,18 +29,18 @@ export const CHIP_TONE_BY_LABEL: Record<string, ChipTone> = {
   failed: "danger",
   submitted: "warning",
   received: "brand",
-  // Workflow status
+  // Workflow / template status (WhatsApp has 12: one colour each)
   approved: "success",
   pending: "warning",
   rejected: "danger",
-  paused: "warning",
-  disabled: "danger",
-  flagged: "danger",
-  locked: "danger",
-  "in appeal": "warning",
-  "limit exceeded": "warning",
-  "pending deletion": "warning",
-  reinstated: "success",
+  paused: "brown",
+  disabled: "slate",
+  flagged: "rose",
+  locked: "indigo",
+  "in appeal": "cyan",
+  "limit exceeded": "pink",
+  "pending deletion": "purple",
+  reinstated: "lime",
   archived: "neutral",
   active: "success",
   inactive: "neutral",
@@ -53,11 +53,31 @@ export const CHIP_TONE_BY_LABEL: Record<string, ChipTone> = {
   marketing: "purple",
   utility: "brand",
   authentication: "teal",
+  // RCS template types
+  "text message": "teal",
+  "rich card stand alone": "indigo",
+  "rich card carousel": "pink",
+  // Phone number quality (Meta)
+  green: "success",
+  yellow: "warning",
+  red: "danger",
+  // Phone number status (Meta)
+  connected: "success",
+  disconnected: "danger",
+  banned: "rose",
+  restricted: "pink",
+  migrated: "info",
+  deleted: "slate",
+  "not verified": "brown",
   // Generic
   success: "success",
   warning: "warning",
   error: "danger",
 };
 
-export const getChipTone = (label: string, fallback: ChipTone = "neutral"): ChipTone =>
-  CHIP_TONE_BY_LABEL[label.trim().toLowerCase()] ?? fallback;
+/** Label → tone; "_" counts as a space so raw API values match too (IN_APPEAL → "in appeal"). */
+export const getChipTone = (
+  label: string,
+  fallback: ChipTone = "neutral",
+): ChipTone =>
+  CHIP_TONE_BY_LABEL[label.trim().toLowerCase().replace(/_/g, " ")] ?? fallback;

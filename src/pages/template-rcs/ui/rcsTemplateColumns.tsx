@@ -45,7 +45,8 @@ export const rcsTemplateColumns = (
       ),
     },
     cell: ({ value }) => (
-      <Chip label={typeLabel(String(value))} tone="info" size="sm" />
+      // Colour from the shared label → tone map (one per type).
+      <Chip label={typeLabel(String(value))} size="sm" />
     ),
   },
   {
