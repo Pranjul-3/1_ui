@@ -1,6 +1,6 @@
 import { MOCK_API_TEXT as T, MOCK_BULK_TEXT } from "@/shared/config/constants";
 import { mockError } from "../../core";
-import type { Channel } from "../../channels/channels.types";
+import type { TucChannel } from "../../channels/channels.types";
 import type { MessageType } from "../../message-types/messageTypes.types";
 import type { RcsBusinessResponse } from "../../rcs-business/rcsBusiness.types";
 import type {
@@ -19,10 +19,23 @@ import type { TemplatePayloadProvider } from "../../template-payload-providers/t
 
 export const MOCK_RCS_CHANNEL_ID = 3;
 
-export const mockChannels: Channel[] = [
-  { id: 1, channel_name: "SMS", status: 1 },
-  { id: 2, channel_name: "WHATSAPP", status: 1 },
-  { id: MOCK_RCS_CHANNEL_ID, channel_name: "RCS", status: 1 },
+/** Channels on the demo TUC (GET tucs/{tucId}), shaped like the real answer. Set a status to 0 to try a TUC without it. */
+export const mockTucChannels: TucChannel[] = [
+  {
+    id: MOCK_RCS_CHANNEL_ID,
+    status: 1,
+    channel_name: "RCS",
+    is_embedded: false,
+  },
+  {
+    id: 2,
+    status: 1,
+    channel_name: "WHATSAPP",
+    is_embedded: true,
+    providers: [9, 371],
+    is_primary_provider: 9,
+    wa_currency: "AUD",
+  },
 ];
 
 const JIO = 11;

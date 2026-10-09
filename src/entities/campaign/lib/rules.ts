@@ -1,13 +1,23 @@
 import { CAMPAIGN_EDITOR_TEXT } from "@/shared/config/constants";
 import type { CampaignChannelKey } from "@/shared/api/campaign";
+import type { ChannelName } from "@/shared/api/channels/channels.types";
 import type {
   CampaignDraftFile,
   CampaignDraftState,
   CampaignEditorMode,
 } from "@/shared/slices";
 
-/** Channel order (warcs lists RCS first); the first one is preselected for a new campaign. */
+/** Channel order (warcs lists RCS first); the first one the TUC has is preselected for a new campaign. */
 export const CAMPAIGN_CHANNELS: CampaignChannelKey[] = ["rcs", "whatsapp"];
+
+/** Each campaign channel's name in GET tucs/{tucId} (where its id and active status come from). */
+export const CAMPAIGN_CHANNEL_API_NAMES: Record<
+  CampaignChannelKey,
+  ChannelName
+> = {
+  rcs: "RCS",
+  whatsapp: "WHATSAPP",
+};
 
 const pad = (n: number, size = 2) => String(n).padStart(size, "0");
 

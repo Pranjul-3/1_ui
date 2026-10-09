@@ -6,14 +6,15 @@ import {
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { TOAST_DURATION_MS } from "@/shared/config/toast.config";
 import { callEndpoint, fetchApiQuery, isApiError } from "@/shared/api/core";
-import { CHANNELS_ENDPOINT } from "@/shared/api/channels/channels.endpoint";
-import { findChannelId } from "@/shared/api/channels/channels.lookup";
-import type { ChannelName } from "@/shared/api/channels/channels.types";
+import { TUC_ENDPOINT } from "@/shared/api/channels/channels.endpoint";
+import {
+  activeChannelsOf,
+  findChannelId,
+} from "@/shared/api/channels/channels.lookup";
 import { CURRENT_TUC_ID } from "@/shared/config/session";
 import {
   campaignDraftActions as A,
   toastShown,
-  type CampaignDraftState,
   type RootState,
 } from "@/shared/slices";
 import {
@@ -21,6 +22,7 @@ import {
   processKeyOf,
   processingRequestOf,
 } from "@/entities/campaign/lib/processing";
+import { CAMPAIGN_CHANNEL_API_NAMES } from "@/entities/campaign/lib/rules";
 
 // Campaign side effects that follow draft changes (instead of useEffect in components):
 //   1. start_processing as soon as the files are ready (and again whenever they change);
@@ -31,14 +33,6 @@ type StartListening = TypedStartListening<RootState>;
 
 // The campaign endpoints load on first use, so they stay in the campaign chunk (not the main bundle).
 const campaignApi = () => import("@/shared/api/campaign/campaign.api");
-
-const CHANNEL_NAMES: Record<
-  NonNullable<CampaignDraftState["channel"]>,
-  ChannelName
-> = {
-  whatsapp: "WHATSAPP",
-  rcs: "RCS",
-};
 
 const toast = (type: "success" | "error", message: string) =>
   toastShown({ type, message, durationMs: TOAST_DURATION_MS });
@@ -63,13 +57,18 @@ export function startCampaignListeners(startListening: StartListening) {
       const isCurrent = () =>
         processKeyOf(api.getState().campaignDraft) === key;
       try {
-        // Channel id from the shared cache (the editor loaded it already; staleTime as in useChannels).
-        const channels = await api.pause(
-          fetchApiQuery(CHANNELS_ENDPOINT, undefined, { staleTime: Infinity }),
+        // Channel id from the TUC's active channels, via the shared cache (loaded with the layout; staleTime as in useTuc).
+        const tuc = await api.pause(
+          fetchApiQuery(
+            TUC_ENDPOINT,
+            { tucId: CURRENT_TUC_ID },
+            { staleTime: Infinity },
+          ),
         );
+        const channels = activeChannelsOf(tuc);
         const channel = draft.channel;
         const channelId = channel
-          ? findChannelId(channels, CHANNEL_NAMES[channel])
+          ? findChannelId(channels, CAMPAIGN_CHANNEL_API_NAMES[channel])
           : undefined;
         if (channelId === undefined) return;
         const { CAMPAIGN_FILE_PROCESS_ENDPOINT } =

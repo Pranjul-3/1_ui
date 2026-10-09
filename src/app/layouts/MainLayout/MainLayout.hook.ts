@@ -1,8 +1,16 @@
 import { useEffect } from "react";
+import { redirectFor, useChannelAccess } from "@/features/channel-access";
 import { useActiveNavigation } from "@/shared/slices";
 
+export type ContentState = "ready" | "loading" | "error" | "none";
+
+/**
+ * The shell follows the channels active on the TUC: the sidebar / navbar show only what the user has,
+ * a URL they may not open goes to one they may, and pages wait until the channels are known.
+ */
 export function useMainLayout() {
-  const { sidebarItem } = useActiveNavigation();
+  const access = useChannelAccess();
+  const { sidebarItem, navbarTab } = useActiveNavigation();
   const tabTitle = sidebarItem?.label;
 
   // Browser tab title = sidebar item only (no app name, no navbar tab).
@@ -10,5 +18,25 @@ export function useMainLayout() {
     if (tabTitle) document.title = tabTitle;
   }, [tabTitle]);
 
-  return { hasNavbar: (sidebarItem?.tabs?.length ?? 0) > 0 };
+  const item = access.tree.find((i) => i.id === sidebarItem?.id);
+  const tabs = item?.tabs ?? [];
+  const content: ContentState = access.isLoading
+    ? "loading"
+    : access.isError
+      ? "error"
+      : access.tree.length === 0
+        ? "none"
+        : "ready";
+
+  return {
+    items: access.tree,
+    tabs,
+    hasNavbar: content === "ready" && tabs.length > 0,
+    content,
+    retry: access.retry,
+    redirectTo:
+      content === "ready"
+        ? redirectFor(access.tree, sidebarItem?.id, navbarTab?.id)
+        : null,
+  };
 }

@@ -3,7 +3,13 @@ import {
   useCampaignDraftDispatch,
   type CampaignEditorMode,
 } from "@/shared/slices";
-import { canChangeChannel, isTitleConfirmed } from "@/entities/campaign";
+import { useChannelAccess } from "@/features/channel-access";
+import {
+  CAMPAIGN_CHANNELS,
+  CAMPAIGN_CHANNEL_API_NAMES,
+  canChangeChannel,
+  isTitleConfirmed,
+} from "@/entities/campaign";
 import { useCampaignFiles } from "./useCampaignFiles";
 import { useCampaignName } from "./useCampaignName";
 import { useCampaignSender } from "./useCampaignSender";
@@ -30,7 +36,15 @@ export function useCampaignEditor(
 ) {
   const draft = useCampaignDraft();
   const dispatch = useCampaignDraftDispatch();
-  const session = useCampaignSession(target);
+  // Only the channels active on the TUC are offered (plus the one a saved campaign already uses).
+  const access = useChannelAccess();
+  const activeChannels = CAMPAIGN_CHANNELS.filter((c) =>
+    access.has(CAMPAIGN_CHANNEL_API_NAMES[c]),
+  );
+  const channelOptions = CAMPAIGN_CHANNELS.filter(
+    (c) => activeChannels.includes(c) || c === draft.channel,
+  );
+  const session = useCampaignSession(target, activeChannels[0] ?? null);
   const sender = useCampaignSender();
   const files = useCampaignFiles(sender.channelId);
   // Preview: the whole campaign, read-only, every section open.
@@ -60,6 +74,7 @@ export function useCampaignEditor(
     // A clone, or a still-"created" campaign, may switch channel; only the name is fixed then (from Redux).
     channelLocked: !canChangeChannel(target.mode, draft.sourceStatus),
     readOnly,
+    channelOptions,
     /** Until the title is checked every section stays closed and locked (warcs). */
     sectionsLocked: !name.titleConfirmed,
     canSaveDraft: isTitleConfirmed(draft) && hasSender,

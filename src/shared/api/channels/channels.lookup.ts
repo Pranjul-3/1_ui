@@ -1,11 +1,25 @@
-import type { Channel, ChannelName } from "./channels.types";
+import type { ChannelName, TucChannel, TucDetail } from "./channels.types";
 
-/** Id of a channel by name, ignoring case and spaces around it ("WHATSAPP" = "WhatsApp" = "whatsapp "). */
-export const findChannelId = (
-  channels: readonly Channel[] | undefined,
+/** Channel status meaning "active" (GET tucs/{tucId}). */
+export const ACTIVE_CHANNEL_STATUS = 1;
+
+const sameName = (
+  channel: Pick<TucChannel, "channel_name">,
   name: ChannelName,
-): number | undefined => {
-  const wanted = name.trim().toLowerCase();
-  return channels?.find((c) => c.channel_name.trim().toLowerCase() === wanted)
-    ?.id;
-};
+) => channel.channel_name.trim().toLowerCase() === name.trim().toLowerCase();
+
+/** The TUC's active channels (none until it has loaded). */
+export const activeChannelsOf = (tuc: TucDetail | undefined): TucChannel[] =>
+  tuc?.channels.filter((c) => c.status === ACTIVE_CHANNEL_STATUS) ?? [];
+
+/** A channel by name, ignoring case and spaces around it ("WHATSAPP" = "WhatsApp" = "whatsapp "). */
+export const findChannel = (
+  channels: readonly TucChannel[] | undefined,
+  name: ChannelName,
+): TucChannel | undefined => channels?.find((c) => sameName(c, name));
+
+/** Id of a channel by name (see findChannel). */
+export const findChannelId = (
+  channels: readonly TucChannel[] | undefined,
+  name: ChannelName,
+): number | undefined => findChannel(channels, name)?.id;

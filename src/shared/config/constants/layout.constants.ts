@@ -27,3 +27,13 @@ export const BREADCRUMB_TEXT = {
   navLabel: "Breadcrumb",
   showMore: (count: number) => `Show ${count} more`,
 } as const;
+
+/** The pages shown follow the channels active on the TUC (GET tucs/{tucId}). */
+export const CHANNEL_ACCESS_TEXT = {
+  loading: "Loading your channels…",
+  loadFailedTitle: "Could not load your channels",
+  loadFailed: "The pages you can use depend on your account's channels. Please try again.",
+  retry: "Try again",
+  noneTitle: "No channels yet",
+  none: "No channel is active on your account. Contact your administrator to enable WhatsApp or RCS.",
+} as const;

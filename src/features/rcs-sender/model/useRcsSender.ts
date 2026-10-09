@@ -27,7 +27,7 @@ export interface RcsSenderOptions {
 
 /** Sender profile → message type → (provider, bot id, payload key), from the RCS business config. */
 export function useRcsSender(tucId: number, options: RcsSenderOptions = {}) {
-  const channelId = useChannelId("RCS");
+  const channelId = useChannelId(tucId, "RCS");
   const business = useRcsBusiness(tucId, channelId);
   const [stored, store] = useSharedRcsSender();
   const [initial] = useState<RcsSenderSelection>(stored);

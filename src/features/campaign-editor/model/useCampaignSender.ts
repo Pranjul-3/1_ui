@@ -25,8 +25,8 @@ const UNLIMITED_TIER = "TIER_UNLIMITED";
 export function useCampaignSender() {
   const draft = useCampaignDraft();
   const { sender } = draft;
-  const waChannelId = useChannelId("WHATSAPP");
-  const rcsChannelId = useChannelId("RCS");
+  const waChannelId = useChannelId(CURRENT_TUC_ID, "WHATSAPP");
+  const rcsChannelId = useChannelId(CURRENT_TUC_ID, "RCS");
   const isWa = draft.channel === "whatsapp";
   const isRcs = draft.channel === "rcs";
 

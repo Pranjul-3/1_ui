@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { CampaignChannelKey } from "@/shared/api/campaign";
 import { useCampaignDetail } from "@/shared/api/campaign";
 import {
   campaignDraftActions as A,
@@ -6,18 +7,18 @@ import {
   useCampaignDraft,
   useCampaignDraftDispatch,
 } from "@/shared/slices";
-import {
-  CAMPAIGN_CHANNELS,
-  defaultCampaignTitle,
-  draftFromDetail,
-} from "@/entities/campaign";
+import { defaultCampaignTitle, draftFromDetail } from "@/entities/campaign";
 import type { CampaignEditorTarget } from "./useCampaignEditor";
 
 /**
  * Starts the editor session: a restored draft as it was; else empty for create, the saved campaign for
  * edit / clone. (The draft is cleared when the user leaves these pages, not on unmount, so a refresh keeps it.)
  */
-export function useCampaignSession(target: CampaignEditorTarget) {
+export function useCampaignSession(
+  target: CampaignEditorTarget,
+  /** Preselected for a new campaign: the first channel the TUC has. */
+  defaultChannel: CampaignChannelKey | null,
+) {
   const draft = useCampaignDraft();
   const dispatch = useCampaignDraftDispatch();
   // A draft for this same page survives a refresh (persisted slice): keep it instead of starting over.
@@ -28,6 +29,8 @@ export function useCampaignSession(target: CampaignEditorTarget) {
         ? draft.title !== ""
         : draft.campaignId === target.campaignId),
   );
+  // Read once: a new campaign is started with the channel known when the page opened.
+  const [firstChannel] = useState(defaultChannel);
   // A restored draft does not reload the campaign (it would overwrite unsaved changes).
   const detail = useCampaignDetail(
     target.mode === "create" || restored ? null : target.campaignId,
@@ -41,10 +44,10 @@ export function useCampaignSession(target: CampaignEditorTarget) {
         A.draftStarted({
           ...createInitialCampaignDraft("create"),
           title: defaultCampaignTitle(),
-          channel: CAMPAIGN_CHANNELS[0],
+          channel: firstChannel,
         }),
       );
-  }, [restored, target.mode, dispatch]);
+  }, [restored, target.mode, firstChannel, dispatch]);
 
   // Edit / clone: load the campaign once, from a fresh fetch (never a cached copy from before the last
   // save), and never again after that, so a background refetch can't wipe what the user changed.

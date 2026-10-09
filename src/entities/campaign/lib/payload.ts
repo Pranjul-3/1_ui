@@ -22,7 +22,7 @@ import { testPayloadOf } from "./test";
 // Redux draft → the exact request warcs sends (features/campaign/lib/payloadCreator + updateCampaign).
 
 export interface CampaignRequestContext {
-  /** Numeric channel id from GET channels. */
+  /** Numeric channel id from GET tucs/{tucId} (the TUC's active channels). */
   channelId: number;
   tucId: number;
   updateBy: string;

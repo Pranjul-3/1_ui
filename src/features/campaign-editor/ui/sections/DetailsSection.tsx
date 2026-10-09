@@ -11,7 +11,6 @@ import {
   TextField,
   Tooltip,
 } from "@/shared/ui/reusablecomponent";
-import { CAMPAIGN_CHANNELS } from "@/entities/campaign";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import styles from "../CampaignEditor.module.scss";
 
@@ -69,11 +68,11 @@ export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
             ariaLabel={T.channel}
             size="lg"
             fullWidth
-            value={draft.channel ?? CAMPAIGN_CHANNELS[0]}
+            value={draft.channel ?? e.channelOptions[0] ?? null}
             onChange={(channel: CampaignChannelKey) =>
               !e.channelLocked && dispatch(A.channelChosen(channel))
             }
-            options={CAMPAIGN_CHANNELS.map((c) => ({
+            options={e.channelOptions.map((c) => ({
               value: c,
               label: CAMPAIGN_CHANNEL_LABELS[c],
               icon: CHANNEL_ICONS[c],
