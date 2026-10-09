@@ -7,6 +7,7 @@ import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { TOAST_DURATION_MS } from "@/shared/config/toast.config";
 import { callEndpoint, fetchApiQuery, isApiError } from "@/shared/api/core";
 import { CHANNELS_ENDPOINT } from "@/shared/api/channels/channels.endpoint";
+import { findChannelId } from "@/shared/api/channels/channels.lookup";
 import type { ChannelName } from "@/shared/api/channels/channels.types";
 import { CURRENT_TUC_ID } from "@/shared/config/session";
 import {
@@ -68,12 +69,11 @@ export function startCampaignListeners(startListening: StartListening) {
         );
         const channel = draft.channel;
         const channelId = channel
-          ? channels.find((c) => c.channel_name === CHANNEL_NAMES[channel])?.id
+          ? findChannelId(channels, CHANNEL_NAMES[channel])
           : undefined;
         if (channelId === undefined) return;
-        const { CAMPAIGN_FILE_PROCESS_ENDPOINT } = await api.pause(
-          campaignApi(),
-        );
+        const { CAMPAIGN_FILE_PROCESS_ENDPOINT } =
+          await api.pause(campaignApi());
         const response = await api.pause(
           callEndpoint(CAMPAIGN_FILE_PROCESS_ENDPOINT, {
             body: processingRequestOf(draft, {
@@ -108,9 +108,8 @@ export function startCampaignListeners(startListening: StartListening) {
       api.cancelActiveListeners(); // another pick: an older count is dropped
       const groupIds = api.getState().campaignDraft.phonebook.groupIds;
       try {
-        const { PHONEBOOK_GROUP_COUNT_ENDPOINT } = await api.pause(
-          campaignApi(),
-        );
+        const { PHONEBOOK_GROUP_COUNT_ENDPOINT } =
+          await api.pause(campaignApi());
         // One GET getCount/{id} per group (warcs), through the shared cache.
         const counts = await api.pause(
           Promise.all(
