@@ -1,13 +1,22 @@
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { contactInfoConflict, type WaButton } from "@/entities/wa-template";
-import { QUICK_REPLY_OPTIONS, addButtonBlocked, ctaOptionsFor, disabledButtonTypes } from "../../lib/buttonRules";
+import {
+  QUICK_REPLY_OPTIONS,
+  addButtonBlocked,
+  ctaOptionsFor,
+  disabledButtonTypes,
+} from "../../lib/buttonRules";
 import type { WaTemplateEditorState } from "../../model/useWaTemplateEditor";
 import { AddButtonMenu } from "../parts/AddButtonMenu";
 import { ButtonCard } from "../parts/ButtonCard";
 import styles from "../WaTemplateEditor.module.scss";
 
 /** Quick reply + call-to-action buttons (warcs ButtonSection). */
-export function ButtonsSection({ editor: e }: { editor: WaTemplateEditorState }) {
+export function ButtonsSection({
+  editor: e,
+}: {
+  editor: WaTemplateEditorState;
+}) {
   const { draft, dispatch, errors } = e;
   const isLto = draft.templateType === "Limited-Time Offer";
   const ctaTypes = ctaOptionsFor(draft.category, draft.templateType);
@@ -27,7 +36,9 @@ export function ButtonsSection({ editor: e }: { editor: WaTemplateEditorState })
       disabledTypes={disabledTypes}
       errors={errors}
       locked={isLto}
-      conflict={b.type === "SHARE_CONTACT_INFO" ? conflict ?? undefined : undefined}
+      conflict={
+        b.type === "SHARE_CONTACT_INFO" ? (conflict ?? undefined) : undefined
+      }
       onChange={(patch) => dispatch({ type: "updateButton", id: b.id, patch })}
       onRemove={() => dispatch({ type: "removeButton", id: b.id })}
     />
@@ -41,7 +52,9 @@ export function ButtonsSection({ editor: e }: { editor: WaTemplateEditorState })
   );
   const ctaGroup = ctas.length > 0 && (
     <div className={styles.buttonGroup} key="cta">
-      {!isLto && <h4 className={styles.groupTitle}>{T.buttonGroups.callToAction}</h4>}
+      {!isLto && (
+        <h4 className={styles.groupTitle}>{T.buttonGroups.callToAction}</h4>
+      )}
       {ctas.map(card)}
     </div>
   );
@@ -51,16 +64,29 @@ export function ButtonsSection({ editor: e }: { editor: WaTemplateEditorState })
       <div className={styles.sectionHead}>
         <div>
           <h3 className={styles.sectionTitle}>
-            {T.sections.buttons} {!isLto && <span className={styles.optional}>{T.sections.buttonsOptional}</span>}
+            {T.sections.buttons}{" "}
+            {!isLto && (
+              <span className={styles.optional}>
+                {T.sections.buttonsOptional}
+              </span>
+            )}
           </h3>
-          <p className={styles.sectionSubtitle}>{isLto ? T.sections.buttonsLto : T.sections.buttonsSubtitle}</p>
+          <p className={styles.sectionSubtitle}>
+            {isLto ? T.sections.buttonsLto : T.sections.buttonsSubtitle}
+          </p>
         </div>
         {!isLto && (
           <AddButtonMenu
             quickReply={QUICK_REPLY_OPTIONS}
             callToAction={ctaTypes}
             disabledTypes={disabledTypes}
-            blockedReason={blocked === "max" ? T.addButtonMax : blocked === "contactInfo" ? T.addButtonContactInfo : undefined}
+            blockedReason={
+              blocked === "max"
+                ? T.addButtonMax
+                : blocked === "contactInfo"
+                  ? T.addButtonContactInfo
+                  : undefined
+            }
             onAdd={(buttonType) => dispatch({ type: "addButton", buttonType })}
           />
         )}

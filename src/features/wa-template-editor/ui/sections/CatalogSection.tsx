@@ -12,10 +12,18 @@ const FORMAT_ICONS: Record<WaCatalogFormat, ReactNode> = {
   "single-product": <Package size={14} />,
 };
 
-const FORMATS: WaCatalogFormat[] = ["catalog", "multi-product", "single-product"];
+const FORMATS: WaCatalogFormat[] = [
+  "catalog",
+  "multi-product",
+  "single-product",
+];
 
 /** Catalog / multi-product / single-product (warcs WhatsAppCatalogSetup). */
-export function CatalogSection({ editor: e }: { editor: WaTemplateEditorState }) {
+export function CatalogSection({
+  editor: e,
+}: {
+  editor: WaTemplateEditorState;
+}) {
   return (
     <section className={styles.section}>
       <div>
@@ -26,7 +34,12 @@ export function CatalogSection({ editor: e }: { editor: WaTemplateEditorState })
         ariaLabel={T.catalog.title}
         value={e.draft.catalogFormat}
         onChange={(format) => e.dispatch({ type: "setCatalogFormat", format })}
-        options={FORMATS.map((f) => ({ value: f, label: T.catalog.formats[f].title, icon: FORMAT_ICONS[f], tooltip: T.catalog.formats[f].text }))}
+        options={FORMATS.map((f) => ({
+          value: f,
+          label: T.catalog.formats[f].title,
+          icon: FORMAT_ICONS[f],
+          tooltip: T.catalog.formats[f].text,
+        }))}
         fullWidth
       />
     </section>

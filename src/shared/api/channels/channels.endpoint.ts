@@ -27,6 +27,21 @@ const parseTuc = (raw: unknown): TucDetail => {
 /** GET tucs/{tucId}: the channels active on this TUC, with their ids. Dummy response: shared/api/mocks. */
 export const TUC_ENDPOINT = defineEndpoint<TucDetail, undefined, TucParams>({
   key: "tuc",
+  contract: {
+    shape: "object",
+    keys: { id: "number", channels: "list" },
+    nested: {
+      channels: {
+        shape: "list",
+        keys: {
+          id: "number",
+          channel_name: "string",
+          status: "number",
+          "is_embedded?": "boolean",
+        },
+      },
+    },
+  },
   method: "GET",
   path: ({ tucId }) => `tucs/${tucId}`,
   parse: parseTuc,

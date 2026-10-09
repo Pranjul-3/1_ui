@@ -207,11 +207,7 @@ export const API_TEXT = {
   unknown: "Unknown error occurred",
   httpStatus: (status: number, statusText: string) =>
     `HTTP ${status}${statusText ? `: ${statusText}` : ""}`,
-  mockFallback: (method: string, key: string) =>
-    `[API] ${method} ${key} failed on the real backend; using the mock response.`,
 } as const;
-
-/** Developer console labels for API calls. */
 
 export const TOAST_TEXT = {
   dismiss: "Dismiss notification",

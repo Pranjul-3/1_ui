@@ -6,7 +6,8 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
-import { TEXT_FIELD_TEXT } from "@/shared/config/constants";
+import { LOG_TEXT, TEXT_FIELD_TEXT } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import { TEXT_FIELD_MAX_AUTO_ROWS } from "./TextField.config";
 import type {
   TextFieldActionState,
@@ -112,6 +113,7 @@ export function useTextField(props: TextFieldProps) {
       setActionState(action.showResult === false ? "idle" : "success");
       action.onSuccess?.(value);
     } catch (err) {
+      logger.error(LOG_TEXT.ui.fieldActionFailed, err);
       setActionState(action.showResult === false ? "idle" : "fail");
       action.onFail?.(err);
     }

@@ -4,21 +4,30 @@ import type { WaTemplateEditorState } from "../../model/useWaTemplateEditor";
 import styles from "../WaTemplateEditor.module.scss";
 
 /** Authentication content options: security recommendation + code expiry (warcs ContentOptions). */
-export function AuthContentSection({ editor: e }: { editor: WaTemplateEditorState }) {
+export function AuthContentSection({
+  editor: e,
+}: {
+  editor: WaTemplateEditorState;
+}) {
   const { draft, dispatch, errors } = e;
   const { otp } = draft;
-  const setOtp = (patch: Partial<typeof otp>) => dispatch({ type: "setOtp", patch });
+  const setOtp = (patch: Partial<typeof otp>) =>
+    dispatch({ type: "setOtp", patch });
   return (
     <section className={styles.section}>
       <div>
         <h3 className={styles.sectionTitle}>{T.sections.authContent}</h3>
-        <p className={styles.sectionSubtitle}>{T.sections.authContentSubtitle}</p>
+        <p className={styles.sectionSubtitle}>
+          {T.sections.authContentSubtitle}
+        </p>
       </div>
       <Checkbox
         label={T.securityRecommendation}
         description={T.securityRecommendationText}
         checked={otp.securityRecommendation}
-        onChange={(securityRecommendation) => setOtp({ securityRecommendation })}
+        onChange={(securityRecommendation) =>
+          setOtp({ securityRecommendation })
+        }
         name="security-recommendation"
       />
       <Checkbox
@@ -34,7 +43,9 @@ export function AuthContentSection({ editor: e }: { editor: WaTemplateEditorStat
           <TextField
             type="number"
             value={otp.expirationMinutes ? String(otp.expirationMinutes) : ""}
-            onChange={(value) => setOtp({ expirationMinutes: Number(value) || 0 })}
+            onChange={(value) =>
+              setOtp({ expirationMinutes: Number(value) || 0 })
+            }
             name="code-expiration-minutes"
             error={errors["otp.expiration"]}
           />

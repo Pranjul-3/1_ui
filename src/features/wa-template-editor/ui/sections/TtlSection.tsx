@@ -25,26 +25,44 @@ export function TtlSection({ editor: e }: { editor: WaTemplateEditorState }) {
       <Toggle
         label={T.ttlToggle}
         checked={draft.ttl.enabled}
-        onChange={(enabled) => dispatch({ type: "setTtl", patch: { enabled, ...(enabled ? { seconds: String(rules.default) } : {}) } })}
+        onChange={(enabled) =>
+          dispatch({
+            type: "setTtl",
+            patch: {
+              enabled,
+              ...(enabled ? { seconds: String(rules.default) } : {}),
+            },
+          })
+        }
       />
-      <p className={styles.fieldHint}>{T.ttlDefault(formatDuration(rules.default))}</p>
+      <p className={styles.fieldHint}>
+        {T.ttlDefault(formatDuration(rules.default))}
+      </p>
       {draft.ttl.enabled && (
         <div data-field="ttl">
           <TextField
             type="number"
             label={T.ttlInput}
             value={draft.ttl.seconds}
-            onChange={(value) => dispatch({ type: "setTtl", patch: { seconds: value } })}
+            onChange={(value) =>
+              dispatch({ type: "setTtl", patch: { seconds: value } })
+            }
             placeholder={T.ttlRange(rules.min, rules.max)}
             helperText={T.ttlRange(rules.min, rules.max)}
             name="ttl-seconds"
             error={errors.ttl}
           />
-          {seconds > SHOW_DURATION_FROM && <span className={styles.ttlValue}>{formatDuration(seconds)}</span>}
+          {seconds > SHOW_DURATION_FROM && (
+            <span className={styles.ttlValue}>{formatDuration(seconds)}</span>
+          )}
         </div>
       )}
-      {draft.category === "AUTHENTICATION" && <p className={styles.infoNote}>{T.ttlAuthNote}</p>}
-      {draft.category === "UTILITY" && draft.ttl.enabled && <p className={styles.warningNote}>{T.ttlUtilityNote}</p>}
+      {draft.category === "AUTHENTICATION" && (
+        <p className={styles.infoNote}>{T.ttlAuthNote}</p>
+      )}
+      {draft.category === "UTILITY" && draft.ttl.enabled && (
+        <p className={styles.warningNote}>{T.ttlUtilityNote}</p>
+      )}
     </section>
   );
 }

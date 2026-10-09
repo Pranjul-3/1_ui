@@ -18,7 +18,8 @@ export type RcsSuggestionType =
 export type RcsDialType = "PHONE_NUMBER" | "USSD" | "SHORT_CODE" | "TOLL_FREE";
 
 /** How a URL opens. Sent as the UI value, exactly like warcs. */
-export type RcsUrlApplication = "BROWSER" | "Webview-Full" | "Webview-Tall" | "Webview-Half";
+export type RcsUrlApplication =
+  "BROWSER" | "Webview-Full" | "Webview-Tall" | "Webview-Half";
 
 export interface RcsSuggestion {
   suggestionType: RcsSuggestionType;
@@ -104,7 +105,8 @@ export interface RcsCarouselData {
   templateState: RcsTemplateState;
 }
 
-export type RcsRichTemplateData = RcsTextMessageData | RcsRichCardData | RcsCarouselData;
+export type RcsRichTemplateData =
+  RcsTextMessageData | RcsRichCardData | RcsCarouselData;
 
 /* ------------------------------------------------------------------ */
 /* POST / PUT templates/rcs  (multipart: "data" JSON + "multimedia_files") */
@@ -139,7 +141,9 @@ export interface RcsTemplateSubmission {
 }
 
 /** The parsed "data" JSON object exactly as sent. */
-export type RcsTemplateDataJson = RcsTemplatePayloadBase & { [providerKey: string]: RcsProviderBlock | string | boolean | undefined };
+export type RcsTemplateDataJson = RcsTemplatePayloadBase & {
+  [providerKey: string]: RcsProviderBlock | string | boolean | undefined;
+};
 
 /* ------------------------------------------------------------------ */
 /* GET templates/{id}                                                  */
@@ -198,7 +202,8 @@ export type RcsTemplateSaveResponse = RcsTemplateDetail;
 
 export type RcsMessageTypeName = "transactional" | "promotional" | "otp";
 export type RcsTemplateStatus = "Approved" | "Pending" | "Rejected";
-export type RcsSortColumn = "template_name" | "status" | "updated_on" | "template_type";
+export type RcsSortColumn =
+  "template_name" | "status" | "updated_on" | "template_type";
 export type RcsListTemplateType = "text_message" | "rich_card" | "carousel";
 
 export interface RcsTemplateListRequest {

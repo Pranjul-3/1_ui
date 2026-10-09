@@ -10,7 +10,10 @@ export interface WaMediaUploadResponse {
   h: string;
 }
 
-export const WA_MEDIA_UPLOAD_ENDPOINT = defineEndpoint<WaMediaUploadResponse, WaMediaUploadBody>({
+export const WA_MEDIA_UPLOAD_ENDPOINT = defineEndpoint<
+  WaMediaUploadResponse,
+  WaMediaUploadBody
+>({
   key: "waMediaUpload",
   method: "POST",
   path: () => "meta_media_handler",

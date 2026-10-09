@@ -3,7 +3,8 @@ import {
   isAnyOf,
   type TypedStartListening,
 } from "@reduxjs/toolkit";
-import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { CAMPAIGN_EDITOR_TEXT as T, LOG_TEXT } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import { TOAST_DURATION_MS } from "@/shared/config/toast.config";
 import { callEndpoint, fetchApiQuery, isApiError } from "@/shared/api/core";
 import { TUC_ENDPOINT } from "@/shared/api/channels/channels.endpoint";
@@ -87,6 +88,7 @@ export function startCampaignListeners(startListening: StartListening) {
         api.dispatch(toast("success", T.processed));
       } catch (error) {
         if (error instanceof TaskAbortError || !isCurrent()) return;
+        logger.error(LOG_TEXT.campaign.processingFailed, error);
         api.dispatch(A.filesProcessFailed(key));
         api.dispatch(
           toast(
@@ -128,6 +130,7 @@ export function startCampaignListeners(startListening: StartListening) {
         );
       } catch (error) {
         if (error instanceof TaskAbortError) return;
+        logger.error(LOG_TEXT.campaign.phonebookCountFailed, error);
         api.dispatch(
           toast(
             "error",

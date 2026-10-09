@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { truncateText } from "@/shared/ui/reusablecomponent";
-import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { CAMPAIGN_EDITOR_TEXT as T, LOG_TEXT } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import { isApiError } from "@/shared/api/core";
 import {
   useRemoveCampaignFile,
@@ -103,6 +104,10 @@ export function useCampaignFiles(channelId: number | undefined) {
           onSuccess: (response) => {
             const info = response[file.name] ?? Object.values(response)[0];
             if (!info || info.status !== "success") {
+              logger.warn(
+                LOG_TEXT.campaign.uploadRejected(file.name),
+                response,
+              );
               dispatch(A.fileFailed(id));
               toast.error(T.uploadError(truncateText(file.name)));
               return settle();
@@ -125,12 +130,18 @@ export function useCampaignFiles(channelId: number | undefined) {
                   campaignId,
                   fileName: file.name,
                 },
-                { onError: () => toast.error(T.primaryFailed) },
+                {
+                  onError: () => {
+                    logger.error(LOG_TEXT.campaign.primaryFailed(file.name));
+                    toast.error(T.primaryFailed);
+                  },
+                },
               );
             }
             settle();
           },
           onError: (error) => {
+            logger.error(LOG_TEXT.campaign.uploadFailed(file.name));
             dispatch(A.fileFailed(id));
             toast.error(
               isApiError(error)
@@ -156,7 +167,12 @@ export function useCampaignFiles(channelId: number | undefined) {
       if (nextPrimary?.status === "ready")
         setPrimary.mutate(
           { tucId: CURRENT_TUC_ID, campaignId, fileName: nextPrimary.name },
-          { onError: () => toast.error(T.primaryFailed) },
+          {
+            onError: () => {
+              logger.error(LOG_TEXT.campaign.primaryFailed(nextPrimary.name));
+              toast.error(T.primaryFailed);
+            },
+          },
         );
       // Still uploading: make it primary on the server as soon as the upload finishes.
       else if (nextPrimary?.status === "uploading")
@@ -173,7 +189,10 @@ export function useCampaignFiles(channelId: number | undefined) {
       },
       {
         onSuccess: done,
-        onError: () => toast.error(T.removeFailed),
+        onError: () => {
+          logger.error(LOG_TEXT.campaign.removeFailed(file.name));
+          toast.error(T.removeFailed);
+        },
       },
     );
   };
@@ -185,7 +204,10 @@ export function useCampaignFiles(channelId: number | undefined) {
       { tucId: CURRENT_TUC_ID, campaignId, fileName: file.name },
       {
         onSuccess: () => dispatch(A.primaryChosen(id)),
-        onError: () => toast.error(T.primaryFailed),
+        onError: () => {
+          logger.error(LOG_TEXT.campaign.primaryFailed(file.name));
+          toast.error(T.primaryFailed);
+        },
       },
     );
   };

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type Dispatch } from "react";
 import {
   WA_EDITOR_TEXT,
   WA_VALIDATION_TEXT as V,
+  LOG_TEXT,
 } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import { useUploadWaMedia } from "@/shared/api/wa-media";
 import { useToast } from "@/shared/slices";
 import { WA_MEDIA_RULES, type WaMediaFormat } from "@/entities/wa-template";
@@ -105,8 +107,9 @@ export function useMediaUpload(
       const previewUrl = URL.createObjectURL(file);
       urls.current.set(key, previewUrl);
       apply(target, { handle: h, previewUrl, fileName: file.name });
-    } catch {
+    } catch (error) {
       if (!isLatest()) return; // cancelled on purpose: not a failure
+      logger.error(LOG_TEXT.wa.mediaUploadFailed(file.name), error);
       setError(key, V.mediaUploadFailed);
       toast.error(V.mediaUploadFailed);
     } finally {

@@ -1,4 +1,5 @@
 import type { ApiServerName } from "./config";
+import type { ResponseContract } from "./contract";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -19,7 +20,8 @@ export class ApiError extends Error {
   }
 }
 
-export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError;
+export const isApiError = (error: unknown): error is ApiError =>
+  error instanceof ApiError;
 
 /** What a dummy (mock) response receives: the same inputs the real request would send. */
 export interface MockRequest<TBody, TParams> {
@@ -28,7 +30,9 @@ export interface MockRequest<TBody, TParams> {
   query: QueryParams | undefined;
 }
 
-export type MockResolver<TResponse, TBody, TParams> = (request: MockRequest<TBody, TParams>) => TResponse | Promise<TResponse>;
+export type MockResolver<TResponse, TBody, TParams> = (
+  request: MockRequest<TBody, TParams>,
+) => TResponse | Promise<TResponse>;
 
 /**
  * One API endpoint: real path + types. Dummy responses live in `shared/api/mocks` and are
@@ -51,10 +55,16 @@ export interface Endpoint<TResponse, TBody = undefined, TParams = undefined> {
   encode?: (body: TBody) => FormData | Blob | object;
   /** Backend that serves this endpoint (see API_SERVERS in config.ts). Default: "main". */
   server?: ApiServerName;
+  /** The shape our code expects (keys it reads). Dev only: differences are logged, nothing is changed. */
+  contract?: ResponseContract;
 }
 
-type ParamsArg<TParams> = [TParams] extends [undefined] ? { params?: undefined } : { params: TParams };
-type BodyArg<TBody> = [TBody] extends [undefined] ? { body?: undefined } : { body: TBody };
+type ParamsArg<TParams> = [TParams] extends [undefined]
+  ? { params?: undefined }
+  : { params: TParams };
+type BodyArg<TBody> = [TBody] extends [undefined]
+  ? { body?: undefined }
+  : { body: TBody };
 
 /** Arguments for calling an endpoint; `params` / `body` are required only when the endpoint has them. */
 export type CallArgs<TBody, TParams> = ParamsArg<TParams> &

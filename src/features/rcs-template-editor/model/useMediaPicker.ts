@@ -1,5 +1,6 @@
 import { useCallback, useState, type Dispatch } from "react";
-import { RCS_VALIDATION_TEXT as V } from "@/shared/config/constants";
+import { LOG_TEXT, RCS_VALIDATION_TEXT as V } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import type { RcsRichTemplateData } from "@/shared/api/rcs-template";
 import {
   RCS_CARD_ACCEPT,
@@ -85,6 +86,7 @@ export function useMediaPicker(
           rule.thumbnailRatio,
         );
         // Only onto the card that still shows this video (not one picked over it, or a card that moved here).
+        if (!thumbnail) logger.warn(LOG_TEXT.rcs.thumbnailFailed(file.name));
         if (thumbnail)
           dispatch({
             type: "setSlotFile",
@@ -205,6 +207,7 @@ export function useMediaPicker(
         endBusy(busyKey);
       }
       if (file && file.type) return pick(slot, file, expect);
+      logger.warn(LOG_TEXT.rcs.urlFetchFailed(url));
       dispatch({ type: "setSlotUrl", slot, url, expect });
     },
     /** "Variable Media URL": resolved per recipient at send time, so it is stored as the URL. */

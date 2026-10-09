@@ -8,7 +8,12 @@ export interface MetaAuthEvent {
   status: "connected" | "not_authorized";
 }
 
-export type EmbeddedSignupStep = "FINISH" | "START" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING" | "CANCEL" | "ERROR";
+export type EmbeddedSignupStep =
+  | "FINISH"
+  | "START"
+  | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"
+  | "CANCEL"
+  | "ERROR";
 
 export interface WAEmbeddedSignupEvent {
   type: "WA_EMBEDDED_SIGNUP";
@@ -19,14 +24,23 @@ export interface WAEmbeddedSignupEvent {
 
 export interface WASessionEvent {
   type: "WA_SESSION_UPDATE" | "WA_SESSION_ERROR";
-  payload: { session_id?: string; expires_in?: number; error_code?: string; error_message?: string };
+  payload: {
+    session_id?: string;
+    expires_in?: number;
+    error_code?: string;
+    error_message?: string;
+  };
 }
 
-export type MetaSessionEvent = MetaAuthEvent | WAEmbeddedSignupEvent | WASessionEvent;
+export type MetaSessionEvent =
+  MetaAuthEvent | WAEmbeddedSignupEvent | WASessionEvent;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-const optionalString = (value: unknown) => (typeof value === "string" ? value : undefined);
-const optionalNumber = (value: unknown) => (typeof value === "number" ? value : undefined);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+const optionalString = (value: unknown) =>
+  typeof value === "string" ? value : undefined;
+const optionalNumber = (value: unknown) =>
+  typeof value === "number" ? value : undefined;
 
 /** Validates a raw postMessage payload; anything unexpected is ignored (returns null). */
 export function parseMetaEvent(raw: unknown): MetaSessionEvent | null {
@@ -41,7 +55,11 @@ export function parseMetaEvent(raw: unknown): MetaSessionEvent | null {
   }
   if (!isRecord(data)) return null;
 
-  if (isRecord(data.authResponse) && typeof data.authResponse.code === "string" && (data.status === "connected" || data.status === "not_authorized")) {
+  if (
+    isRecord(data.authResponse) &&
+    typeof data.authResponse.code === "string" &&
+    (data.status === "connected" || data.status === "not_authorized")
+  ) {
     return {
       type: "META_AUTH_RESPONSE",
       authResponse: {
@@ -53,16 +71,26 @@ export function parseMetaEvent(raw: unknown): MetaSessionEvent | null {
     };
   }
 
-  if (data.type === "WA_EMBEDDED_SIGNUP" && isRecord(data.data) && typeof data.event === "string") {
+  if (
+    data.type === "WA_EMBEDDED_SIGNUP" &&
+    isRecord(data.data) &&
+    typeof data.event === "string"
+  ) {
     return {
       type: "WA_EMBEDDED_SIGNUP",
-      data: { phone_number_id: optionalString(data.data.phone_number_id) ?? "", waba_id: optionalString(data.data.waba_id) ?? "" },
+      data: {
+        phone_number_id: optionalString(data.data.phone_number_id) ?? "",
+        waba_id: optionalString(data.data.waba_id) ?? "",
+      },
       event: data.event as EmbeddedSignupStep,
       version: optionalString(data.version) ?? "",
     };
   }
 
-  if ((data.type === "WA_SESSION_UPDATE" || data.type === "WA_SESSION_ERROR") && isRecord(data.payload)) {
+  if (
+    (data.type === "WA_SESSION_UPDATE" || data.type === "WA_SESSION_ERROR") &&
+    isRecord(data.payload)
+  ) {
     return {
       type: data.type,
       payload: {
@@ -77,4 +105,5 @@ export function parseMetaEvent(raw: unknown): MetaSessionEvent | null {
 }
 
 /** Only trust messages from Meta's own windows. */
-export const isMetaOrigin = (origin: string) => META_ALLOWED_ORIGINS.includes(origin);
+export const isMetaOrigin = (origin: string) =>
+  META_ALLOWED_ORIGINS.includes(origin);

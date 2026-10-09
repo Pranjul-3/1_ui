@@ -3,6 +3,8 @@ import { useMatches } from "react-router";
 import { isRouteHandle } from "@/shared/config/navigation";
 import { redirectFor, useChannelAccess } from "@/features/channel-access";
 import { useActiveNavigation } from "@/shared/slices";
+import { LOG_TEXT } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 
 export type ContentState = "ready" | "loading" | "error" | "none";
 
@@ -34,15 +36,37 @@ export function useMainLayout() {
         ? "none"
         : "ready";
 
+  const redirectTo =
+    content === "ready"
+      ? redirectFor(access.tree, sidebarItem?.id, navbarTab?.id)
+      : null;
+
+  // Dev log: why a page was redirected, or why no page can show (logging is a side effect: after render).
+  const pathname = sidebarItem ? (navbarTab?.path ?? sidebarItem.path) : "";
+  useEffect(() => {
+    if (content === "error") logger.warn(LOG_TEXT.access.loadFailed);
+    else if (content === "none") logger.warn(LOG_TEXT.access.noChannels);
+    else if (redirectTo) {
+      const needs = navbarTab?.channels ?? sidebarItem?.channels ?? [];
+      const embedded = !!(
+        navbarTab?.embeddedSignup ?? sidebarItem?.embeddedSignup
+      );
+      logger.info(
+        LOG_TEXT.access.redirect(
+          pathname,
+          redirectTo,
+          LOG_TEXT.access.needs(needs.join(" or "), embedded),
+        ),
+      );
+    }
+  }, [content, redirectTo, pathname, navbarTab, sidebarItem]);
+
   return {
     items: access.tree,
     tabs,
     hasNavbar: content === "ready" && tabs.length > 0 && !isFocusedPage,
     content,
     retry: access.retry,
-    redirectTo:
-      content === "ready"
-        ? redirectFor(access.tree, sidebarItem?.id, navbarTab?.id)
-        : null,
+    redirectTo,
   };
 }

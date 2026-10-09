@@ -49,6 +49,25 @@ export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<
   WaTemplateListRequest
 >({
   key: "waTemplateList",
+  contract: {
+    shape: "object",
+    keys: { page_details: "object", data: "list" },
+    nested: {
+      data: {
+        shape: "list",
+        keys: {
+          id: ["string", "number"],
+          template_name: "string",
+          status: "list",
+          category: "string",
+          language: "string",
+          quality_rating: ["string", "null"],
+          data: ["object", "null"],
+          "meta_template_id?": ["string", "null"],
+        },
+      },
+    },
+  },
   method: "POST",
   path: () => "templates/get_template/wa",
 });
@@ -60,6 +79,19 @@ export const WA_TEMPLATE_BY_ID_ENDPOINT = defineEndpoint<
   WaTemplateIdParams
 >({
   key: "waTemplateById",
+  contract: {
+    shape: "object",
+    keys: {
+      id: ["number", "string"],
+      template_name: "string",
+      template_status: "string",
+      template_type: "string",
+      bot_id: "string",
+      request: "object",
+      "meta_template_id?": ["string", "null"],
+      "data?": ["object", "null"],
+    },
+  },
   method: "GET",
   path: ({ id }) => `templates/${id}`,
 });

@@ -1,6 +1,10 @@
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { BUTTON_TEXT, WA_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, ConfirmationModal, TitleBar } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  ConfirmationModal,
+  TitleBar,
+} from "@/shared/ui/reusablecomponent";
 import { WaPreview } from "@/widgets/wa-preview";
 import { useWaTemplateEditor } from "../model/useWaTemplateEditor";
 import { Stepper } from "./parts/Stepper";
@@ -13,7 +17,10 @@ import { CodeDeliverySection } from "./sections/CodeDeliverySection";
 import { ContentSection } from "./sections/ContentSection";
 import { LtoSection } from "./sections/LtoSection";
 import { NameLanguageSection } from "./sections/NameLanguageSection";
-import { FixedButtonSection, OrderDetailsButtonSection } from "./sections/OrderDetailsButtonSection";
+import {
+  FixedButtonSection,
+  OrderDetailsButtonSection,
+} from "./sections/OrderDetailsButtonSection";
 import { OtpButtonsSection } from "./sections/OtpButtonsSection";
 import { SetupStep } from "./sections/SetupStep";
 import { TtlSection } from "./sections/TtlSection";
@@ -41,10 +48,26 @@ export function WaTemplateEditor({ templateId }: WaTemplateEditorProps) {
     <div className={styles.root}>
       <TitleBar
         title={e.isEdit ? T.editTitle : T.createTitle}
-        leading={<Button variant="ghost" size="sm" icon={<ArrowLeft size={16} />} aria-label={T.back} onClick={e.cancel} />}
+        leading={
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<ArrowLeft size={16} />}
+            aria-label={T.back}
+            onClick={e.cancel}
+          />
+        }
       />
 
-      {!e.isEdit && <Stepper step={e.step} submitting={e.confirmOpen || e.isSubmitting} onSetup={e.backToSetup} onEdit={e.goToEdit} onSubmit={e.requestSubmit} />}
+      {!e.isEdit && (
+        <Stepper
+          step={e.step}
+          submitting={e.confirmOpen || e.isSubmitting}
+          onSetup={e.backToSetup}
+          onEdit={e.goToEdit}
+          onSubmit={e.requestSubmit}
+        />
+      )}
 
       {e.isLoading ? (
         <p className={styles.fieldHint}>{T.loading}</p>
@@ -69,33 +92,64 @@ export function WaTemplateEditor({ templateId }: WaTemplateEditorProps) {
             {s.buttons && <ButtonsSection editor={e} />}
             {s.fixedOrderButton && <OrderDetailsButtonSection />}
             {s.catalog && (
-              <FixedButtonSection title={T.catalog.buttonTitle} subtitle={T.catalog.buttonHint} buttonText={e.draft.buttons[0]?.text ?? ""} />
+              <FixedButtonSection
+                title={T.catalog.buttonTitle}
+                subtitle={T.catalog.buttonHint}
+                buttonText={e.draft.buttons[0]?.text ?? ""}
+              />
             )}
             {s.ttl && <TtlSection editor={e} />}
           </div>
-          <aside className={styles.previewColumn} aria-label={T.sections.template}>
-            <WaPreview title={T.setup.previewTitle} draft={e.draft} businessName={e.wabaName} className={styles.preview} />
+          <aside
+            className={styles.previewColumn}
+            aria-label={T.sections.template}
+          >
+            <WaPreview
+              title={T.setup.previewTitle}
+              draft={e.draft}
+              businessName={e.wabaName}
+              className={styles.preview}
+            />
           </aside>
         </div>
       )}
 
       <footer className={styles.actions}>
-        <Button variant="outline" onClick={e.cancel} disabled={e.isSubmitting} disabledReason={BUTTON_TEXT.busy}>
+        <Button
+          variant="outline"
+          onClick={e.cancel}
+          disabled={e.isSubmitting}
+          disabledReason={BUTTON_TEXT.busy}
+        >
           {T.cancel}
         </Button>
         <span className={styles.spacer} />
         {e.step === "setup" ? (
-          <Button onClick={e.goToEdit} disabled={!e.wabaId} disabledReason={T.needsWaba}>
+          <Button
+            onClick={e.goToEdit}
+            disabled={!e.wabaId}
+            disabledReason={T.needsWaba}
+          >
             {T.next}
           </Button>
         ) : (
           <>
             {!e.isEdit && (
-              <Button variant="outline" onClick={e.backToSetup} disabled={e.isSubmitting} disabledReason={BUTTON_TEXT.busy}>
+              <Button
+                variant="outline"
+                onClick={e.backToSetup}
+                disabled={e.isSubmitting}
+                disabledReason={BUTTON_TEXT.busy}
+              >
                 {T.previous}
               </Button>
             )}
-            <Button onClick={e.requestSubmit} loading={e.isSubmitting} disabled={e.isLoading} disabledReason={BUTTON_TEXT.loading}>
+            <Button
+              onClick={e.requestSubmit}
+              loading={e.isSubmitting}
+              disabled={e.isLoading}
+              disabledReason={BUTTON_TEXT.loading}
+            >
               {e.isEdit ? T.update : T.submit}
             </Button>
           </>
@@ -107,10 +161,20 @@ export function WaTemplateEditor({ templateId }: WaTemplateEditorProps) {
         onClose={e.closeConfirm}
         onConfirm={e.submit}
         title={e.isEdit ? T.confirmUpdateTitle : T.confirmSubmitTitle}
-        message={e.isEdit ? T.confirmUpdateMessage : T.confirmSubmitMessage(e.languageLabel)}
+        message={
+          e.isEdit
+            ? T.confirmUpdateMessage
+            : T.confirmSubmitMessage(e.languageLabel)
+        }
         confirmLabel={e.isEdit ? T.update : T.submit}
       />
-      <ConfirmationModal variant="discard" isOpen={e.discardOpen} onClose={e.closeDiscard} onConfirm={e.confirmDiscard} title={T.discardTitle} />
+      <ConfirmationModal
+        variant="discard"
+        isOpen={e.discardOpen}
+        onClose={e.closeDiscard}
+        onConfirm={e.confirmDiscard}
+        title={T.discardTitle}
+      />
     </div>
   );
 }

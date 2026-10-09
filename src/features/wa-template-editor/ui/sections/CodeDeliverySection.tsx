@@ -1,6 +1,11 @@
 import { Plus, X } from "lucide-react";
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, Checkbox, SegmentedControl, TextField } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  Checkbox,
+  SegmentedControl,
+  TextField,
+} from "@/shared/ui/reusablecomponent";
 import { WA_LIMITS, type WaOtpDelivery } from "@/entities/wa-template";
 import type { WaTemplateEditorState } from "../../model/useWaTemplateEditor";
 import styles from "../WaTemplateEditor.module.scss";
@@ -8,18 +13,27 @@ import styles from "../WaTemplateEditor.module.scss";
 const DELIVERIES: WaOtpDelivery[] = ["zero-tap", "one-tap", "copy-code"];
 
 /** Zero-tap / one-tap / copy code + the apps that receive the code (warcs CodeDeliverySetup). */
-export function CodeDeliverySection({ editor: e }: { editor: WaTemplateEditorState }) {
+export function CodeDeliverySection({
+  editor: e,
+}: {
+  editor: WaTemplateEditorState;
+}) {
   const { draft, dispatch, errors } = e;
   const { otp } = draft;
-  const setOtp = (patch: Partial<typeof otp>) => dispatch({ type: "setOtp", patch });
+  const setOtp = (patch: Partial<typeof otp>) =>
+    dispatch({ type: "setOtp", patch });
   const setApp = (index: number, patch: Partial<(typeof otp.apps)[number]>) =>
-    setOtp({ apps: otp.apps.map((a, i) => (i === index ? { ...a, ...patch } : a)) });
+    setOtp({
+      apps: otp.apps.map((a, i) => (i === index ? { ...a, ...patch } : a)),
+    });
 
   return (
     <section className={styles.section} data-field="otp.apps">
       <div>
         <h3 className={styles.sectionTitle}>{T.sections.codeDelivery}</h3>
-        <p className={styles.sectionSubtitle}>{T.sections.codeDeliverySubtitle}</p>
+        <p className={styles.sectionSubtitle}>
+          {T.sections.codeDeliverySubtitle}
+        </p>
       </div>
       {/* Hover an option for its description; hover its ⓘ for when it works. */}
       <SegmentedControl
@@ -37,14 +51,22 @@ export function CodeDeliverySection({ editor: e }: { editor: WaTemplateEditorSta
 
       {otp.delivery === "zero-tap" && (
         <div data-field="otp.terms" className={styles.infoNote}>
-          <Checkbox checked={otp.zeroTapAccepted} onChange={(zeroTapAccepted) => setOtp({ zeroTapAccepted })} label={T.zeroTapTerms} error={errors["otp.terms"]} name="zero-tap-terms" />
+          <Checkbox
+            checked={otp.zeroTapAccepted}
+            onChange={(zeroTapAccepted) => setOtp({ zeroTapAccepted })}
+            label={T.zeroTapTerms}
+            error={errors["otp.terms"]}
+            name="zero-tap-terms"
+          />
         </div>
       )}
 
       {otp.delivery !== "copy-code" && (
         <div className={styles.stack}>
           <h4 className={styles.sectionTitle}>{T.apps}</h4>
-          {errors["otp.apps"] && <p className={styles.fieldError}>{errors["otp.apps"]}</p>}
+          {errors["otp.apps"] && (
+            <p className={styles.fieldError}>{errors["otp.apps"]}</p>
+          )}
           {otp.apps.map((app, i) => (
             <div key={i} className={styles.appRow}>
               <div data-field={`otp.app.${i}.packageName`}>
@@ -72,7 +94,15 @@ export function CodeDeliverySection({ editor: e }: { editor: WaTemplateEditorSta
                 />
               </div>
               {otp.apps.length > 1 && (
-                <Button variant="ghost" size="sm" icon={<X size={14} />} aria-label={T.removeApp} onClick={() => setOtp({ apps: otp.apps.filter((_, j) => j !== i) })} />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<X size={14} />}
+                  aria-label={T.removeApp}
+                  onClick={() =>
+                    setOtp({ apps: otp.apps.filter((_, j) => j !== i) })
+                  }
+                />
               )}
             </div>
           ))}
@@ -80,7 +110,11 @@ export function CodeDeliverySection({ editor: e }: { editor: WaTemplateEditorSta
             variant="outline"
             size="xs"
             icon={<Plus size={12} />}
-            onClick={() => setOtp({ apps: [...otp.apps, { packageName: "", signatureHash: "" }] })}
+            onClick={() =>
+              setOtp({
+                apps: [...otp.apps, { packageName: "", signatureHash: "" }],
+              })
+            }
             disabled={otp.apps.length >= WA_LIMITS.maxApps}
             disabledReason={T.maxApps}
             className={styles.full}

@@ -8,7 +8,8 @@ import type { SignupSdk } from "./signupSdk";
  * the real popup sends, so the rest of the flow (state, POST payload, refresh) runs unchanged.
  */
 const listeners = new Set<(event: MetaSessionEvent) => void>();
-const randomDigits = (length: number) => Array.from({ length }, () => Math.floor(Math.random() * 10)).join("");
+const randomDigits = (length: number) =>
+  Array.from({ length }, () => Math.floor(Math.random() * 10)).join("");
 
 export const mockSignupSdk: SignupSdk = {
   load: () => delay(MOCK_SDK_STEP_MS / 2),
@@ -21,7 +22,10 @@ export const mockSignupSdk: SignupSdk = {
         type: "WA_EMBEDDED_SIGNUP",
         event: "FINISH",
         version: "3",
-        data: { phone_number_id: `1${randomDigits(14)}`, waba_id: `1${randomDigits(14)}` },
+        data: {
+          phone_number_id: `1${randomDigits(14)}`,
+          waba_id: `1${randomDigits(14)}`,
+        },
       };
       listeners.forEach((listener) => listener(event));
     }, MOCK_SDK_STEP_MS);

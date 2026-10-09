@@ -4,7 +4,8 @@ import { skipToken, useApiQuery } from "../core";
 import { useWabaIds } from "../waba-ids";
 import { WABA_DETAILS_ENDPOINT } from "./wabaDetails.endpoint";
 
-export const useWabaDetails = (tucId: number | undefined) => useApiQuery(WABA_DETAILS_ENDPOINT, tucId ? { tucId } : skipToken);
+export const useWabaDetails = (tucId: number | undefined) =>
+  useApiQuery(WABA_DETAILS_ENDPOINT, tucId ? { tucId } : skipToken);
 
 export interface WabaOption {
   value: string;
@@ -18,16 +19,23 @@ export function useWabaOptions(tucId: number | undefined) {
   const ids = useWabaIds(tucId);
   const details = useWabaDetails(tucId);
   const options = useMemo<WabaOption[]>(() => {
-    const names = new Map((details.data ?? []).map((d) => [d.waba_bot_id, d.waba_name]));
+    const names = new Map(
+      (details.data ?? []).map((d) => [d.waba_bot_id, d.waba_name]),
+    );
     return (ids.data ?? []).map((id) => {
       const name = names.get(id) ?? null;
-      return { value: id, label: name ? WA_LIST_TEXT.wabaOption(name, id) : id, name };
+      return {
+        value: id,
+        label: name ? WA_LIST_TEXT.wabaOption(name, id) : id,
+        name,
+      };
     });
   }, [ids.data, details.data]);
   return {
     ids: ids.data,
     options,
     isPending: ids.isPending,
-    nameOf: (id: string | null) => options.find((o) => o.value === id)?.name ?? null,
+    nameOf: (id: string | null) =>
+      options.find((o) => o.value === id)?.name ?? null,
   };
 }

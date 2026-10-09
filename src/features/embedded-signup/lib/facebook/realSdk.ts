@@ -1,4 +1,7 @@
-import { FACEBOOK_SDK_URL, FACEBOOK_SDK_VERSION } from "../../config/embeddedSignup.config";
+import {
+  FACEBOOK_SDK_URL,
+  FACEBOOK_SDK_VERSION,
+} from "../../config/embeddedSignup.config";
 import { isMetaOrigin, parseMetaEvent } from "../metaEvents";
 import { SignupSdkError, type SignupSdk } from "./signupSdk";
 
@@ -9,7 +12,12 @@ function load(appId: string): Promise<void> {
   if (loading) return loading;
   loading = new Promise<void>((resolve, reject) => {
     const init = () => {
-      window.FB?.init({ appId, autoLogAppEvents: true, xfbml: true, version: FACEBOOK_SDK_VERSION });
+      window.FB?.init({
+        appId,
+        autoLogAppEvents: true,
+        xfbml: true,
+        version: FACEBOOK_SDK_VERSION,
+      });
       resolve();
     };
     if (window.FB) return init();

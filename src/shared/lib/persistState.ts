@@ -1,4 +1,8 @@
+import { LOG_TEXT } from "@/shared/config/constants";
+import { logger } from "./logger";
+
 // Small localStorage persistence for chosen Redux slices (no extra library), with versioned upgrades.
+// Why saved data was dropped is logged (dev only), so "my draft disappeared" can be explained.
 
 export type PersistedSlices = Record<string, unknown>;
 
@@ -18,29 +22,46 @@ export function loadPersisted(
   version: number,
   migrations: Readonly<Record<number, PersistMigration>> = {},
 ): PersistedSlices | undefined {
+  let parsed: unknown;
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return undefined;
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      !isRecord(parsed) ||
-      typeof parsed.version !== "number" ||
-      !isRecord(parsed.slices)
-    )
-      return undefined;
-    if (parsed.version > version) return undefined;
-    let slices: PersistedSlices = parsed.slices;
-    for (let from = parsed.version; from < version; from++) {
-      const migrate = migrations[from];
-      if (!migrate) return undefined;
-      const next: unknown = migrate(slices);
-      if (!isRecord(next)) return undefined;
-      slices = next;
-    }
-    return slices;
-  } catch {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    logger.warn(LOG_TEXT.persist.unreadable, error);
     return undefined;
   }
+  if (
+    !isRecord(parsed) ||
+    typeof parsed.version !== "number" ||
+    !isRecord(parsed.slices)
+  ) {
+    logger.warn(LOG_TEXT.persist.badShape, parsed);
+    return undefined;
+  }
+  if (parsed.version > version) {
+    logger.warn(LOG_TEXT.persist.newer(parsed.version, version));
+    return undefined;
+  }
+  let slices: PersistedSlices = parsed.slices;
+  for (let from = parsed.version; from < version; from++) {
+    const migrate = migrations[from];
+    if (!migrate) {
+      logger.warn(LOG_TEXT.persist.noMigration(from, from + 1));
+      return undefined;
+    }
+    try {
+      const next: unknown = migrate(slices);
+      if (!isRecord(next)) throw new TypeError("migration returned no object");
+      slices = next;
+    } catch (error) {
+      logger.warn(LOG_TEXT.persist.migrationFailed(from), error);
+      return undefined;
+    }
+  }
+  if (parsed.version < version)
+    logger.info(LOG_TEXT.persist.migrated(parsed.version, version));
+  return slices;
 }
 
 export function savePersisted(
@@ -50,8 +71,9 @@ export function savePersisted(
 ) {
   try {
     window.localStorage.setItem(key, JSON.stringify({ version, slices }));
-  } catch {
+  } catch (error) {
     // Storage full or blocked: the app simply starts fresh next time.
+    logger.warn(LOG_TEXT.persist.saveFailed, error);
   }
 }
 

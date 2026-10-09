@@ -10,9 +10,23 @@ import type {
 
 type SuggestionField = keyof RcsSuggestion;
 
-const BASE_FIELDS: SuggestionField[] = ["suggestionType", "displayText", "postback", "suggestionId"];
-const URL_FIELDS: SuggestionField[] = ["url", "application", "webviewViewMode", "get_location", "is_url_tracking"];
-const FIELDS_BY_TYPE: Record<RcsSuggestion["suggestionType"], SuggestionField[]> = {
+const BASE_FIELDS: SuggestionField[] = [
+  "suggestionType",
+  "displayText",
+  "postback",
+  "suggestionId",
+];
+const URL_FIELDS: SuggestionField[] = [
+  "url",
+  "application",
+  "webviewViewMode",
+  "get_location",
+  "is_url_tracking",
+];
+const FIELDS_BY_TYPE: Record<
+  RcsSuggestion["suggestionType"],
+  SuggestionField[]
+> = {
   reply: [],
   url_action: URL_FIELDS,
   url_button_with_tracking: URL_FIELDS,
@@ -24,8 +38,21 @@ const FIELDS_BY_TYPE: Record<RcsSuggestion["suggestionType"], SuggestionField[]>
 };
 /** Fields removed unless allowed for the type (`dialType` is intentionally not in this list: warcs keeps it). */
 const OPTIONAL_FIELDS: SuggestionField[] = [
-  "url", "phoneNumber", "latitude", "longitude", "label", "query", "startTime", "endTime",
-  "title", "description", "timeZone", "application", "webviewViewMode", "get_location", "is_url_tracking",
+  "url",
+  "phoneNumber",
+  "latitude",
+  "longitude",
+  "label",
+  "query",
+  "startTime",
+  "endTime",
+  "title",
+  "description",
+  "timeZone",
+  "application",
+  "webviewViewMode",
+  "get_location",
+  "is_url_tracking",
 ];
 
 const VARIABLE_IN_URL = /\{\{[^}]+\}\}/;
@@ -58,10 +85,14 @@ export function toApiSuggestion(original: RcsSuggestion): RcsSuggestion {
   delete s.domain;
   delete s.variableName;
   delete s.fullUrl;
-  if (!isTracking && s.suggestionType === "url_action") delete s.is_url_tracking;
+  if (!isTracking && s.suggestionType === "url_action")
+    delete s.is_url_tracking;
 
   // Uses the type as it was before the tracking → url_action rename (same as warcs).
-  const allowed = new Set<SuggestionField>([...BASE_FIELDS, ...FIELDS_BY_TYPE[original.suggestionType]]);
+  const allowed = new Set<SuggestionField>([
+    ...BASE_FIELDS,
+    ...FIELDS_BY_TYPE[original.suggestionType],
+  ]);
   OPTIONAL_FIELDS.forEach((field) => {
     if (!allowed.has(field)) delete s[field];
   });
@@ -69,11 +100,17 @@ export function toApiSuggestion(original: RcsSuggestion): RcsSuggestion {
   return s;
 }
 
-const isHttpUrl = (s?: string) => typeof s === "string" && /^https?:\/\//i.test(s);
-const isBlobLike = (s?: string) => typeof s === "string" && /^(blob:|data:)/i.test(s);
+const isHttpUrl = (s?: string) =>
+  typeof s === "string" && /^https?:\/\//i.test(s);
+const isBlobLike = (s?: string) =>
+  typeof s === "string" && /^(blob:|data:)/i.test(s);
 
 /** Only one of file name / URL is sent per media slot. */
-function sanitizePair<T extends object, F extends keyof T, U extends keyof T>(obj: T, fileKey: F, urlKey: U) {
+function sanitizePair<T extends object, F extends keyof T, U extends keyof T>(
+  obj: T,
+  fileKey: F,
+  urlKey: U,
+) {
   const url = obj[urlKey];
   if (typeof url !== "string") return;
   if (isHttpUrl(url)) (obj[fileKey] as unknown) = "";
@@ -81,17 +118,26 @@ function sanitizePair<T extends object, F extends keyof T, U extends keyof T>(ob
 }
 
 const prepareCard = (card: RcsCard): RcsCard => {
-  const copy: RcsCard = { ...card, suggestions: card.suggestions.map(toApiSuggestion) };
+  const copy: RcsCard = {
+    ...card,
+    suggestions: card.suggestions.map(toApiSuggestion),
+  };
   sanitizePair(copy, "fileName", "mediaUrl");
   sanitizePair(copy, "thumbnailFileName", "thumbnailUrl");
   return copy;
 };
 
 /** warcs submit sanitisation: orientation cleanup, templateState, media pairs, suggestion transform. */
-export function prepareRichTemplateData(data: RcsRichTemplateData): RcsRichTemplateData {
+export function prepareRichTemplateData(
+  data: RcsRichTemplateData,
+): RcsRichTemplateData {
   switch (data.type) {
     case "rich_card": {
-      const copy = { ...data, templateState: "Create" as const, standAlone: prepareCard(data.standAlone) };
+      const copy = {
+        ...data,
+        templateState: "Create" as const,
+        standAlone: prepareCard(data.standAlone),
+      };
       if (copy.orientation === "HORIZONTAL") {
         delete copy.height;
         copy.alignment = copy.alignment ?? "LEFT";
@@ -102,17 +148,31 @@ export function prepareRichTemplateData(data: RcsRichTemplateData): RcsRichTempl
       return copy;
     }
     case "carousel":
-      return { ...data, templateState: "Create", carouselList: data.carouselList.map(prepareCard) };
+      return {
+        ...data,
+        templateState: "Create",
+        carouselList: data.carouselList.map(prepareCard),
+      };
     case "text_message":
-      return { ...data, templateState: "Create", suggestions: data.suggestions.map(toApiSuggestion) };
+      return {
+        ...data,
+        templateState: "Create",
+        suggestions: data.suggestions.map(toApiSuggestion),
+      };
   }
 }
 
 /** Update only (warcs transformUpdatePayload): empty strings instead of missing card file names. */
 function withEmptyFileNames(data: RcsRichTemplateData): RcsRichTemplateData {
-  const fill = (card: RcsCard): RcsCard => ({ ...card, fileName: card.fileName || "", thumbnailFileName: card.thumbnailFileName || "" });
-  if (data.type === "rich_card") return { ...data, standAlone: fill(data.standAlone) };
-  if (data.type === "carousel") return { ...data, carouselList: data.carouselList.map(fill) };
+  const fill = (card: RcsCard): RcsCard => ({
+    ...card,
+    fileName: card.fileName || "",
+    thumbnailFileName: card.thumbnailFileName || "",
+  });
+  if (data.type === "rich_card")
+    return { ...data, standAlone: fill(data.standAlone) };
+  if (data.type === "carousel")
+    return { ...data, carouselList: data.carouselList.map(fill) };
   return data;
 }
 
@@ -134,7 +194,11 @@ const uniqueMultimedia = (items: Array<File | string>) => {
   });
 };
 
-function buildSubmission(input: SubmissionInput, richTemplateData: RcsRichTemplateData, templateId: string): RcsTemplateSubmission {
+function buildSubmission(
+  input: SubmissionInput,
+  richTemplateData: RcsRichTemplateData,
+  templateId: string,
+): RcsTemplateSubmission {
   const multimedia = uniqueMultimedia(input.multimedia);
   const { base } = input;
   return {
@@ -150,22 +214,39 @@ function buildSubmission(input: SubmissionInput, richTemplateData: RcsRichTempla
     providerKey: input.providerKey,
     provider: {
       rich_template_data: richTemplateData,
-      multimedia_files: multimedia.map((item) => (typeof item === "string" ? item : item.name)),
+      multimedia_files: multimedia.map((item) =>
+        typeof item === "string" ? item : item.name,
+      ),
     },
     files: multimedia.filter((item): item is File => typeof item !== "string"),
   };
 }
 
 /** POST templates/rcs */
-export const buildCreateSubmission = (input: SubmissionInput): RcsTemplateSubmission =>
-  buildSubmission(input, prepareRichTemplateData(input.richTemplateData), input.base.template_id);
+export const buildCreateSubmission = (
+  input: SubmissionInput,
+): RcsTemplateSubmission =>
+  buildSubmission(
+    input,
+    prepareRichTemplateData(input.richTemplateData),
+    input.base.template_id,
+  );
 
 /** PUT templates/rcs — `template_id` is replaced by the record id (warcs transformUpdatePayload). */
-export const buildUpdateSubmission = (id: string, input: SubmissionInput): RcsTemplateSubmission =>
-  buildSubmission(input, withEmptyFileNames(prepareRichTemplateData(input.richTemplateData)), id);
+export const buildUpdateSubmission = (
+  id: string,
+  input: SubmissionInput,
+): RcsTemplateSubmission =>
+  buildSubmission(
+    input,
+    withEmptyFileNames(prepareRichTemplateData(input.richTemplateData)),
+    id,
+  );
 
 /** The "data" JSON object exactly as it is sent (key order included). */
-export const submissionToJson = (submission: RcsTemplateSubmission): RcsTemplateDataJson => ({
+export const submissionToJson = (
+  submission: RcsTemplateSubmission,
+): RcsTemplateDataJson => ({
   ...submission.payload,
   [submission.providerKey]: submission.provider,
 });

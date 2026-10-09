@@ -424,7 +424,9 @@
   border: 1px solid t.$gray-200;
   border-radius: t.$radius;
   background: t.$white;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 
   &:hover:not([data-disabled]) {
     border-color: t.$brand-border;

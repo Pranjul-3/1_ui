@@ -1,5 +1,6 @@
 import { truncateText } from "@/shared/ui/reusablecomponent";
-import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
+import { CAMPAIGN_EDITOR_TEXT as T, LOG_TEXT } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import { isApiError } from "@/shared/api/core";
 import type {
   useRemoveCampaignFile,
@@ -65,6 +66,10 @@ export function useExcludeFiles({
           onSuccess: (response) => {
             const info = response[file.name] ?? Object.values(response)[0];
             if (!info || info.status !== "success") {
+              logger.warn(
+                LOG_TEXT.campaign.uploadRejected(file.name),
+                response,
+              );
               dispatch(A.excludeFileFailed(id));
               return void toast.error(T.uploadError(truncateText(file.name)));
             }
@@ -78,6 +83,7 @@ export function useExcludeFiles({
             );
           },
           onError: (error) => {
+            logger.error(LOG_TEXT.campaign.uploadFailed(file.name));
             dispatch(A.excludeFileFailed(id));
             toast.error(
               isApiError(error)
@@ -104,7 +110,10 @@ export function useExcludeFiles({
       },
       {
         onSuccess: () => dispatch(A.excludeFileRemoved(id)),
-        onError: () => toast.error(T.removeFailed),
+        onError: () => {
+          logger.error(LOG_TEXT.campaign.removeFailed(file.name));
+          toast.error(T.removeFailed);
+        },
       },
     );
   };

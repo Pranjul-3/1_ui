@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
-import { TOGGLE_TEXT } from "@/shared/config/constants";
+import { LOG_TEXT, TOGGLE_TEXT } from "@/shared/config/constants";
+import { logger } from "@/shared/lib/logger";
 import { TOGGLE_MESSAGE_DURATION } from "./Toggle.config";
 import type { ToggleChangeResult, ToggleProps } from "./Toggle.types";
 
@@ -39,7 +40,8 @@ export function useToggle({
     try {
       const result = await onChange(!checked);
       if (isRejection(result)) setMessage(result.reason);
-    } catch {
+    } catch (error) {
+      logger.error(LOG_TEXT.ui.toggleFailed, error);
       setMessage(TOGGLE_TEXT.failed);
     } finally {
       setPending(false);

@@ -36,7 +36,10 @@ export interface FacebookLoginOptions {
 
 export interface FacebookSDK {
   init: (config: FacebookInitConfig) => void;
-  login: (callback: (response: FacebookLoginResponse) => void, options: FacebookLoginOptions) => void;
+  login: (
+    callback: (response: FacebookLoginResponse) => void,
+    options: FacebookLoginOptions,
+  ) => void;
 }
 
 declare global {

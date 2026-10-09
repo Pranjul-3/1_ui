@@ -33,6 +33,21 @@ export const CAMPAIGN_LIST_ENDPOINT = defineEndpoint<
   { tucId: number; status: string }
 >({
   key: "campaignList",
+  contract: {
+    shape: "list",
+    keys: {
+      campaign_id: "string",
+      title: "string",
+      "campaign_status?": "string",
+      created_on: "string",
+      updated_on: "string",
+      sender: "object",
+      recipients: "object",
+      template: "object",
+      "campaign_schedule?": ["object", "null"],
+      "failure_reason?": ["string", "null"],
+    },
+  },
   method: "GET",
   path: ({ tucId, status }) => `campaigns/${tucId}/${status}`,
   parse: (raw) => (Array.isArray(raw) ? (raw as CampaignDetail[]) : []),
@@ -45,6 +60,21 @@ export const CAMPAIGN_BY_ID_ENDPOINT = defineEndpoint<
   { id: string }
 >({
   key: "campaignById",
+  contract: {
+    shape: "object",
+    keys: {
+      campaign_id: "string",
+      title: "string",
+      "campaign_status?": "string",
+      sender: "object",
+      recipients: "object",
+      template: "object",
+      "batches?": ["list", "null"],
+      "campaign_schedule?": ["object", "null"],
+      "settings?": ["object", "null"],
+      "processing_files?": ["list", "null"],
+    },
+  },
   method: "GET",
   path: ({ id }) => `campaigns/${id}`,
 });
@@ -97,7 +127,8 @@ const statusAction = (action: "pause" | "resume" | "cancel" | "reschedule") =>
   defineEndpoint<CampaignMessageResponse, undefined, CampaignActionParams>({
     key: `campaign-${action}`,
     method: "GET",
-    path: ({ tucId, campaignId }) => `campaign/${action}/${tucId}/${campaignId}`,
+    path: ({ tucId, campaignId }) =>
+      `campaign/${action}/${tucId}/${campaignId}`,
   });
 export const CAMPAIGN_PAUSE_ENDPOINT = statusAction("pause");
 export const CAMPAIGN_RESUME_ENDPOINT = statusAction("resume");
@@ -106,10 +137,15 @@ export const CAMPAIGN_CANCEL_ENDPOINT = statusAction("cancel");
 export const CAMPAIGN_RESCHEDULE_ENDPOINT = statusAction("reschedule");
 
 /** DELETE campaign/stop/{tucId}/{campaignId}/{updateBy}: stops for good (no resume). */
-export const CAMPAIGN_STOP_ENDPOINT = defineEndpoint<CampaignMessageResponse, undefined, CampaignActionParams & { updateBy: string }>({
+export const CAMPAIGN_STOP_ENDPOINT = defineEndpoint<
+  CampaignMessageResponse,
+  undefined,
+  CampaignActionParams & { updateBy: string }
+>({
   key: "campaignStop",
   method: "DELETE",
-  path: ({ tucId, campaignId, updateBy }) => `campaign/stop/${tucId}/${campaignId}/${encodeURIComponent(updateBy)}`,
+  path: ({ tucId, campaignId, updateBy }) =>
+    `campaign/stop/${tucId}/${campaignId}/${encodeURIComponent(updateBy)}`,
 });
 
 /** DELETE campaigns/delete */

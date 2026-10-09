@@ -24,6 +24,23 @@ export const PHONE_NUMBERS_ENDPOINT = defineEndpoint<
   PhoneNumbersParams
 >({
   key: "whatsappPhoneNumbers",
+  contract: {
+    shape: "object",
+    keys: { data: "list" },
+    nested: {
+      data: {
+        shape: "list",
+        keys: {
+          phone_number_id: "string",
+          display_phone_number: "string",
+          verified_name: "string",
+          status: "string",
+          quality_rating: "string",
+          messaging_limit_tier: "string",
+        },
+      },
+    },
+  },
   method: "GET",
   path: ({ tucId, wabaId }) => `wa_onboard/${tucId}/${wabaId}/phoneNumbers`,
   parse: parsePhoneNumbers,
@@ -38,6 +55,23 @@ export const PHONE_NUMBERS_SYNC_ENDPOINT = defineEndpoint<
   PhoneNumbersParams
 >({
   key: "whatsappPhoneNumbersSync",
+  contract: {
+    shape: "object",
+    keys: { data: "list" },
+    nested: {
+      data: {
+        shape: "list",
+        keys: {
+          phone_number_id: "string",
+          display_phone_number: "string",
+          verified_name: "string",
+          status: "string",
+          quality_rating: "string",
+          messaging_limit_tier: "string",
+        },
+      },
+    },
+  },
   method: "GET",
   path: ({ tucId, wabaId }) =>
     `wa_onboard/sync/${tucId}/${wabaId}/phoneNumbers`,
