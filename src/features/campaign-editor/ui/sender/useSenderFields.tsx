@@ -60,6 +60,7 @@ export function useSenderFields(e: CampaignEditorState) {
   const first = isWa ? (
     <Dropdown
       labelMaxChars={TEXT_MAX_CHARS}
+      labelTruncateMode="middle"
       label={T.waba}
       placeholder={T.wabaPlaceholder}
       options={s.wabaOptions}

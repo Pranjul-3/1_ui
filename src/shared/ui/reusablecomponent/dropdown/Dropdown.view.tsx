@@ -4,7 +4,7 @@ import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cx } from "@/shared/lib";
 import { Chip } from "../chip";
 import { Tooltip } from "../tooltip";
-import { truncateText } from "../truncated-text";
+import { truncateText, type TruncateMode } from "../truncated-text";
 import { DEFAULT_MAX_VISIBLE_CHIPS } from "./Dropdown.config";
 import { useDropdown } from "./Dropdown.hook";
 import type { DropdownProps } from "./Dropdown.types";
@@ -116,7 +116,7 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
     return (
       <span className={styles.singleValue}>
         {option.icon}
-        <ClippedLabel text={option.label} max={props.labelMaxChars} />
+        <ClippedLabel text={option.label} max={props.labelMaxChars} mode={props.labelTruncateMode} />
       </span>
     );
   }
@@ -130,7 +130,7 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
       {visible.map((option) => (
         <Chip
           key={option.value}
-          label={clip(option.label, props.labelMaxChars)}
+          label={clip(option.label, props.labelMaxChars, props.labelTruncateMode)}
           title={option.label}
           tone="brand"
           size="sm"
@@ -229,7 +229,7 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
                   </span>
                 )}
                 {option.icon && <span className={styles.optionIcon}>{option.icon}</span>}
-                <ClippedLabel text={option.label} max={props.labelMaxChars} />
+                <ClippedLabel text={option.label} max={props.labelMaxChars} mode={props.labelTruncateMode} />
                 {option.description && <span className={styles.description}>{option.description}</span>}
                 {!props.multiple && selected && <Check size={14} className={styles.tick} aria-hidden />}
               </li>
@@ -241,11 +241,12 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
   );
 }
 
-const clip = (text: string, max: number | undefined) => (max ? truncateText(text, max) : text);
+const clip = (text: string, max: number | undefined, mode?: TruncateMode) =>
+  max ? truncateText(text, max, mode) : text;
 
 /** A label cut to `max` characters, with the full text in a tooltip when cut. */
-function ClippedLabel({ text, max }: { text: string; max?: number }) {
-  const shown = clip(text, max);
+function ClippedLabel({ text, max, mode }: { text: string; max?: number; mode?: TruncateMode }) {
+  const shown = clip(text, max, mode);
   if (shown === text) return <span className={styles.ellipsis}>{text}</span>;
   return (
     <Tooltip content={text}>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TruncateMode } from "../truncated-text";
 
 export interface DropdownOption {
   value: string;
@@ -38,6 +39,8 @@ interface DropdownBaseProps {
   visibleOptions?: number;
   /** Cut option labels (and the selected value) to this many characters + "…"; the full text is a tooltip. */
   labelMaxChars?: number;
+  /** Where long labels are cut (with `labelMaxChars`): "end" (default), "start" or "middle". */
+  labelTruncateMode?: TruncateMode;
   emptyMessage?: string;
   id?: string;
   name?: string;

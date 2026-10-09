@@ -67,6 +67,8 @@ export function TemplateWhatsappPage() {
             options={p.wabaOptions}
             // Long WABA names are cut at 20 characters; the full name shows on hover.
             labelMaxChars={TEXT_MAX_CHARS}
+            // "Name (Id)": cut in the middle so the end of the id (where they differ) stays visible.
+            labelTruncateMode="middle"
             value={p.wabaId}
             onChange={p.selectWaba}
             searchable
