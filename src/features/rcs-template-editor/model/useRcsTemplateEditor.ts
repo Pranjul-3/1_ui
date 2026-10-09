@@ -198,7 +198,6 @@ export function useRcsTemplateEditor(templateId?: number) {
     discardOpen: leaveGuard.blocked,
     closeDiscard: leaveGuard.stay,
     confirmDiscard: leaveGuard.leave,
-    leave,
   };
 }
 

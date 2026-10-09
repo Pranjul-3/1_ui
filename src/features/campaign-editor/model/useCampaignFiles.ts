@@ -285,5 +285,3 @@ export function useCampaignFiles(channelId: number | undefined) {
         : undefined,
   };
 }
-
-export type CampaignFilesState = ReturnType<typeof useCampaignFiles>;

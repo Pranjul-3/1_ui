@@ -84,7 +84,6 @@ export const CAMPAIGN_LIST_TEXT = {
   templateTip: (name: string) => `Template: ${name}`,
   /** warcs failure_reason: shown for any status when the campaign has one. */
   reasonTip: (reason: string) => `Reason: ${reason}`,
-  moreActions: (title: string) => `More actions for ${title}`,
   actionsFor: (title: string) => `Actions for ${title}`,
   actions: {
     preview: "Preview",
@@ -152,7 +151,6 @@ export const CAMPAIGN_LIST_TEXT = {
     files: "Files",
     groups: "Phonebook groups",
     createdOn: "Created on",
-    scheduledOn: "Scheduled on",
     createdBy: "Created by",
     id: "Campaign ID",
     reason: "Reason",

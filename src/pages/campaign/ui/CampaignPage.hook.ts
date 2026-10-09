@@ -189,8 +189,6 @@ export function useCampaignPage() {
       }),
     total: shown.length,
     liveText,
-    isLive: live && !list.isRefetchError,
-    liveFailed: list.isRefetchError && !!list.data,
     /** Campaigns that arrived (or now match) since the view was built; "Show" brings them in. */
     newCount: liveView.newCount,
     showNew: () => {
@@ -309,7 +307,6 @@ export function useCampaignPage() {
         setPending(null);
       }
     },
-    isActing: statusAction.isPending,
 
     toDelete,
     closeDelete: () => setToDelete(null),
@@ -327,7 +324,6 @@ export function useCampaignPage() {
         setToDelete(null);
       }
     },
-    isDeleting: remove.isPending,
   };
 }
 

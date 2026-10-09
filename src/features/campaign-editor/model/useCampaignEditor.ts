@@ -75,7 +75,6 @@ export function useCampaignEditor(
   const hasSender = sender.channelId !== undefined;
 
   return {
-    target,
     draft,
     dispatch,
     sender,

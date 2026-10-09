@@ -1,5 +1,4 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { useDispatch, useSelector } from "react-redux";
 import { PERSIST_CONFIG } from "@/shared/config/persist.config";
 import { PERSIST_MIGRATIONS } from "@/shared/config/persist.migrations";
 import { loadPersisted, mergeOverDefaults, savePersisted } from "@/shared/lib";
@@ -23,7 +22,9 @@ function preloadedState(): Partial<RootState> | undefined {
   const state: Partial<RootState> = {};
   for (const key of PERSIST_CONFIG.slices) {
     if (saved[key] !== undefined)
-      Object.assign(state, { [key]: mergeOverDefaults(initial[key], saved[key]) });
+      Object.assign(state, {
+        [key]: mergeOverDefaults(initial[key], saved[key]),
+      });
   }
   return state;
 }
@@ -52,8 +53,3 @@ store.subscribe(() => {
     Object.fromEntries(PERSIST_CONFIG.slices.map((key) => [key, state[key]])),
   );
 });
-
-export type AppDispatch = typeof store.dispatch;
-
-export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
-export const useAppSelector = useSelector.withTypes<RootState>();

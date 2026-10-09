@@ -11,6 +11,5 @@ export const listenerMiddleware = createListenerMiddleware();
 
 export const startAppListening =
   listenerMiddleware.startListening.withTypes<RootState>();
-export type AppStartListening = typeof startAppListening;
 
 startCampaignListeners(startAppListening);

@@ -180,5 +180,3 @@ export function useSenderFields(e: CampaignEditorState) {
     senderReady: s.senderReady,
   };
 }
-
-export type SenderFields = ReturnType<typeof useSenderFields>;

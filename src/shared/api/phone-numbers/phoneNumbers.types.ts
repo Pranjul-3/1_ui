@@ -17,10 +17,6 @@ export interface WhatsAppPhoneNumber {
   is_coexistence?: boolean;
 }
 
-export interface WhatsAppPhoneNumbersResponse {
-  data: WhatsAppPhoneNumber[];
-}
-
 export interface PhoneNumbersParams {
   tucId: number;
   wabaId: string;

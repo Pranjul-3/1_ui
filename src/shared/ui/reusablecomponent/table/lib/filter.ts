@@ -8,9 +8,6 @@ export const splitMultiValue = (value: string): string[] =>
     .map((part) => part.trim())
     .filter(Boolean);
 
-export const joinMultiValue = (values: string[]): string =>
-  values.join(MULTI_VALUE_DELIMITER);
-
 function matchesText(
   value: unknown,
   query: string,

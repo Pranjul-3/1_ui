@@ -12,7 +12,6 @@ import {
   CAMPAIGN_CLONE_ENDPOINT,
   CAMPAIGN_DELETE_ENDPOINT,
   CAMPAIGN_FILE_PRIMARY_ENDPOINT,
-  CAMPAIGN_FILE_PROCESS_ENDPOINT,
   CAMPAIGN_FILE_REMOVE_ENDPOINT,
   CAMPAIGN_FILE_UPLOAD_ENDPOINT,
   CAMPAIGN_LIST_ENDPOINT,
@@ -45,8 +44,6 @@ import type {
   CampaignMessageResponse,
   CampaignNameCheckRequest,
   CampaignNameCheckResponse,
-  CampaignProcessingRequest,
-  CampaignProcessingResponse,
   CampaignUpdateRequest,
   CampaignTestPayload,
 } from "./campaign.types";
@@ -234,12 +231,6 @@ export const useRemoveCampaignFile = () =>
   >({
     mutationFn: (params) =>
       callEndpoint(CAMPAIGN_FILE_REMOVE_ENDPOINT, { params }),
-  });
-
-export const useProcessCampaignFiles = () =>
-  useMutation<CampaignProcessingResponse, ApiError, CampaignProcessingRequest>({
-    mutationFn: (body) =>
-      callEndpoint(CAMPAIGN_FILE_PROCESS_ENDPOINT, { body }),
   });
 
 /* ---------- phonebook ---------- */
