@@ -19,7 +19,8 @@ import { TEMPLATE_NAME_ALLOWED_INPUT, draftFromDetail, draftMultimedia, validate
 import { useToast } from "@/shared/slices";
 import { firstErrorLocation } from "../lib/errorLocation";
 import { findSelectionForBot, useRcsSender } from "@/features/rcs-sender";
-import { readSuggestions, writeSuggestions, type SuggestionScope } from "../lib/templateData";
+import { readSuggestions, withDefaultDomain, writeSuggestions, type SuggestionScope } from "../lib/templateData";
+import { useDomainOptions } from "@/shared/api/domain-options";
 import { editorReducer, initialEditorState } from "./editorReducer";
 import { useMediaPicker } from "./useMediaPicker";
 
@@ -31,20 +32,24 @@ export function useRcsTemplateEditor(templateId?: number) {
   const detail = useGetRcsTemplateById(templateId);
   const [state, dispatch] = useReducer(editorReducer, initialEditorState);
   const { draft } = state;
-  const media = useMediaPicker(draft.data, dispatch);
+  // The draft as everything reads it: tracking buttons get the first domain once the domains load.
+  const domains = useDomainOptions(CURRENT_TUC_ID);
+  const data = useMemo(() => withDefaultDomain(draft.data, domains.data?.[0]), [draft.data, domains.data]);
+  const media = useMediaPicker(data, dispatch);
   const createMutation = useCreateRcsTemplate();
   const updateMutation = useUpdateRcsTemplate();
 
   /* ---------- edit mode: load template + its sender selection once ---------- */
   const [loaded, setLoaded] = useState(false);
   const { setSelection } = sender;
+  // Only a finished fetch is used: the cache may still hold the copy from before the last save.
   useEffect(() => {
-    if (!isEdit || loaded || !detail.data || !sender.business) return;
+    if (!isEdit || loaded || !detail.data || detail.isFetching || !sender.business) return;
     setLoaded(true);
     dispatch({ type: "init", draft: draftFromDetail(detail.data) });
     const selection = findSelectionForBot(sender.business, detail.data.bot_id);
     if (selection) setSelection(selection);
-  }, [isEdit, loaded, detail.data, sender.business, setSelection]);
+  }, [isEdit, loaded, detail.data, detail.isFetching, sender.business, setSelection]);
 
   /* ---------- validation: live once the user has tried to submit ---------- */
   const [showErrors, setShowErrors] = useState(false);
@@ -52,8 +57,8 @@ export function useRcsTemplateEditor(templateId?: number) {
   const messageTypeId = sender.messageTypeId !== null ? String(sender.messageTypeId) : null;
   const providerKey = sender.providerKey;
   const allErrors = useMemo(
-    () => validateTemplate(draft.data, { senderProfile, messageTypeId, providerKey }),
-    [draft.data, senderProfile, messageTypeId, providerKey],
+    () => validateTemplate(data, { senderProfile, messageTypeId, providerKey }),
+    [data, senderProfile, messageTypeId, providerKey],
   );
   const errors = showErrors ? { ...allErrors, ...media.errors } : media.errors;
 
@@ -65,7 +70,7 @@ export function useRcsTemplateEditor(templateId?: number) {
 
   const requestSubmit = () => {
     setShowErrors(true);
-    const first = firstErrorLocation(Object.keys(allErrors), draft.data.type);
+    const first = firstErrorLocation(Object.keys(allErrors), data.type);
     if (first) {
       // Carousel: open that card so its fields are on screen, then scroll to the field.
       if (first.card) setActiveCard(first.card - 1);
@@ -83,15 +88,15 @@ export function useRcsTemplateEditor(templateId?: number) {
     if (!sender.botId || !sender.providerKey) return;
     const input: SubmissionInput = {
       base: {
-        template_name: draft.data.name,
-        template_type: draft.data.type,
+        template_name: data.name,
+        template_type: data.type,
         template_id: isEdit ? detail.data?.onextel_template_id ?? "" : `template-${Date.now()}`,
         update_by: "",
         tuc_id: String(CURRENT_TUC_ID),
         bot_id: sender.botId,
       },
       providerKey: sender.providerKey,
-      richTemplateData: draft.data,
+      richTemplateData: data,
       multimedia: draftMultimedia(draft),
     };
     try {
@@ -115,10 +120,11 @@ export function useRcsTemplateEditor(templateId?: number) {
     isEdit,
     activeCard,
     setActiveCard,
-    isLoading: isEdit && !loaded && !detail.isError,
-    loadError: detail.isError ? detail.error.message : null,
+    // The edit form also needs the sender profiles: if they fail, say so instead of loading forever.
+    isLoading: isEdit && !loaded && !detail.isError && !sender.isError,
+    loadError: detail.isError ? detail.error.message : isEdit && !loaded && sender.isError ? T.senderLoadFailed : null,
     sender,
-    data: draft.data,
+    data: data,
     errors,
     media,
     noProvider: !!sender.messageTypeId && !sender.providerKey && !sender.isLoading,
@@ -127,7 +133,7 @@ export function useRcsTemplateEditor(templateId?: number) {
     },
     setTemplateType: (templateType: RcsTemplateType) => dispatch({ type: "setTemplateType", templateType }),
     update: (update: (data: RcsRichTemplateData) => RcsRichTemplateData) => dispatch({ type: "update", update }),
-    suggestions: (scope: SuggestionScope) => readSuggestions(draft.data, scope),
+    suggestions: (scope: SuggestionScope) => readSuggestions(data, scope),
     setSuggestions: (scope: SuggestionScope, list: RcsSuggestion[]) => dispatch({ type: "update", update: (d) => writeSuggestions(d, scope, list) }),
     isSubmitting: createMutation.isPending || updateMutation.isPending,
     requestSubmit,

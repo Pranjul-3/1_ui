@@ -10,7 +10,6 @@ export {
 } from "./navigationSlice";
 export {
   useActiveNavigation,
-  useNavigationTracker,
   useNavigationSelector,
   useNavigationDispatch,
 } from "./navigation.hooks";

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCampaignDetail } from "@/shared/api/campaign";
 import {
   campaignDraftActions as A,
@@ -48,16 +48,22 @@ export function useCampaignSession(target: CampaignEditorTarget) {
 
   // Edit / clone: load the campaign once, from a fresh fetch (never a cached copy from before the last
   // save), and never again after that, so a background refetch can't wipe what the user changed.
+  // Once per visit: leaving clears the draft while this page is still mounted, and that must not
+  // load the (pre-save) campaign back in.
   const loaded = draft.campaignId === target.campaignId;
+  const started = useRef(false);
   useEffect(() => {
     if (
+      !started.current &&
       !restored &&
       target.mode !== "create" &&
       !loaded &&
       detail.data &&
       !detail.isFetching
-    )
+    ) {
+      started.current = true;
       dispatch(A.draftStarted(draftFromDetail(detail.data, target.mode)));
+    }
   }, [restored, target.mode, loaded, detail.data, detail.isFetching, dispatch]);
 
   return {

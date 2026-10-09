@@ -12,7 +12,7 @@ export const navigationSlice = createSlice({
   name: "navigation",
   initialState,
   reducers: {
-    /** Dispatched once per URL change by `useNavigationTracker`. Do not dispatch from click handlers. */
+    /** Dispatched once per URL change by the router subscription (app/router). Do not dispatch from click handlers. */
     routeChanged: {
       reducer(state, action: PayloadAction<NavigationSnapshot>) {
         if (state.current?.pathname === action.payload.pathname) return;

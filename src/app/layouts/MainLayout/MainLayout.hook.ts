@@ -1,9 +1,7 @@
 import { useEffect } from "react";
-import { useActiveNavigation, useNavigationTracker } from "@/shared/slices";
+import { useActiveNavigation } from "@/shared/slices";
 
 export function useMainLayout() {
-  useNavigationTracker();
-
   const { sidebarItem } = useActiveNavigation();
   const tabTitle = sidebarItem?.label;
 

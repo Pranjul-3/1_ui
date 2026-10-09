@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { API_CONFIG, isApiError } from "@/shared/api";
 import {
   EMBEDDED_SIGNUP_TEXT as T,
@@ -23,18 +23,7 @@ export function useEmbeddedSignupPage() {
   const wabaDetails = useWabaDetails(tucId);
   const toast = useToast();
 
-  // Results (failure / success) are shown as toasts; progress stays inline.
-  // Toast each error once: refetches briefly clear and restore the same error, which must not re-toast it.
-  const lastError = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (!signup.error || signup.error === lastError.current) return;
-    lastError.current = signup.error;
-    toast.error(signup.error);
-  }, [signup.error, toast]);
-  const { status, statusMessage } = signup;
-  useEffect(() => {
-    if (status === "completed" && statusMessage) toast.success(statusMessage);
-  }, [status, statusMessage, toast]);
+  // Results (each failure, the success) are toasted by useEmbeddedSignup as they happen; progress stays inline.
 
   const [pickedWabaId, setPickedWabaId] = useState<string | null>(null);
   const wabaIds = wabas.data ?? [];

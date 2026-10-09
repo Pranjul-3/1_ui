@@ -57,13 +57,13 @@ export function useWaTemplateEditor(templateId?: number) {
     [state.draft, isMmLiteKnown],
   );
 
-  // Edit: load once.
+  // Edit: load once, from a finished fetch (the cache may still hold the copy from before the last save).
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    if (!isEdit || loaded || !detail.data) return;
+    if (!isEdit || loaded || !detail.data || detail.isFetching) return;
     setLoaded(true);
     dispatch({ type: "init", draft: draftFromDetail(detail.data) });
-  }, [isEdit, loaded, detail.data]);
+  }, [isEdit, loaded, detail.data, detail.isFetching]);
 
   const chooseCategory = (category: WaCategory) => setChoice(category, WA_TYPES_BY_CATEGORY[category][0]);
   const chooseType = (type: WaTemplateType) => setChoice(setup.category, type);

@@ -1,36 +1,92 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { EMBEDDED_SIGNUP_TEXT } from "@/shared/config/constants";
 import { useEmbeddedSignupMutation, type EmbeddedSignupRequest } from "@/shared/api/embedded-signup";
 import { toSignupErrorMessage } from "../lib/errorMessage";
 import { signupSdk } from "../lib/facebook";
 import { buildLoginOptions } from "../lib/loginOptions";
-import { initialSignupState, isReadyToSubmit, signupReducer } from "./signupMachine";
+import { useToast } from "@/shared/slices";
+import {
+  initialSignupState,
+  isReadyToSubmit,
+  signupReducer,
+  type ReadySignupState,
+  type SignupAction,
+  type SignupState,
+} from "./signupMachine";
 import { getEmbeddedSignupConfig } from "./embeddedSignupConfig";
 
 type SdkStatus = "idle" | "loading" | "ready" | "error";
 
+// The Meta app settings are fixed for the whole session (META_APP_CONFIG).
+const configState = getEmbeddedSignupConfig();
+const config = configState.status === "ready" ? configState.config : null;
+
 /** Whole embedded-signup flow for one TUC: META_APP_CONFIG → SDK → Meta popup/events → POST → refresh. */
 export function useEmbeddedSignup(tucId: number | undefined) {
-  const configState = getEmbeddedSignupConfig();
-  const config = configState.status === "ready" ? configState.config : null;
-  const [state, dispatch] = useReducer(signupReducer, initialSignupState);
+  const [state, setState] = useState<SignupState>(initialSignupState);
+  // The latest state for event handlers (Meta messages arrive outside React renders).
+  const current = useRef<SignupState>(initialSignupState);
   const [sdkStatus, setSdkStatus] = useState<SdkStatus>("idle");
   const [sdkError, setSdkError] = useState<string>();
   const mutation = useEmbeddedSignupMutation();
+  const toast = useToast();
+
+  /**
+   * Every step goes through here: the next state is computed at once, results are toasted as they
+   * happen (each failure, even the same message twice), and the POST is sent the moment the auth code
+   * AND the WABA / phone ids are all in — whichever arrives last.
+   */
+  const apply = useEffectEvent((action: SignupAction) => {
+    const before = current.current;
+    const next = signupReducer(before, action);
+    if (next === before) return;
+    current.current = next;
+    setState(next);
+    if (next.status === "error" && before.status !== "error")
+      toast.error(next.error ?? EMBEDDED_SIGNUP_TEXT.errors.sessionError);
+    if (next.status === "completed") toast.success(EMBEDDED_SIGNUP_TEXT.status.completed);
+    if (isReadyToSubmit(next) && config && tucId) submit(next, config.providerId, tucId);
+  });
+
+  const submit = (ready: ReadySignupState, providerId: number, tuc: number) => {
+    const body: EmbeddedSignupRequest = {
+      provider_id: providerId,
+      phone_number_id: ready.phoneNumberId,
+      waba_id: ready.wabaId,
+      auth_code: ready.authCode,
+      tuc_id: tuc,
+      ...(ready.isCoexistence ? { is_coexistence: true as const } : {}),
+    };
+    apply({ type: "submit" });
+    mutation.mutate(
+      { body },
+      {
+        onSuccess: () => apply({ type: "succeeded" }),
+        onError: (error) => apply({ type: "failed", message: toSignupErrorMessage(error) }),
+      },
+    );
+  };
 
   // Preload + init the SDK as soon as the app id is known, so the click can open the popup immediately.
   const appId = config?.appId;
+  const sdkFailed = useEffectEvent((message: string) => {
+    setSdkStatus("error");
+    setSdkError(message);
+    toast.error(message);
+  });
+  const configMissing = useEffectEvent(() => {
+    if (configState.status === "error") toast.error(configState.message);
+  });
   useEffect(() => {
-    if (!appId) return;
+    // Missing Meta settings: said once when the page opens (also shown on the disabled button).
+    if (!appId) return configMissing();
     let cancelled = false;
     setSdkStatus("loading");
     signupSdk
       .load(appId)
       .then(() => !cancelled && setSdkStatus("ready"))
       .catch((error: unknown) => {
-        if (cancelled) return;
-        setSdkStatus("error");
-        setSdkError(toSignupErrorMessage(error));
+        if (!cancelled) sdkFailed(toSignupErrorMessage(error));
       });
     return () => {
       cancelled = true;
@@ -38,37 +94,16 @@ export function useEmbeddedSignup(tucId: number | undefined) {
   }, [appId]);
 
   // Listen to Meta's window messages while the page is open.
-  useEffect(() => signupSdk.subscribe((event) => dispatch({ type: "metaEvent", event })), []);
-
-  // Send the exact warcs payload once the code + ids are in.
-  useEffect(() => {
-    if (!config || !tucId || !isReadyToSubmit(state)) return;
-    const body: EmbeddedSignupRequest = {
-      provider_id: config.providerId,
-      phone_number_id: state.phoneNumberId,
-      waba_id: state.wabaId,
-      auth_code: state.authCode,
-      tuc_id: tucId,
-      ...(state.isCoexistence ? { is_coexistence: true as const } : {}),
-    };
-    dispatch({ type: "submit" });
-    mutation.mutate(
-      { body },
-      {
-        onSuccess: () => dispatch({ type: "succeeded" }),
-        onError: (error) => dispatch({ type: "failed", message: toSignupErrorMessage(error) }),
-      },
-    );
-  }, [state, config, tucId, mutation]);
+  useEffect(() => signupSdk.subscribe((event) => apply({ type: "metaEvent", event })), []);
 
   /** Click handler. Calls FB.login synchronously (nothing awaited first) so the popup isn't blocked. */
   const start = () => {
     if (!config || sdkStatus !== "ready") return;
-    dispatch({ type: "start" });
+    apply({ type: "start" });
     signupSdk
       .login(buildLoginOptions(config))
-      .then(({ code }) => dispatch({ type: "authCode", code }))
-      .catch((error: unknown) => dispatch({ type: "failed", message: toSignupErrorMessage(error) }));
+      .then(({ code }) => apply({ type: "authCode", code }))
+      .catch((error: unknown) => apply({ type: "failed", message: toSignupErrorMessage(error) }));
   };
 
   const S = EMBEDDED_SIGNUP_TEXT.status;

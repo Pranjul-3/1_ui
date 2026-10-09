@@ -61,3 +61,31 @@ export function writeSuggestions(data: RcsRichTemplateData, scope: SuggestionSco
   }
   return updateCard(data, Number(scope.slice(4)) - 1, { suggestions });
 }
+
+/** warcs buildFullUrl: "<domain>/[<variable>]". */
+export const buildFullUrl = (domain?: string, variable?: string) =>
+  domain && variable?.trim() ? `${domain.trim()}${domain.trim().endsWith("/") ? "" : "/"}[${variable.trim()}]` : "";
+
+/**
+ * Dynamic Link Tracking buttons without a domain get the first one (warcs picks it once the domains load).
+ * Applied when the draft is read, so nothing is written back while the domains arrive.
+ */
+export function withDefaultDomain(data: RcsRichTemplateData, domain: string | undefined): RcsRichTemplateData {
+  if (!domain) return data;
+  let changed = false;
+  const fill = (list: RcsSuggestion[]) =>
+    list.map((s) => {
+      if (s.suggestionType !== "url_button_with_tracking" || s.domain) return s;
+      changed = true;
+      return { ...s, domain, fullUrl: buildFullUrl(domain, s.variableName) };
+    });
+  const next: RcsRichTemplateData =
+    data.type === "text_message"
+      ? { ...data, suggestions: fill(data.suggestions) }
+      : data.type === "rich_card"
+        ? { ...data, standAlone: { ...data.standAlone, suggestions: fill(data.standAlone.suggestions ?? []) } }
+        : data.type === "carousel"
+          ? { ...data, carouselList: data.carouselList.map((card) => ({ ...card, suggestions: fill(card.suggestions ?? []) })) }
+          : data;
+  return changed ? next : data;
+}

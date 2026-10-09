@@ -68,6 +68,7 @@ export const RCS_LIST_TEXT = {
 } as const;
 
 export const RCS_EDITOR_TEXT = {
+  senderLoadFailed: "Could not load the sender profiles.",
   createTitle: "Create RCS template",
   editTitle: "Edit RCS template",
   back: "Back to templates",

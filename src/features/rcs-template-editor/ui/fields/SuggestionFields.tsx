@@ -1,5 +1,4 @@
 import { Braces, X } from "lucide-react";
-import { useEffect } from "react";
 import {
   RCS_EDITOR_TEXT as T,
   RCS_SUGGESTION_TYPE_LABELS,
@@ -8,6 +7,7 @@ import {
 import type { RcsSuggestion, RcsSuggestionType, RcsUrlApplication } from "@/shared/api/rcs-template";
 import { Button, DateTimePicker, Dropdown, FieldFooter, PhoneInput, TextField, type DropdownOption } from "@/shared/ui/reusablecomponent";
 import { RCS_LIMITS, RCS_VARIABLE_TOKEN, effectiveLength, insertVariable } from "@/entities/rcs-template";
+import { buildFullUrl } from "../../lib/templateData";
 import styles from "../RcsTemplateEditor.module.scss";
 
 const L = RCS_LIMITS.suggestion;
@@ -35,9 +35,6 @@ const DEFAULT_TRACKING_VARIABLE = RCS_VARIABLE_TOKEN.slice(1, -1);
 
 type TextKey = "displayText" | "postback" | "url" | "phoneNumber" | "latitude" | "longitude" | "label" | "query" | "title" | "description" | "timeZone";
 
-/** warcs buildFullUrl: "<domain>/[<variable>]". */
-const buildFullUrl = (domain?: string, variable?: string) =>
-  domain && variable?.trim() ? `${domain.trim()}${domain.trim().endsWith("/") ? "" : "/"}[${variable.trim()}]` : "";
 
 export interface SuggestionFieldsProps {
   index: number;
@@ -71,12 +68,7 @@ export function SuggestionFields({ index, suggestion: s, errors, fieldPrefix, do
 
   const field = (key: keyof RcsSuggestion) => `${fieldPrefix}.${index}.${key}`;
 
-  // Domains load asynchronously: pick the first one (and build the sample URL) once they arrive.
-  const firstDomain = domainOptions[0]?.value;
-  const needsDomain = s.suggestionType === "url_button_with_tracking" && !s.domain && !!firstDomain;
-  useEffect(() => {
-    if (needsDomain) onChange({ ...s, domain: firstDomain, fullUrl: buildFullUrl(firstDomain, s.variableName) });
-  }, [needsDomain, firstDomain, s, onChange]);
+  // A missing domain is filled with the first one when the draft is read (withDefaultDomain), not here.
 
   /** Inserts [custom_param] at the cursor of that field (warcs handleAddVariable). */
   const addVariable = (key: TextKey, max?: number) => {
