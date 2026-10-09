@@ -6,6 +6,7 @@ import {
   WA_TEMPLATE_DELETE_ENDPOINT,
   WA_TEMPLATE_LIST_ENDPOINT,
   WA_TEMPLATE_SYNC_ENDPOINT,
+  WA_TEMPLATE_RECREATE_ENDPOINT,
   WA_TEMPLATE_UPDATE_ENDPOINT,
 } from "../wa-template";
 import { WABA_MMLITE_ENDPOINT } from "../waba-mmlite";
@@ -25,6 +26,9 @@ registerMock(WA_TEMPLATE_CREATE_ENDPOINT, ({ body }) =>
   waTemplateMockDb.create(body),
 );
 registerMock(WA_TEMPLATE_UPDATE_ENDPOINT, ({ body }) =>
+  waTemplateMockDb.update(body),
+);
+registerMock(WA_TEMPLATE_RECREATE_ENDPOINT, ({ body }) =>
   waTemplateMockDb.update(body),
 );
 registerMock(WA_TEMPLATE_DELETE_ENDPOINT, ({ body }) =>

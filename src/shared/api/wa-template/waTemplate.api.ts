@@ -32,6 +32,17 @@ const encodeUpdate = (body: WaUpdateRequest): FormData => {
   return form;
 };
 
+/**
+ * Recreate: the same multipart "data" Blob, plus template_id and update_by as their own form fields
+ * (warcs updateWhatsAppTemplate, recreate flow).
+ */
+const encodeRecreate = (body: WaUpdateRequest): FormData => {
+  const form = encodeUpdate(body);
+  form.append("template_id", body.template_id);
+  form.append("update_by", body.update_by);
+  return form;
+};
+
 /** POST templates/get_template/wa (paginated list; filters in the body) */
 export const WA_TEMPLATE_LIST_ENDPOINT = defineEndpoint<
   WaTemplateListResponse,
@@ -64,7 +75,7 @@ export const WA_TEMPLATE_CREATE_ENDPOINT = defineEndpoint<
   encode: encodeCreate,
 });
 
-/** PUT templates/wa (every edit) */
+/** PUT templates/wa (edit of a template that has a Meta id) */
 export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<
   WaSaveResponse,
   WaUpdateRequest
@@ -73,6 +84,17 @@ export const WA_TEMPLATE_UPDATE_ENDPOINT = defineEndpoint<
   method: "PUT",
   path: () => "templates/wa",
   encode: encodeUpdate,
+});
+
+/** POST templates/recreate/wa: edit of a template Meta never accepted (no Meta id yet), as in warcs. */
+export const WA_TEMPLATE_RECREATE_ENDPOINT = defineEndpoint<
+  WaSaveResponse,
+  WaUpdateRequest
+>({
+  key: "waTemplateRecreate",
+  method: "POST",
+  path: () => "templates/recreate/wa",
+  encode: encodeRecreate,
 });
 
 /** DELETE templates/wa with `{ id, update_by }` */

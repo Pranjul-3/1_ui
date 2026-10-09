@@ -120,7 +120,12 @@ export function useWaTemplateEditor(templateId?: number) {
     const ctx = { botId: wabaId, tucId: String(CURRENT_TUC_ID), updateBy: getUpdateBy() };
     try {
       if (isEdit && detail.data) {
-        await update.mutateAsync(buildUpdateRequest(draft, ctx, detail.data.meta_template_id || String(templateId)));
+        // No Meta id yet (Meta never accepted it): recreate by our id, as in warcs.
+        const metaId = detail.data.meta_template_id;
+        await update.mutateAsync({
+          body: buildUpdateRequest(draft, ctx, metaId || String(templateId)),
+          recreate: !metaId,
+        });
         toast.success(T.updated);
         // The list opens on the WABA this template belongs to.
         setSelectedWaba(wabaId);

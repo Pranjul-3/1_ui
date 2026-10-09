@@ -1,24 +1,29 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
 import { PERSIST_CONFIG } from "@/shared/config/persist.config";
-import { loadPersisted, savePersisted } from "@/shared/lib";
+import { PERSIST_MIGRATIONS } from "@/shared/config/persist.migrations";
+import { loadPersisted, mergeOverDefaults, savePersisted } from "@/shared/lib";
 import { appStarted, rootReducer, type RootState } from "@/shared/slices";
 import { listenerMiddleware } from "./listeners";
 
 type PersistedKey = (typeof PERSIST_CONFIG.slices)[number];
 
-/** Saved selections (RCS sender, WhatsApp WABA / setup) so a refresh keeps them. */
+/**
+ * Saved slices (RCS sender, WhatsApp WABA / setup, campaign draft) so a refresh keeps them: upgraded from
+ * an older release first (persist.migrations.ts), then laid over today's defaults at every depth.
+ */
 function preloadedState(): Partial<RootState> | undefined {
-  const saved = loadPersisted(PERSIST_CONFIG.key, PERSIST_CONFIG.version);
+  const saved = loadPersisted(
+    PERSIST_CONFIG.key,
+    PERSIST_CONFIG.version,
+    PERSIST_MIGRATIONS,
+  );
   if (!saved) return undefined;
   const initial = rootReducer(undefined, { type: "@@persist/init" });
   const state: Partial<RootState> = {};
   for (const key of PERSIST_CONFIG.slices) {
-    // Merge over the defaults so a newly added field still gets its initial value.
-    if (saved[key])
-      Object.assign(state, {
-        [key]: { ...initial[key], ...(saved[key] as object) },
-      });
+    if (saved[key] !== undefined)
+      Object.assign(state, { [key]: mergeOverDefaults(initial[key], saved[key]) });
   }
   return state;
 }
