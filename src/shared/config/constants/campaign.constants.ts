@@ -24,6 +24,8 @@ export const CAMPAIGN_LIST_TEXT = {
   },
   /** Campaigns that arrived since the list was shown (kept off the list until the user asks). */
   newRows: (n: number) => `${n} new ${n === 1 ? "campaign" : "campaigns"}`,
+  /** Next to the count bubble: "New campaigns". */
+  newRowsLabel: (n: number) => `New ${n === 1 ? "campaign" : "campaigns"}`,
   showNew: "Show",
   /** Header chip: shown rows whose status changed since they were shown (with where they are now). */
   changes: {

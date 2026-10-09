@@ -49,6 +49,28 @@ interface Snapshot {
   ids: string[];
   statuses: Record<string, CampaignStatusKey>;
 }
+interface ListFilters {
+  search: string;
+  channel: ChannelFilter;
+  statuses: StatusFilter[];
+}
+
+/** Search + channel (the status counts are taken after these). */
+const matchesSearchAndChannel = (v: CampaignRowView, f: ListFilters) => {
+  const q = f.search.trim().toLowerCase();
+  return (
+    (f.channel === "all" || v.channel === f.channel) &&
+    (!q ||
+      v.title.toLowerCase().includes(q) ||
+      v.template.toLowerCase().includes(q))
+  );
+};
+
+/** Search + channel + status: what the list shows. */
+const matchesFilters = (v: CampaignRowView, f: ListFilters) =>
+  matchesSearchAndChannel(v, f) &&
+  (f.statuses.length === 0 || f.statuses.includes(v.status));
+
 const snapshotOf = (rows: CampaignRowView[]): Snapshot => ({
   ids: rows.map((v) => v.id),
   statuses: Object.fromEntries(rows.map((v) => [v.id, v.status])),
@@ -118,16 +140,13 @@ export function useCampaignPage() {
         ),
     [list.data],
   );
-  const narrowed = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return views.filter(
-      (v) =>
-        (channel === "all" || v.channel === channel) &&
-        (!q ||
-          v.title.toLowerCase().includes(q) ||
-          v.template.toLowerCase().includes(q)),
-    );
-  }, [views, search, channel]);
+  const narrowed = useMemo(
+    () =>
+      views.filter((v) =>
+        matchesSearchAndChannel(v, { search, channel, statuses: [] }),
+      ),
+    [views, search, channel],
+  );
   const counts = useMemo(() => {
     const byStatus = new Map<CampaignStatusKey, number>();
     narrowed.forEach((v) =>
@@ -180,11 +199,14 @@ export function useCampaignPage() {
 
   // Any filter change goes back to page 1 and rebuilds the view (its change list starts over too);
   // a page past the end shows the last one.
-  const resetPaging = () => {
+  // The open details close when the new filters leave that campaign out of the list (else it stays).
+  const resetPaging = (next: ListFilters) => {
     setPage(1);
     setCarried({});
     setFresh(new Set());
     rebuild();
+    const open = selectedId ? byId.get(selectedId) : undefined;
+    if (open && !matchesFilters(open, next)) setSelectedId(null);
   };
   const lastPage = Math.max(1, Math.ceil(shown.length / pageSize));
   const currentPage = Math.min(page, lastPage);
@@ -306,17 +328,17 @@ export function useCampaignPage() {
     search,
     setSearch: (v: string) => {
       setSearch(v);
-      resetPaging();
+      resetPaging({ search: v, channel, statuses });
     },
     channel,
     setChannel: (c: ChannelFilter) => {
       setChannel(c);
-      resetPaging();
+      resetPaging({ search, channel: c, statuses });
     },
     statuses,
     setStatuses: (s: StatusFilter[]) => {
       setStatuses(s);
-      resetPaging();
+      resetPaging({ search, channel, statuses: s });
     },
 
     create: () => navigate(ROUTE_PATHS.campaignCreate),

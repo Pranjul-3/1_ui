@@ -219,17 +219,3 @@ export const MOCK_BULK_TEXT = {
     "+1 202 555 0178",
   ],
 } as const;
-
-/** Demo panel on the campaign list (demo data only, never in a production build): tries the live updates. */
-export const CAMPAIGN_LIVE_DEMO_TEXT = {
-  title: "Live-update demo",
-  info: "Demo data only. The button changes the demo campaigns the way the server would, then refreshes the list. Reset puts everything back.",
-  showShifts: "Running ones complete + 12 new",
-  reset: "Reset demo data",
-  hints: {
-    showShiftsStart: (a: string, b: string) =>
-      `"${a}" and "${b}" are running on page 1. In 3 s both complete and 12 new campaigns arrive.`,
-    showShiftsDone:
-      "Click Show: the 12 new ones go on top and the two completed ones move to page 2 — the change list tells you where, and Go takes you there.",
-  },
-} as const;

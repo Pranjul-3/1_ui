@@ -420,13 +420,6 @@ export const campaignMockDb = {
     return { status: "success", message: T.scheduled };
   },
 
-  /** Demo: change a status directly (bypasses the action rules), as the server does over time. */
-  demoSetStatus(campaignId: string, status: string) {
-    const c = get(campaignId);
-    c.campaign_status = status;
-    c.updated_on = new Date().toISOString();
-  },
-
   /** Pause / resume / cancel / stop / reschedule: just the status, like the real service. */
   setStatus(campaignId: string, status: string, message: string) {
     const c = get(campaignId);

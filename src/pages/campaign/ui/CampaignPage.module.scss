@@ -328,7 +328,25 @@ $status-colours: (
 
 /* ---------- selected line (its details are in the side panel) ---------- */
 .row[data-selected] {
-  background: rgba(t.$brand, 0.05);
+  // The open campaign stays in view while the list scrolls: stuck to the top (or to the bottom when it
+  // is further down), with the other rows passing under it. Solid background so they don't show through.
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgba(t.$brand, 0.05), rgba(t.$brand, 0.05)),
+    t.$white;
+  box-shadow:
+    0 1px 0 t.$gray-200,
+    0 -1px 0 t.$gray-200;
+
+  // Hover keeps the selected look (not the plain grey hover).
+  &:hover {
+    background:
+      linear-gradient(rgba(t.$brand, 0.07), rgba(t.$brand, 0.07)),
+      t.$white;
+  }
 
   .nameText {
     color: t.$brand;
@@ -574,29 +592,6 @@ $status-colours: (
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-
-/* ---------- demo panel (demo data only) ---------- */
-.demo {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px dashed t.$brand-border;
-  border-radius: t.$radius;
-  background: t.$brand-soft;
-}
-
-.demoTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-right: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: t.$brand;
 }
 
 /* ---------- after "Show": new rows, and where changed rows went ---------- */

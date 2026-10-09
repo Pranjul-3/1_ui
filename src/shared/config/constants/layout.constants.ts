@@ -20,7 +20,8 @@ export const USER_MENU_TEXT = {
 } as const;
 
 export const NAVBAR_TEXT = {
-  sectionsAria: (sectionLabel?: string) => (sectionLabel ? `${sectionLabel} sections` : "Sections"),
+  sectionsAria: (sectionLabel?: string) =>
+    sectionLabel ? `${sectionLabel} sections` : "Sections",
 } as const;
 
 export const BREADCRUMB_TEXT = {
@@ -32,7 +33,8 @@ export const BREADCRUMB_TEXT = {
 export const CHANNEL_ACCESS_TEXT = {
   loading: "Loading your channels…",
   loadFailedTitle: "Could not load your channels",
-  loadFailed: "The pages you can use depend on your account's channels. Please try again.",
+  loadFailed:
+    "The pages you can use depend on your account's channels. Please try again.",
   retry: "Try again",
   noneTitle: "No channels yet",
   none: "No channel is active on your account. Contact your administrator to enable WhatsApp or RCS.",

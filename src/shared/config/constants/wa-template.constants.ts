@@ -229,7 +229,9 @@ export const WA_LIST_TEXT = {
   sync: "Sync",
   syncNeedsWaba: "Select a WhatsApp Business Account to sync its templates.",
   synced: (count: number | undefined) =>
-    count === undefined ? "Templates synced with Meta." : `Synced ${count} ${count === 1 ? "template" : "templates"} from Meta.`,
+    count === undefined
+      ? "Templates synced with Meta."
+      : `Synced ${count} ${count === 1 ? "template" : "templates"} from Meta.`,
   syncTemplateError: (id: string, error: string) => `Template ${id}: ${error}`,
   syncFailed: "Could not sync templates with Meta.",
   empty: "No templates found.",

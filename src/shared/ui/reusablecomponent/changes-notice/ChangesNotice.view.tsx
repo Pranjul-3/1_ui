@@ -34,6 +34,7 @@ export function ChangesNotice({
         className={cx(styles.pill, className)}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={`${label}. ${viewLabel}`}
         onClick={() => setOpen((o) => !o)}
       >
         {label}

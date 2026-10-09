@@ -1,54 +1,148 @@
 @use "@/shared/styles/tokens" as t;
 
 // Floats at the bottom centre of its positioned parent (a className can move it, e.g. above a footer).
+// White body; the count in a soft bubble, the action as its own segment (like the row action group).
 .pill {
   position: absolute;
   bottom: 16px;
   left: 50%;
   z-index: 2;
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
   max-width: calc(100% - 32px);
-  padding: 8px 14px;
-  border: none;
+  height: 32px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid t.$gray-200;
   border-radius: 999px;
-  background: t.$brand;
-  box-shadow: t.$shadow-lg;
-  color: t.$white;
+  background: t.$white;
+  box-shadow:
+    0 6px 16px -6px rgba(t.$brand, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.06);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transform: translateX(-50%);
-  animation: pill-in 0.2s ease-out;
-  transition: background t.$transition;
+  animation: pill-in 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition:
+    box-shadow t.$transition,
+    transform 0.15s ease;
 
-  // Same hover as the primary Button.
+  // One soft light sweep when it appears.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.7) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    animation: sweep 1.1s 0.25s ease-out;
+    pointer-events: none;
+  }
+
   &:hover {
-    filter: brightness(0.92);
+    box-shadow:
+      0 8px 20px -6px rgba(t.$brand, 0.45),
+      0 2px 6px rgba(0, 0, 0, 0.08);
+    transform: translate(-50%, -1px);
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(t.$brand, 0.4);
+    outline: 2px solid rgba(t.$brand, 0.35);
     outline-offset: 2px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 6px;
+}
+
+// The count in a soft bubble (light, not bold); pops when it changes (re-mounted by key).
+.count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: t.$brand-soft;
+  color: t.$brand;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  box-sizing: border-box;
+  animation: count-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 }
 
+// Same type as "Show" (size, weight, line height); grey so the action stays the accent.
+.label,
 .action {
-  padding-left: 8px;
-  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1;
+}
+
+.label {
+  color: t.$gray-700;
+}
+
+// The action as its own segment (like the row action group): brand text, tinted on hover.
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-left: 1px solid t.$gray-200;
+  color: t.$brand;
+  transition: background t.$transition;
+
+  svg {
+    transition: transform 0.15s ease;
+  }
+
+  .pill:hover & {
+    background: t.$brand-soft;
+
+    svg {
+      transform: translateY(-2px);
+    }
+  }
 }
 
 @keyframes pill-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 8px);
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
   }
 }

@@ -1,6 +1,4 @@
-import { lazy, Suspense } from "react";
 import { Plus, Search } from "lucide-react";
-import { API_CONFIG } from "@/shared/api/core";
 import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
 import {
   Button,
@@ -27,16 +25,6 @@ import styles from "./CampaignPage.module.scss";
 
 const CHANNELS: ChannelFilter[] = ["all", "whatsapp", "rcs"];
 
-// Demo data only: buttons to try the live updates by hand. Never part of a production build.
-const LiveDemo =
-  import.meta.env.MODE !== "prod" && API_CONFIG.useMocks
-    ? lazy(() =>
-        import("./dev/CampaignLiveDemo").then((m) => ({
-          default: m.CampaignLiveDemo,
-        })),
-      )
-    : null;
-
 /**
  * Campaigns as a filtered list: search + channel on top, a status rail with counts, then one line per
  * campaign with the actions its status allows. Scales with "Show more" instead of a long page.
@@ -56,12 +44,6 @@ export function CampaignPage() {
           </Button>
         }
       />
-
-      {LiveDemo && (
-        <Suspense fallback={null}>
-          <LiveDemo page={p} />
-        </Suspense>
-      )}
 
       {/* One card: the header bar (status tabs, search, channel) across the full width; under it the
           lines, with the selected campaign's details beside them (from the second row down). */}
@@ -148,7 +130,9 @@ export function CampaignPage() {
             {/* New campaigns are not pushed into the list (nothing jumps): a pill at the bottom centre brings them in. */}
             {p.newCount > 0 && (
               <NewItemsPill
-                label={T.newRows(p.newCount)}
+                count={p.newCount}
+                label={T.newRowsLabel(p.newCount)}
+                ariaLabel={`${T.newRows(p.newCount)}. ${T.showNew}`}
                 actionLabel={T.showNew}
                 onShow={p.showNew}
                 className={styles.newPillSpot}
