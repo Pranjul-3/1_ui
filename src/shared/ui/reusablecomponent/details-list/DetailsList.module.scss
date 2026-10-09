@@ -1,0 +1,45 @@
+@use "@/shared/styles/tokens" as t;
+
+// Label left, value right: one fact per line.
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+
+  dt {
+    font-size: 12px;
+    color: t.$gray-500;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    color: t.$gray-800;
+  }
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+
+  & + & {
+    border-top: 1px dashed t.$gray-200;
+  }
+
+  // An alert line (e.g. the reason): the whole line on a red background; only the colour differs.
+  &[data-alert] {
+    margin: 2px -8px;
+    padding: 7px 8px;
+    border-top-color: transparent;
+    border-radius: 6px;
+    background: rgba(t.$danger, 0.08);
+
+    dt,
+    dd {
+      color: t.$danger;
+    }
+  }
+}

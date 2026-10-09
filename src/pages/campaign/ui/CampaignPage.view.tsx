@@ -4,9 +4,11 @@ import {
   Button,
   ConfirmationModal,
   FilterTabs,
+  ListBoard,
   NewItemsPill,
   Pagination,
   SegmentedControl,
+  SkeletonList,
   TextField,
   TitleBar,
 } from "@/shared/ui/reusablecomponent";
@@ -45,124 +47,114 @@ export function CampaignPage() {
         }
       />
 
-      {/* One card: the header bar (status tabs, search, channel) across the full width; under it the
-          lines, with the selected campaign's details beside them (from the second row down). */}
-      <div className={styles.board}>
-        <div className={styles.boardHead}>
-          <FilterTabs<StatusFilter>
-            ariaLabel={T.statusFilter}
-            variant="boxed"
-            maxVisible={FILTER_TABS_VISIBLE}
-            className={styles.tabs}
-            isMultiSelect
-            allValue="all"
-            value={p.statuses}
-            onChange={p.setStatuses}
-            tabs={[
-              { value: "all", label: T.allStatuses, count: p.allCount },
-              ...p.counts.map(({ status, count }) => ({
-                value: status,
-                label: T.statuses[status],
-                count,
-                tone: CAMPAIGN_STATUS_TONES[status],
-              })),
-            ]}
-          />
-          <div className={styles.tools}>
-            <TextField
-              value={p.search}
-              onChange={p.setSearch}
-              placeholder={T.search}
-              aria-label={T.search}
-              leftIcon={<Search size={15} />}
-              name="campaign-search"
-              className={styles.search}
+      {/* One card (shared ListBoard): the header bar (status tabs, search, channel) across the full width;
+          under it the lines, with the selected campaign's details beside them. */}
+      <ListBoard
+        className={styles.board}
+        head={
+          <>
+            <FilterTabs<StatusFilter>
+              ariaLabel={T.statusFilter}
+              variant="boxed"
+              maxVisible={FILTER_TABS_VISIBLE}
+              className={styles.tabs}
+              isMultiSelect
+              allValue="all"
+              value={p.statuses}
+              onChange={p.setStatuses}
+              tabs={[
+                { value: "all", label: T.allStatuses, count: p.allCount },
+                ...p.counts.map(({ status, count }) => ({
+                  value: status,
+                  label: T.statuses[status],
+                  count,
+                  tone: CAMPAIGN_STATUS_TONES[status],
+                })),
+              ]}
             />
-            <SegmentedControl
-              ariaLabel={T.channels.all}
-              size="sm"
-              value={p.channel}
-              onChange={p.setChannel}
-              options={CHANNELS.map((c) => ({
-                value: c,
-                label: c === "all" ? T.allStatuses : T.channels[c],
-              }))}
-            />
-          </div>
-        </div>
-
-        <div
-          className={styles.boardBody}
-          data-panel={p.selected ? true : undefined}
-        >
-          <div className={styles.lines}>
-            {/* Only the rows scroll; the header bar above and the pagination below stay put. */}
-            <div className={styles.scroll}>
-              {p.isLoading ? (
-                <ul className={styles.list} aria-busy>
-                  {Array.from({ length: 4 }, (_, k) => (
-                    <li key={k} className={styles.skeleton} />
-                  ))}
-                </ul>
-              ) : p.rows.length ? (
-                <ul className={styles.list}>
-                  {p.rows.map(({ view: v, changed, fresh, leftFilter }) => (
-                    <CampaignRow
-                      key={v.id}
-                      view={v}
-                      onAction={p.run}
-                      busy={p.isBusy(v.id)}
-                      changed={changed}
-                      fresh={fresh}
-                      leftFilter={leftFilter}
-                      selected={p.selectedId === v.id}
-                      onSelect={() => p.select(v.id)}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <p className={styles.empty}>
-                  {p.loadFailed ? T.loadFailed : p.hasAny ? T.noMatch : T.empty}
-                </p>
-              )}
-            </div>
-
-            {/* New campaigns are not pushed into the list (nothing jumps): a pill at the bottom centre brings them in. */}
-            {p.newCount > 0 && (
-              <NewItemsPill
-                count={p.newCount}
-                label={T.newRowsLabel(p.newCount)}
-                ariaLabel={`${T.newRows(p.newCount)}. ${T.showNew}`}
-                actionLabel={T.showNew}
-                onShow={p.showNew}
-                className={styles.newPillSpot}
+            <div className={styles.tools}>
+              <TextField
+                value={p.search}
+                onChange={p.setSearch}
+                placeholder={T.search}
+                aria-label={T.search}
+                leftIcon={<Search size={15} />}
+                name="campaign-search"
+                className={styles.search}
               />
-            )}
-
-            {/* Client-side pages (shared Pagination): 10 per page — "1-5 of 5 items" left, "1 of 1 ‹ ›" right. */}
-            {p.total > 0 && (
-              <div className={styles.footer}>
-                <Pagination
-                  currentPage={p.page}
-                  totalItems={p.total}
-                  pageSize={p.pageSize}
-                  onPageChange={p.setPage}
-                  // Live state + status changes, right after "1-10 of 24 items".
-                  afterSummary={<LiveFooter page={p} />}
-                />
-              </div>
-            )}
-          </div>
-          {p.selected && (
+              <SegmentedControl
+                ariaLabel={T.channels.all}
+                size="sm"
+                value={p.channel}
+                onChange={p.setChannel}
+                options={CHANNELS.map((c) => ({
+                  value: c,
+                  label: c === "all" ? T.allStatuses : T.channels[c],
+                }))}
+              />
+            </div>
+          </>
+        }
+        // New campaigns are not pushed into the list (nothing jumps): a pill at the bottom centre brings them in.
+        overlay={
+          p.newCount > 0 && (
+            <NewItemsPill
+              count={p.newCount}
+              label={T.newRowsLabel(p.newCount)}
+              ariaLabel={`${T.newRows(p.newCount)}. ${T.showNew}`}
+              actionLabel={T.showNew}
+              onShow={p.showNew}
+              className={styles.newPillSpot}
+            />
+          )
+        }
+        // Client-side pages (shared Pagination): 10 per page, live state + status changes after the count.
+        footer={
+          p.total > 0 && (
+            <Pagination
+              currentPage={p.page}
+              totalItems={p.total}
+              pageSize={p.pageSize}
+              onPageChange={p.setPage}
+              afterSummary={<LiveFooter page={p} />}
+            />
+          )
+        }
+        aside={
+          p.selected && (
             <CampaignDetailsPanel
               view={p.selected}
               onClose={p.closeDetails}
               onAction={p.run}
               busy={p.isBusy(p.selected.id)}
             />
-          )}
-        </div>
-      </div>
+          )
+        }
+      >
+        {p.isLoading ? (
+          <SkeletonList />
+        ) : p.rows.length ? (
+          <ul className={styles.list}>
+            {p.rows.map(({ view: v, changed, fresh, leftFilter }) => (
+              <CampaignRow
+                key={v.id}
+                view={v}
+                onAction={p.run}
+                busy={p.isBusy(v.id)}
+                changed={changed}
+                fresh={fresh}
+                leftFilter={leftFilter}
+                selected={p.selectedId === v.id}
+                onSelect={() => p.select(v.id)}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>
+            {p.loadFailed ? T.loadFailed : p.hasAny ? T.noMatch : T.empty}
+          </p>
+        )}
+      </ListBoard>
 
       {p.cloneSource && (
         <CloneCampaignModal

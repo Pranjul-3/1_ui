@@ -1,0 +1,107 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+// A column beside the list, divided from it by a border; a full-height sheet on phones.
+.panel {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 360px;
+  min-width: 0;
+  overflow-y: auto;
+  border-left: 1px solid t.$gray-200;
+  background: t.$white;
+  animation: panel-in 0.18s ease-out;
+  @include tones.tone-colour(--tone);
+
+  // Tone colour along the top edge.
+  &::before {
+    content: "";
+    flex: none;
+    height: 3px;
+    background: var(--tone, #{t.$gray-300});
+  }
+
+  @include t.below-md {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: t.$z-popover;
+    width: min(400px, 100%);
+    border-left: none;
+    box-shadow: -12px 0 32px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 12px 12px 14px;
+  border-bottom: 1px solid t.$gray-100;
+}
+
+.panelTitle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+
+  strong {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    color: t.$gray-800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// A row of buttons under the header.
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid t.$gray-100;
+  background: t.$gray-50;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionTitle {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: t.$gray-500;
+  text-transform: uppercase;
+}

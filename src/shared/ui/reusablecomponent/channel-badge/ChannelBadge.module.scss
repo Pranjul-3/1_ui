@@ -1,0 +1,26 @@
+@use "@/shared/styles/tokens" as t;
+
+.channel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: t.$gray-100;
+  color: t.$gray-500;
+
+  &[data-channel="whatsapp"] {
+    background: rgba(#25d366, 0.12);
+    color: #128c7e;
+  }
+  &[data-channel="rcs"] {
+    background: rgba(t.$info, 0.1);
+    color: t.$info;
+  }
+}
+
+.icon {
+  display: inline-flex;
+}

@@ -290,3 +290,11 @@ export const CHANGES_NOTICE_TEXT = {
 export const NEW_ITEMS_PILL_TEXT = {
   show: "Show",
 } as const;
+
+export const SIDE_PANEL_TEXT = {
+  close: "Close",
+} as const;
+
+export const SKELETON_LIST_TEXT = {
+  loading: "Loading",
+} as const;

@@ -1,0 +1,70 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+.row {
+  position: relative;
+  transition: background t.$transition;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+
+  &:hover {
+    background: t.$gray-50;
+  }
+
+  // Status rail on the left edge, in the tone's colour.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: t.$gray-300;
+  }
+  @include tones.tone-colour(--tone);
+  &[data-tone]::before {
+    background: var(--tone);
+  }
+
+  // Selected (its details are open): stays in view while the list scrolls — stuck to the top, or to the
+  // bottom when it is further down — with the other rows passing under it on a solid background.
+  &[data-selected] {
+    position: sticky;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    background:
+      linear-gradient(rgba(t.$brand, 0.05), rgba(t.$brand, 0.05)), t.$white;
+    box-shadow:
+      0 1px 0 t.$gray-200,
+      0 -1px 0 t.$gray-200;
+
+    &:hover {
+      background:
+        linear-gradient(rgba(t.$brand, 0.07), rgba(t.$brand, 0.07)), t.$white;
+    }
+  }
+}
+
+// Just added: a soft brand wash that fades.
+.rowFresh {
+  animation: row-fresh 2.5s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: rgba(t.$brand, 0.06);
+  }
+}
+
+@keyframes row-fresh {
+  0%,
+  40% {
+    background: rgba(t.$brand, 0.1);
+  }
+  100% {
+    background: transparent;
+  }
+}

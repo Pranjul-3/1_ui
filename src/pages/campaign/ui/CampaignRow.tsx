@@ -1,9 +1,8 @@
 import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
-import { Chip } from "@/shared/ui/reusablecomponent";
+import { ChannelBadge, Chip, StatusRow } from "@/shared/ui/reusablecomponent";
 import { CAMPAIGN_STATUS_TONES } from "@/entities/campaign";
 import {
-  ChannelBadge,
   LineActions,
   NameButton,
   When,
@@ -15,13 +14,18 @@ import styles from "./CampaignPage.module.scss";
 export function CampaignRow(p: LineProps) {
   const tone = CAMPAIGN_STATUS_TONES[p.view.status];
   return (
-    <li
-      className={cx(styles.row, p.fresh && styles.rowFresh)}
-      data-tone={tone}
+    <StatusRow
+      className={styles.row}
+      tone={tone}
+      selected={p.selected}
+      fresh={p.fresh}
       data-campaign-id={p.view.id}
-      data-selected={p.selected || undefined}
     >
-      <ChannelBadge view={p.view} />
+      <ChannelBadge
+        channel={p.view.channel}
+        tooltip={p.view.channel ? T.channels[p.view.channel] : undefined}
+        fallback={T.noValue}
+      />
       <div className={styles.main}>
         <NameButton {...p} />
         <When view={p.view} />
@@ -50,6 +54,6 @@ export function CampaignRow(p: LineProps) {
         )}
       </span>
       <LineActions view={p.view} onAction={p.onAction} busy={p.busy} />
-    </li>
+    </StatusRow>
   );
 }

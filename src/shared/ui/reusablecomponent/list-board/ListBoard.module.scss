@@ -1,0 +1,62 @@
+@use "@/shared/styles/tokens" as t;
+
+// Grows with its rows, but never past the page: then the rows scroll inside it.
+.board {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+}
+
+// One line (two on narrow screens): whatever the caller puts in, spread across the bar.
+.boardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 0 12px;
+  border-bottom: 1px solid t.$gray-200;
+  background: t.$gray-50;
+}
+
+// Under the header bar: the rows, and the side panel beside them.
+.boardBody {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  min-height: 0;
+}
+
+// Rows + footer: the rows scroll, the footer stays under them.
+.lines {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid t.$gray-100;
+  font-size: 12px;
+  color: t.$gray-500;
+}

@@ -1,10 +1,4 @@
-import {
-  CircleAlert,
-  LayoutTemplate,
-  MessageCircle,
-  MessagesSquare,
-  Users,
-} from "lucide-react";
+import { CircleAlert, LayoutTemplate, Users } from "lucide-react";
 import {
   BUTTON_TEXT,
   CAMPAIGN_LIST_TEXT as T,
@@ -22,12 +16,7 @@ import { ACTION_META, INLINE_ACTIONS } from "./campaignActions";
 import type { CampaignRowView } from "./rowView";
 import styles from "./CampaignPage.module.scss";
 
-// Pieces of a campaign line: the channel badge, the name (selects the line), the start, the actions.
-
-export const CHANNEL_ICONS = {
-  whatsapp: <MessageCircle size={16} />,
-  rcs: <MessagesSquare size={16} />,
-};
+// Pieces of a campaign line: the name (selects the line), the start, the actions.
 
 export interface LineProps {
   view: CampaignRowView;
@@ -42,20 +31,6 @@ export interface LineProps {
   leftFilter?: boolean;
   /** Just brought in by "Show" (a short highlight). */
   fresh?: boolean;
-}
-
-export function ChannelBadge({ view }: { view: CampaignRowView }) {
-  return (
-    <span className={styles.channel} data-channel={view.channel ?? undefined}>
-      {view.channel ? (
-        <Tooltip content={T.channels[view.channel]}>
-          <span>{CHANNEL_ICONS[view.channel]}</span>
-        </Tooltip>
-      ) : (
-        T.noValue
-      )}
-    </span>
-  );
 }
 
 /**
