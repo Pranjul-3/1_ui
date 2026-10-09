@@ -23,12 +23,12 @@ export const templateRoutes: RouteObject[] = [
           {
             path: ROUTE_PATHS.templateRcsCreate,
             lazy: loadEditor,
-            handle: { breadcrumb: NAV_LABELS.templateRcsCreate } satisfies RouteHandle,
+            handle: { breadcrumb: NAV_LABELS.templateRcsCreate, hideNavbar: true } satisfies RouteHandle,
           },
           {
             path: ROUTE_PATHS.templateRcsEdit,
             lazy: loadEditor,
-            handle: { breadcrumb: (params) => NAV_LABELS.templateRcsEdit(params.id ?? "") } satisfies RouteHandle,
+            handle: { breadcrumb: (params) => NAV_LABELS.templateRcsEdit(params.id ?? ""), hideNavbar: true } satisfies RouteHandle,
           },
         ],
       },
@@ -41,12 +41,12 @@ export const templateRoutes: RouteObject[] = [
           {
             path: ROUTE_PATHS.templateWhatsappCreate,
             lazy: loadWaEditor,
-            handle: { breadcrumb: NAV_LABELS.templateWhatsappCreate } satisfies RouteHandle,
+            handle: { breadcrumb: NAV_LABELS.templateWhatsappCreate, hideNavbar: true } satisfies RouteHandle,
           },
           {
             path: ROUTE_PATHS.templateWhatsappEdit,
             lazy: loadWaEditor,
-            handle: { breadcrumb: (params) => NAV_LABELS.templateWhatsappEdit(params.id ?? "") } satisfies RouteHandle,
+            handle: { breadcrumb: (params) => NAV_LABELS.templateWhatsappEdit(params.id ?? ""), hideNavbar: true } satisfies RouteHandle,
           },
         ],
       },

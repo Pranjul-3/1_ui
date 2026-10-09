@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useMatches } from "react-router";
+import { isRouteHandle } from "@/shared/config/navigation";
 import { redirectFor, useChannelAccess } from "@/features/channel-access";
 import { useActiveNavigation } from "@/shared/slices";
 
@@ -18,6 +20,10 @@ export function useMainLayout() {
     if (tabTitle) document.title = tabTitle;
   }, [tabTitle]);
 
+  // Create / edit pages hide the tabs (route handle), so a half-made template can't be left for the other tab.
+  const isFocusedPage = useMatches().some(
+    (m) => isRouteHandle(m.handle) && m.handle.hideNavbar === true,
+  );
   const item = access.tree.find((i) => i.id === sidebarItem?.id);
   const tabs = item?.tabs ?? [];
   const content: ContentState = access.isLoading
@@ -31,7 +37,7 @@ export function useMainLayout() {
   return {
     items: access.tree,
     tabs,
-    hasNavbar: content === "ready" && tabs.length > 0,
+    hasNavbar: content === "ready" && tabs.length > 0 && !isFocusedPage,
     content,
     retry: access.retry,
     redirectTo:
