@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { RowId } from "../Table.types";
 import { useLatest } from "@/shared/lib";
 
@@ -23,12 +23,12 @@ export function useRowSelection<TData>({
   isRowSelectable,
   onChange,
 }: Options<TData>) {
-  const [selected, setSelected] = useState<Set<RowId>>(NO_SELECTION);
+  const [picked, setPicked] = useState<Set<RowId>>(NO_SELECTION);
   const onChangeRef = useLatest(onChange);
 
   const commit = useCallback(
     (next: Set<RowId>) => {
-      setSelected(next);
+      setPicked(next);
       onChangeRef.current?.([...next]);
     },
     [onChangeRef],
@@ -39,16 +39,16 @@ export function useRowSelection<TData>({
     [isRowSelectable],
   );
 
-  // Drop selections for rows that were filtered out or removed.
+  // What is selected = what was picked, among the rows that still exist (filtered out / removed rows
+  // drop out) — worked out on render, not written back by an effect.
   const availableIds = useMemo(
     () => new Set(availableRows.map((row) => getRowId(row))),
     [availableRows, getRowId],
   );
-  useEffect(() => {
-    if ([...selected].some((id) => !availableIds.has(id))) {
-      commit(new Set([...selected].filter((id) => availableIds.has(id))));
-    }
-  }, [availableIds, selected, commit]);
+  const selected = useMemo(
+    () => new Set([...picked].filter((id) => availableIds.has(id))),
+    [picked, availableIds],
+  );
 
   const pageSelectableIds = useMemo(
     () => pageRows.filter(canSelect).map((row) => getRowId(row)),

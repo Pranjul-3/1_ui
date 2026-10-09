@@ -12,15 +12,13 @@ import type {
   WaSaveResponse,
   WaUpdateRequest,
 } from "../waTemplate.types";
-import { logWaSubmission } from "./logWaSubmission";
 
 /** POST templates/wa; refreshes the list. */
 export function useCreateWaTemplate() {
   const client = useQueryClient();
   return useMutation<WaSaveResponse, ApiError, WaCreateRequest>({
     mutationFn: (body) => callEndpoint(WA_TEMPLATE_CREATE_ENDPOINT, { body }),
-    onSuccess: (response, body) => {
-      logWaSubmission("POST", body, response);
+    onSuccess: () => {
       void client.invalidateQueries({
         queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT),
       });
@@ -43,8 +41,7 @@ export function useUpdateWaTemplate() {
         recreate ? WA_TEMPLATE_RECREATE_ENDPOINT : WA_TEMPLATE_UPDATE_ENDPOINT,
         { body },
       ),
-    onSuccess: (response, { body, recreate }) => {
-      logWaSubmission(recreate ? "POST recreate" : "PUT", body, response);
+    onSuccess: () => {
       void client.invalidateQueries({
         queryKey: apiEndpointKey(WA_TEMPLATE_LIST_ENDPOINT),
       });

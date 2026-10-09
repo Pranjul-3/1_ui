@@ -24,3 +24,6 @@ export interface TucParams {
 }
 
 export type ChannelName = "RCS" | "WHATSAPP" | "SMS";
+
+/** The app's own channel key (the one place it is defined; add a channel here). */
+export type ChannelKey = "whatsapp" | "rcs";

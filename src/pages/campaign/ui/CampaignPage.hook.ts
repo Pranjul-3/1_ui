@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
 import {
@@ -21,81 +21,27 @@ import { useToast } from "@/shared/slices";
 import {
   CAMPAIGN_STATUS_ORDER,
   campaignActionsFor,
-  campaignStatusKey,
   type CampaignAction,
   type CampaignStatusKey,
 } from "@/entities/campaign";
+import { LIVE_REFRESH_MS, PAGE_SIZE } from "./campaignList.config";
+import { toRowView } from "./rowView";
 import {
-  JUST_NOW_SECONDS,
-  LIVE_CLOCK_MS,
-  LIVE_REFRESH_MS,
-  PAGE_SIZE,
-} from "./campaignList.config";
-import { toRowView, type CampaignRowView, type ChannelKey } from "./rowView";
+  matchesFilters,
+  matchesSearchAndChannel,
+  type ChannelFilter,
+  type ListFilters,
+  type StatusFilter,
+} from "./campaignListFilters";
+import {
+  LIVE_STATUSES,
+  agoText,
+  isLive,
+  useLiveCampaignView,
+  useNow,
+} from "./useLiveCampaignView";
 
-export type ChannelFilter = ChannelKey | "all";
-export type StatusFilter = CampaignStatusKey | "all";
-
-/** Statuses that change on the server by themselves: while one is listed, the list refreshes. */
-const LIVE_STATUSES: readonly CampaignStatusKey[] = ["running", "scheduled"];
-const isLive = (status: string | undefined) =>
-  LIVE_STATUSES.includes(campaignStatusKey(status));
-
-/**
- * The rows on screen, in their order, as they were when the view was built (first load, a filter /
- * search / channel change, or "Show"). Automatic refreshes update these rows in place but never add,
- * move or drop one by themselves, so nothing jumps under the user.
- */
-interface Snapshot {
-  ids: string[];
-  statuses: Record<string, CampaignStatusKey>;
-}
-interface ListFilters {
-  search: string;
-  channel: ChannelFilter;
-  statuses: StatusFilter[];
-}
-
-/** Search + channel (the status counts are taken after these). */
-const matchesSearchAndChannel = (v: CampaignRowView, f: ListFilters) => {
-  const q = f.search.trim().toLowerCase();
-  return (
-    (f.channel === "all" || v.channel === f.channel) &&
-    (!q ||
-      v.title.toLowerCase().includes(q) ||
-      v.template.toLowerCase().includes(q))
-  );
-};
-
-/** Search + channel + status: what the list shows. */
-const matchesFilters = (v: CampaignRowView, f: ListFilters) =>
-  matchesSearchAndChannel(v, f) &&
-  (f.statuses.length === 0 || f.statuses.includes(v.status));
-
-const snapshotOf = (rows: CampaignRowView[]): Snapshot => ({
-  ids: rows.map((v) => v.id),
-  statuses: Object.fromEntries(rows.map((v) => [v.id, v.status])),
-});
-
-/** "just now" / "20 s ago" / "3 min ago". */
-const agoText = (updatedAt: number, now: number) => {
-  const seconds = Math.max(0, Math.round((now - updatedAt) / 1000));
-  if (seconds <= JUST_NOW_SECONDS) return T.live.justNow;
-  return seconds < 60
-    ? T.live.seconds(seconds)
-    : T.live.minutes(Math.floor(seconds / 60));
-};
-
-/** Wall clock that ticks while `on` (re-words "updated … ago"). */
-function useNow(on: boolean) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!on) return;
-    const id = window.setInterval(() => setNow(Date.now()), LIVE_CLOCK_MS);
-    return () => window.clearInterval(id);
-  }, [on]);
-  return now;
-}
+export type { ChannelFilter, StatusFilter } from "./campaignListFilters";
 
 /**
  * The campaign list: search + channel + status filters, the actions each status allows, and the dialogs
@@ -163,49 +109,22 @@ export function useCampaignPage() {
       ? narrowed
       : narrowed.filter((v) => statuses.includes(v.status));
 
-  // The shown rows are frozen (see Snapshot) and rebuilt only by the user: taken on the first data, and
-  // again after a filter / search / channel change or "Show" (those clear it).
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  // Frozen only once the fetch has settled: a cached list shown on arrival is refreshed first, so a
-  // campaign the user just created is part of the view, not a "new" one.
-  if (snapshot === null && list.data && !list.isFetching)
-    setSnapshot(snapshotOf(filtered));
-  // Status the user has seen per campaign (opening its details marks a change as seen).
-  const [seen, setSeen] = useState<Record<string, CampaignStatusKey>>({});
-  // Unseen changes kept across "Show" (which rebuilds the view): status each row had before.
-  const [carried, setCarried] = useState<Record<string, CampaignStatusKey>>({});
-  // Campaigns "Show" just brought in (highlighted until the page changes or the view is rebuilt).
-  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const byId = useMemo(() => new Map(views.map((v) => [v.id, v])), [views]);
-  // Each shown row with its latest data; a campaign deleted meanwhile drops out.
-  const shown = snapshot
-    ? snapshot.ids.flatMap((id) => byId.get(id) ?? [])
-    : filtered;
-  const inSnapshot = new Set(snapshot?.ids);
-  const newCount = snapshot
-    ? filtered.filter((v) => !inSnapshot.has(v.id)).length
-    : 0;
-  const rebuild = () => setSnapshot(null);
-
-  /** Status a shown row had when the user last looked (seen > carried over a Show > when shown). */
-  const beforeOf = (v: CampaignRowView) =>
-    seen[v.id] ?? carried[v.id] ?? snapshot?.statuses[v.id] ?? v.status;
-  // Every shown row whose status changed, with the page it is on now (for "N changed").
-  const changes = shown.flatMap((v, index) => {
-    const from = beforeOf(v);
-    return from === v.status
-      ? []
-      : [{ view: v, from, page: Math.floor(index / pageSize) + 1 }];
+  // The live view: frozen rows, new campaigns behind "Show", status changes (useLiveCampaignView).
+  const liveView = useLiveCampaignView({
+    filtered,
+    byId,
+    pageSize,
+    ready: !!list.data && !list.isFetching,
   });
+  const { shown, changes } = liveView;
 
   // Any filter change goes back to page 1 and rebuilds the view (its change list starts over too);
   // a page past the end shows the last one.
   // The open details close when the new filters leave that campaign out of the list (else it stays).
   const resetPaging = (next: ListFilters) => {
     setPage(1);
-    setCarried({});
-    setFresh(new Set());
-    rebuild();
+    liveView.restart();
     const open = selectedId ? byId.get(selectedId) : undefined;
     if (open && !matchesFilters(open, next)) setSelectedId(null);
   };
@@ -261,9 +180,9 @@ export function useCampaignPage() {
         return {
           view: v,
           /** Its status changed since it was shown (until its details are opened). */
-          changed: beforeOf(v) !== v.status,
+          changed: liveView.isChanged(v),
           /** Just brought in by "Show". */
-          fresh: fresh.has(v.id),
+          fresh: liveView.isFresh(v.id),
           /** It no longer matches the status filter (stays until the view is rebuilt). */
           leftFilter: statuses.length > 0 && !statuses.includes(v.status),
         };
@@ -273,18 +192,10 @@ export function useCampaignPage() {
     isLive: live && !list.isRefetchError,
     liveFailed: list.isRefetchError && !!list.data,
     /** Campaigns that arrived (or now match) since the view was built; "Show" brings them in. */
-    newCount,
+    newCount: liveView.newCount,
     showNew: () => {
-      // Keep the unseen changes (rows may move pages now), and mark what arrives.
-      setCarried((prev) => ({
-        ...prev,
-        ...Object.fromEntries(changes.map((c) => [c.view.id, c.from])),
-      }));
-      setFresh(
-        new Set(filtered.filter((v) => !inSnapshot.has(v.id)).map((v) => v.id)),
-      );
+      liveView.showNew();
       setPage(1);
-      rebuild();
     },
     /** "on" (refreshing by itself), "idle" (nothing running / scheduled), "failed" (last refresh failed). */
     liveState: (list.isRefetchError && list.data
@@ -304,9 +215,9 @@ export function useCampaignPage() {
     goToChange: (id: string) => {
       const change = changes.find((c) => c.view.id === id);
       if (!change) return;
-      setFresh(new Set());
+      liveView.clearFresh();
       setPage(change.page);
-      setSeen((prev) => ({ ...prev, [id]: change.view.status }));
+      liveView.markSeen(id, change.view.status);
       setSelectedId(id);
       // After the page has rendered.
       window.requestAnimationFrame(() =>
@@ -320,7 +231,7 @@ export function useCampaignPage() {
     page: currentPage,
     pageSize,
     setPage: (n: number) => {
-      setFresh(new Set());
+      liveView.clearFresh();
       setPage(n);
     },
     counts,
@@ -352,7 +263,7 @@ export function useCampaignPage() {
     selected: views.find((v) => v.id === selectedId) ?? null,
     select: (id: string) => {
       const v = byId.get(id);
-      if (v) setSeen((prev) => ({ ...prev, [id]: v.status }));
+      if (v) liveView.markSeen(id, v.status);
       setSelectedId((cur) => (cur === id ? null : id));
     },
     closeDetails: () => setSelectedId(null),

@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { MessageCircle, MessagesSquare } from "lucide-react";
 import type { ChipTone } from "@/shared/ui/reusablecomponent";
 
-export type ChannelKey = "whatsapp" | "rcs";
+import type { ChannelKey } from "@/shared/api/channels";
+
+export type { ChannelKey };
 
 /**
  * How a channel looks wherever it is shown (with the shared IconBadge / Chip): its icon and colour.

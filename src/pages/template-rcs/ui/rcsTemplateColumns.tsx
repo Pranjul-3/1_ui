@@ -12,6 +12,7 @@ import {
   type TableColumn,
 } from "@/shared/ui/reusablecomponent";
 import { rcsStatusTone, rcsTypeTone } from "@/entities/rcs-template";
+import styles from "./TemplateRcsPage.module.scss";
 
 const typeLabel = (type: string) =>
   RCS_TEMPLATE_TYPE_LABELS[type as keyof typeof RCS_TEMPLATE_TYPE_LABELS] ??
@@ -68,7 +69,7 @@ export const rcsTemplateColumns = (
       })),
     },
     cell: ({ row }) => (
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+      <span className={styles.status}>
         {row.status.map((status) => (
           <Chip
             key={status}

@@ -1,6 +1,9 @@
 // Request / response shapes of the warcs campaign APIs (shared/api/campaigns, file-operations in warcs-ui).
 
-export type CampaignChannelKey = "whatsapp" | "rcs";
+import type { ChannelKey } from "../channels/channels.types";
+
+/** A campaign's channel: the app's channel key. */
+export type CampaignChannelKey = ChannelKey;
 
 /* ---------- variables (template.variables) ---------- */
 

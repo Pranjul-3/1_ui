@@ -67,9 +67,9 @@ export function useTooltip({
   const close = useCallback(() => hide(0), [hide]);
 
   useEffect(() => clearTimer, []);
-  useEffect(() => {
-    if (!enabled) setOpen(false);
-  }, [enabled]);
+  // Disabled (or emptied) while open: it closes, and doesn't pop back up when re-enabled. Adjusted while
+  // rendering (React's pattern for state that follows a prop), not in an effect.
+  if (!enabled && isOpen) setOpen(false);
 
   useClickOutside([anchorRef, tipRef], close, isOpen && isPinned);
 

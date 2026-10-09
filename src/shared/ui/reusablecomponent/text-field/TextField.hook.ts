@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -102,27 +101,17 @@ export function useTextField(props: TextFieldProps) {
   };
 
   /* ---------- action button ---------- */
-  const isMounted = useRef(true);
   // Reset on every mount (dev StrictMode remounts once; see Toggle).
-  useEffect(() => {
-    isMounted.current = true;
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
-
   const runAction = async () => {
     if (!action || actionState === "loading") return;
     setActionState("loading");
     try {
       const result = await action.onClick(value);
-      if (!isMounted.current) return;
       if (result === false)
         throw new Error(action.failMessage ?? TEXT_FIELD_TEXT.actionFailed);
       setActionState(action.showResult === false ? "idle" : "success");
       action.onSuccess?.(value);
     } catch (err) {
-      if (!isMounted.current) return;
       setActionState(action.showResult === false ? "idle" : "fail");
       action.onFail?.(err);
     }

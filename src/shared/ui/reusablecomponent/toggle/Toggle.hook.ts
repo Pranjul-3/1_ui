@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { TOGGLE_TEXT } from "@/shared/config/constants";
 import { TOGGLE_MESSAGE_DURATION } from "./Toggle.config";
 import type { ToggleChangeResult, ToggleProps } from "./Toggle.types";
@@ -17,16 +17,8 @@ export function useToggle({
   const id = useId();
   const [isPending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const isMounted = useRef(true);
   // Set on every mount: dev StrictMode unmounts and remounts once, and a ref left at false
   // would keep the switch "busy" forever after the first click.
-  useEffect(() => {
-    isMounted.current = true;
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
-
   // Auto-hide the rejection message.
   useEffect(() => {
     if (!message) return;
@@ -46,11 +38,11 @@ export function useToggle({
     setPending(true);
     try {
       const result = await onChange(!checked);
-      if (isMounted.current && isRejection(result)) setMessage(result.reason);
+      if (isRejection(result)) setMessage(result.reason);
     } catch {
-      if (isMounted.current) setMessage(TOGGLE_TEXT.failed);
+      setMessage(TOGGLE_TEXT.failed);
     } finally {
-      if (isMounted.current) setPending(false);
+      setPending(false);
     }
   };
 

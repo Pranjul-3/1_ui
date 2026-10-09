@@ -5,7 +5,9 @@ import { campaignStatusKey, type CampaignStatusKey } from "@/entities/campaign";
 
 // Read-only facts about a listed campaign (GET campaigns/{tucId}/All), worked out from the row.
 
-export type ChannelKey = "whatsapp" | "rcs";
+import type { ChannelKey } from "@/entities/channel";
+
+export type { ChannelKey };
 
 export function channelOf(row: CampaignDetail): ChannelKey | null {
   const named = (row.template.channel ?? "").toLowerCase();

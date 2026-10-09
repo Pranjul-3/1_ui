@@ -17,6 +17,8 @@ import {
 import type { CampaignInputMethod } from "@/shared/api/campaign";
 import { needsProcessing } from "@/entities/campaign";
 import { guessRecipientColumn, parseHeaderRow, parseRow } from "../lib/columns";
+import { localId } from "../lib/localId";
+import { useExcludeFiles } from "./useExcludeFiles";
 
 /** warcs Copy Paste: the numbers become this one-column file. */
 export const PASTED_FILE_NAME = "pasted_numbers.csv";
@@ -30,10 +32,6 @@ export const pastedNumbers = (text: string) =>
     .map((n) => n.trim())
     .filter(Boolean);
 
-let localSeq = 0;
-const localId = () =>
-  `file-${Date.now().toString(36)}-${(localSeq++).toString(36)}`;
-
 /** Upload / remove / primary / process: every call updates the draft in Redux, nothing is kept here. */
 export function useCampaignFiles(channelId: number | undefined) {
   const draft = useCampaignDraft();
@@ -46,6 +44,8 @@ export function useCampaignFiles(channelId: number | undefined) {
   // A file that became primary while still uploading (its primary was removed): the server is told once
   // its upload finishes — until then the server has no file to make primary.
   const primaryOnUpload = useRef<string | null>(null);
+  // Exclude files (never processed): their own hook, on the same upload / remove requests.
+  const exclude = useExcludeFiles({ channelId, upload, remove });
 
   /** Uploads files; `then` runs with the new draft file ids once every upload answered. */
   /** `replacing`: a file being swapped for a new copy under the same name (Copy Paste). */
@@ -144,101 +144,6 @@ export function useCampaignFiles(channelId: number | undefined) {
     });
   };
 
-  /* ---------- exclude files: upload (fileType "exclude"), preview, delete; never processed ---------- */
-
-  const addExclude = (picked: File[]) => {
-    if (!campaignId || channelId === undefined) return;
-    const taken = new Set(draft.excludeFiles.map((f) => f.name));
-    picked.forEach((file) => {
-      if (taken.has(file.name))
-        return void toast.error(T.duplicateFile(truncateText(file.name)));
-      taken.add(file.name);
-      const id = localId();
-      dispatch(
-        A.excludeFileAdded({
-          id,
-          name: file.name,
-          size: file.size,
-          type: file.type || "text/csv",
-        }),
-      );
-      upload.mutate(
-        {
-          params: {
-            fileType: "exclude",
-            isPrimary: false,
-            tucId: CURRENT_TUC_ID,
-            campaignId,
-            fileName: file.name,
-            channelId,
-          },
-          file,
-        },
-        {
-          onSuccess: (response) => {
-            const info = response[file.name] ?? Object.values(response)[0];
-            if (!info || info.status !== "success") {
-              dispatch(A.excludeFileFailed(id));
-              return void toast.error(T.uploadError(truncateText(file.name)));
-            }
-            dispatch(
-              A.excludeFileUploaded({
-                id,
-                columns: parseHeaderRow(info.topLines[0]),
-                totalLines: info.totalLines,
-                preview: info.topLines.map(parseRow),
-              }),
-            );
-          },
-          onError: (error) => {
-            dispatch(A.excludeFileFailed(id));
-            toast.error(
-              isApiError(error)
-                ? error.message
-                : T.uploadError(truncateText(file.name)),
-            );
-          },
-        },
-      );
-    });
-  };
-
-  const removeExclude = (id: string) => {
-    const file = draft.excludeFiles.find((f) => f.id === id);
-    if (!file || !campaignId) return;
-    if (file.status === "failed")
-      return void dispatch(A.excludeFileRemoved(id));
-    remove.mutate(
-      {
-        fileType: "exclude",
-        tucId: CURRENT_TUC_ID,
-        campaignId,
-        fileName: file.name,
-      },
-      {
-        onSuccess: () => dispatch(A.excludeFileRemoved(id)),
-        onError: () => toast.error(T.removeFailed),
-      },
-    );
-  };
-
-  /** Turning "Exclude numbers" off deletes every exclude file on the server too (warcs). */
-  const toggleExclude = (on: boolean) => {
-    if (!on && campaignId) {
-      draft.excludeFiles
-        .filter((f) => f.status === "ready")
-        .forEach((f) =>
-          remove.mutate({
-            fileType: "exclude",
-            tucId: CURRENT_TUC_ID,
-            campaignId,
-            fileName: f.name,
-          }),
-        );
-    }
-    dispatch(A.excludeToggled(on));
-  };
-
   /** Removing the primary file makes the next file primary, on the server too (set_primary). */
   const removeFile = (id: string) => {
     const file = draft.files.find((f) => f.id === id);
@@ -300,7 +205,7 @@ export function useCampaignFiles(channelId: number | undefined) {
         );
     }
     // Phonebook has no exclude files: drop them (server too).
-    if (method === "phonebook" && draft.excludeNumbers) toggleExclude(false);
+    if (method === "phonebook" && draft.excludeNumbers) exclude.toggle(false);
     dispatch(A.methodChosen(method));
   };
 
@@ -341,9 +246,9 @@ export function useCampaignFiles(channelId: number | undefined) {
 
   return {
     add: (files: File[]) => add(files),
-    addExclude,
-    removeExclude,
-    toggleExclude,
+    addExclude: exclude.add,
+    removeExclude: exclude.remove,
+    toggleExclude: exclude.toggle,
     addPasted,
     switchMethod,
     remove: removeFile,

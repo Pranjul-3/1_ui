@@ -788,11 +788,3 @@ export const WA_SAMPLE_TEXT = {
     more: "More like this",
   },
 } as const;
-
-/** Dev-console log labels for this API (shared/lib/logger, dev only). */
-export const WA_API_LOG_TEXT = {
-  request: (operation: string) =>
-    `[WhatsApp template] ${operation} request JSON`,
-  response: (operation: string) =>
-    `[WhatsApp template] ${operation} response JSON`,
-} as const;

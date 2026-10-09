@@ -15,7 +15,9 @@ export function securityHeaders(options: { apiBaseUrl: string }): Plugin {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", "https://connect.facebook.net"],
-    // React sets inline `style` attributes (positions, sizes); no inline <style> / <script> is needed otherwise.
+    // 'unsafe-inline' is needed for the emoji picker (emoji-picker-react renders its own <style> tag).
+    // React's `style` props (positions, sizes) don't need it: they are set through the CSSOM, which CSP
+    // allows. To drop it, the server must send a per-request nonce (CSP header) and pass it to the picker.
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "media-src": ["'self'", "blob:", "https:"],

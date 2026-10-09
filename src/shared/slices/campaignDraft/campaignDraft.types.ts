@@ -11,7 +11,8 @@ import type {
  * is read back into exactly this shape (entities/campaign/lib/fromDetail.ts).
  */
 /** "reschedule": edit a scheduled campaign; sending it calls reschedule instead of schedule (warcs). */
-export type CampaignEditorMode = "create" | "edit" | "clone" | "reschedule" | "preview";
+export type CampaignEditorMode =
+  "create" | "edit" | "clone" | "reschedule" | "preview";
 
 export type CampaignFileStatus = "uploading" | "ready" | "failed";
 

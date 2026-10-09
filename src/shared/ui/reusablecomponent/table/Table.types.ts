@@ -182,9 +182,6 @@ export interface TableProps<TData> {
   /** Shown in the toolbar while at least one row is selected. */
   selectionActions?: ReactNode;
 
-  /** Fires with the rows left after client-side search and filters. */
-  onFilteredDataChange?: (rows: TData[]) => void;
-
   serverSidePagination?: ServerSidePagination;
   serverSideSorting?: ServerSideSorting;
   serverSideFiltering?: ServerSideFiltering;

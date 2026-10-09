@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { TABLE_TEXT } from "@/shared/config/constants";
 import {
   DEFAULT_MIN_CHARS_FOR_SUGGESTIONS,
@@ -6,7 +6,6 @@ import {
   DEFAULT_PAGE_SIZE_OPTIONS,
   defaultGetRowId,
 } from "./config/constants";
-import { useLatest } from "@/shared/lib";
 import {
   arrangeColumns,
   buildHeaderGroups,
@@ -57,7 +56,6 @@ export function useTable<TData>(props: TableProps<TData>) {
     selectable = false,
     isRowSelectable,
     onSelectedRowsChange,
-    onFilteredDataChange,
     serverSidePagination,
     serverSideSorting,
     serverSideFiltering,
@@ -130,10 +128,6 @@ export function useTable<TData>(props: TableProps<TData>) {
     onChange: onSelectedRowsChange,
   });
 
-  const onFilteredDataChangeRef = useLatest(onFilteredDataChange);
-  useEffect(() => {
-    if (!serverSideFiltering) onFilteredDataChangeRef.current?.(filteredRows);
-  }, [filteredRows, serverSideFiltering, onFilteredDataChangeRef]);
 
   /* Filter options: fixed ones from config, otherwise derived from the loaded data */
   const filterOptions = useMemo(() => {
