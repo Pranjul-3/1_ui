@@ -16,6 +16,8 @@ import { useCampaignSender } from "./useCampaignSender";
 import { useCampaignSession } from "./useCampaignSession";
 import { useCampaignSubmit } from "./useCampaignSubmit";
 import { useEditorSections } from "./useEditorSections";
+import { useUnsavedCampaign } from "./useUnsavedCampaign";
+import { useLeaveGuard } from "@/shared/lib";
 
 export type { NameStatus } from "./useCampaignName";
 
@@ -52,11 +54,23 @@ export function useCampaignEditor(
   const sections = useEditorSections(readOnly);
   const nameLocked = target.mode !== "create";
   const name = useCampaignName(nameLocked);
+  // Leaving with unsaved changes (Back, sidebar, breadcrumb, browser back) asks first. A refresh is
+  // fine: the draft survives it, so there is no browser prompt.
+  const unsaved = useUnsavedCampaign(
+    !session.isLoading && (target.mode !== "create" || draft.title !== ""),
+  );
+  const leaveGuard = useLeaveGuard(unsaved && !readOnly, {
+    warnOnUnload: false,
+  });
   const submit = useCampaignSubmit({
     mode: target.mode,
     channelId: sender.channelId,
     setSectionOpen: sections.setSectionOpen,
-    onDone,
+    // Saved / launched: the way back to the list is not asked about.
+    onDone: () => {
+      leaveGuard.allowLeave();
+      onDone();
+    },
   });
   const hasSender = sender.channelId !== undefined;
 
@@ -75,6 +89,10 @@ export function useCampaignEditor(
     channelLocked: !canChangeChannel(target.mode, draft.sourceStatus),
     readOnly,
     channelOptions,
+    /** A navigation is waiting: "Discard changes?" (stay / leave). */
+    leaveBlocked: leaveGuard.blocked,
+    stayOnPage: leaveGuard.stay,
+    leavePage: leaveGuard.leave,
     /** Until the title is checked every section stays closed and locked (warcs). */
     sectionsLocked: !name.titleConfirmed,
     canSaveDraft: isTitleConfirmed(draft) && hasSender,

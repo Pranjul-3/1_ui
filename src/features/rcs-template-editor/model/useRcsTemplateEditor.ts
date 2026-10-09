@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { useNavigate } from "react-router";
+import { useLeaveGuard } from "@/shared/lib";
 import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { ROUTE_PATHS } from "@/shared/config/navigation";
 import { CURRENT_TUC_ID } from "@/shared/config/session";
@@ -15,11 +16,21 @@ import {
   type RcsTemplateType,
   type SubmissionInput,
 } from "@/shared/api/rcs-template";
-import { TEMPLATE_NAME_ALLOWED_INPUT, draftFromDetail, draftMultimedia, validateTemplate } from "@/entities/rcs-template";
+import {
+  TEMPLATE_NAME_ALLOWED_INPUT,
+  draftFromDetail,
+  draftMultimedia,
+  validateTemplate,
+} from "@/entities/rcs-template";
 import { useToast } from "@/shared/slices";
 import { firstErrorLocation } from "../lib/errorLocation";
 import { findSelectionForBot, useRcsSender } from "@/features/rcs-sender";
-import { readSuggestions, withDefaultDomain, writeSuggestions, type SuggestionScope } from "../lib/templateData";
+import {
+  readSuggestions,
+  withDefaultDomain,
+  writeSuggestions,
+  type SuggestionScope,
+} from "../lib/templateData";
 import { useDomainOptions } from "@/shared/api/domain-options";
 import { editorReducer, initialEditorState } from "./editorReducer";
 import { useMediaPicker } from "./useMediaPicker";
@@ -34,7 +45,10 @@ export function useRcsTemplateEditor(templateId?: number) {
   const { draft } = state;
   // The draft as everything reads it: tracking buttons get the first domain once the domains load.
   const domains = useDomainOptions(CURRENT_TUC_ID);
-  const data = useMemo(() => withDefaultDomain(draft.data, domains.data?.[0]), [draft.data, domains.data]);
+  const data = useMemo(
+    () => withDefaultDomain(draft.data, domains.data?.[0]),
+    [draft.data, domains.data],
+  );
   const media = useMediaPicker(data, dispatch);
   const createMutation = useCreateRcsTemplate();
   const updateMutation = useUpdateRcsTemplate();
@@ -44,17 +58,32 @@ export function useRcsTemplateEditor(templateId?: number) {
   const { setSelection } = sender;
   // Only a finished fetch is used: the cache may still hold the copy from before the last save.
   useEffect(() => {
-    if (!isEdit || loaded || !detail.data || detail.isFetching || !sender.business) return;
+    if (
+      !isEdit ||
+      loaded ||
+      !detail.data ||
+      detail.isFetching ||
+      !sender.business
+    )
+      return;
     setLoaded(true);
     dispatch({ type: "init", draft: draftFromDetail(detail.data) });
     const selection = findSelectionForBot(sender.business, detail.data.bot_id);
     if (selection) setSelection(selection);
-  }, [isEdit, loaded, detail.data, detail.isFetching, sender.business, setSelection]);
+  }, [
+    isEdit,
+    loaded,
+    detail.data,
+    detail.isFetching,
+    sender.business,
+    setSelection,
+  ]);
 
   /* ---------- validation: live once the user has tried to submit ---------- */
   const [showErrors, setShowErrors] = useState(false);
   const senderProfile = sender.profileName;
-  const messageTypeId = sender.messageTypeId !== null ? String(sender.messageTypeId) : null;
+  const messageTypeId =
+    sender.messageTypeId !== null ? String(sender.messageTypeId) : null;
   const providerKey = sender.providerKey;
   const allErrors = useMemo(
     () => validateTemplate(data, { senderProfile, messageTypeId, providerKey }),
@@ -75,7 +104,9 @@ export function useRcsTemplateEditor(templateId?: number) {
       // Carousel: open that card so its fields are on screen, then scroll to the field.
       if (first.card) setActiveCard(first.card - 1);
       window.requestAnimationFrame(() =>
-        document.querySelector(`[data-field="${CSS.escape(first.key)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        document
+          .querySelector(`[data-field="${CSS.escape(first.key)}"]`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
       );
       // One place at a time: section (and card) of the first problem only.
       toast.error(T.fixErrorsAt(T.errorSections[first.section], first.card));
@@ -90,7 +121,9 @@ export function useRcsTemplateEditor(templateId?: number) {
       base: {
         template_name: data.name,
         template_type: data.type,
-        template_id: isEdit ? detail.data?.onextel_template_id ?? "" : `template-${Date.now()}`,
+        template_id: isEdit
+          ? (detail.data?.onextel_template_id ?? "")
+          : `template-${Date.now()}`,
         update_by: "",
         tuc_id: String(CURRENT_TUC_ID),
         bot_id: sender.botId,
@@ -100,11 +133,18 @@ export function useRcsTemplateEditor(templateId?: number) {
       multimedia: draftMultimedia(draft),
     };
     try {
-      if (isEdit) await updateMutation.mutateAsync({ body: buildUpdateSubmission(String(templateId), input) });
-      else await createMutation.mutateAsync({ body: buildCreateSubmission(input) });
+      if (isEdit)
+        await updateMutation.mutateAsync({
+          body: buildUpdateSubmission(String(templateId), input),
+        });
+      else
+        await createMutation.mutateAsync({
+          body: buildCreateSubmission(input),
+        });
       // The list then shows templates of the sender this one was saved with.
       sender.remember();
       toast.success(isEdit ? T.updated : T.created);
+      leaveGuard.allowLeave(); // saved: nothing to discard
       navigate(ROUTE_PATHS.templateRcs);
     } catch (error) {
       toast.error(isApiError(error) ? error.message : T.submitFailed);
@@ -112,9 +152,11 @@ export function useRcsTemplateEditor(templateId?: number) {
   };
 
   /* ---------- discard ---------- */
-  const [discardOpen, setDiscardOpen] = useState(false);
+  // Leaving with unsaved changes — Cancel, sidebar, breadcrumb, browser back — asks first (the guard
+  // holds the navigation); reload / closing the tab gets the browser's own prompt.
+  const leaveGuard = useLeaveGuard(state.dirty);
   const leave = () => navigate(ROUTE_PATHS.templateRcs);
-  const cancel = () => (state.dirty ? setDiscardOpen(true) : leave());
+  const cancel = leave;
 
   return {
     isEdit,
@@ -122,27 +164,40 @@ export function useRcsTemplateEditor(templateId?: number) {
     setActiveCard,
     // The edit form also needs the sender profiles: if they fail, say so instead of loading forever.
     isLoading: isEdit && !loaded && !detail.isError && !sender.isError,
-    loadError: detail.isError ? detail.error.message : isEdit && !loaded && sender.isError ? T.senderLoadFailed : null,
+    loadError: detail.isError
+      ? detail.error.message
+      : isEdit && !loaded && sender.isError
+        ? T.senderLoadFailed
+        : null,
     sender,
     data: data,
     errors,
     media,
-    noProvider: !!sender.messageTypeId && !sender.providerKey && !sender.isLoading,
+    noProvider:
+      !!sender.messageTypeId && !sender.providerKey && !sender.isLoading,
     setName: (name: string) => {
-      if (!isEdit && TEMPLATE_NAME_ALLOWED_INPUT.test(name)) dispatch({ type: "setName", name });
+      if (!isEdit && TEMPLATE_NAME_ALLOWED_INPUT.test(name))
+        dispatch({ type: "setName", name });
     },
-    setTemplateType: (templateType: RcsTemplateType) => dispatch({ type: "setTemplateType", templateType }),
-    update: (update: (data: RcsRichTemplateData) => RcsRichTemplateData) => dispatch({ type: "update", update }),
+    setTemplateType: (templateType: RcsTemplateType) =>
+      dispatch({ type: "setTemplateType", templateType }),
+    update: (update: (data: RcsRichTemplateData) => RcsRichTemplateData) =>
+      dispatch({ type: "update", update }),
     suggestions: (scope: SuggestionScope) => readSuggestions(data, scope),
-    setSuggestions: (scope: SuggestionScope, list: RcsSuggestion[]) => dispatch({ type: "update", update: (d) => writeSuggestions(d, scope, list) }),
+    setSuggestions: (scope: SuggestionScope, list: RcsSuggestion[]) =>
+      dispatch({
+        type: "update",
+        update: (d) => writeSuggestions(d, scope, list),
+      }),
     isSubmitting: createMutation.isPending || updateMutation.isPending,
     requestSubmit,
     confirmOpen,
     closeConfirm: () => setConfirmOpen(false),
     submit,
     cancel,
-    discardOpen,
-    closeDiscard: () => setDiscardOpen(false),
+    discardOpen: leaveGuard.blocked,
+    closeDiscard: leaveGuard.stay,
+    confirmDiscard: leaveGuard.leave,
     leave,
   };
 }

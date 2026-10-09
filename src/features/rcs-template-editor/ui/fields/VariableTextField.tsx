@@ -1,7 +1,19 @@
 import { Braces } from "lucide-react";
 import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, EmojiButton, FieldFooter, TextField } from "@/shared/ui/reusablecomponent";
-import { RCS_LIMITS, RCS_VARIABLE_TOKEN, countVariables, effectiveLength, insertText, insertVariable } from "@/entities/rcs-template";
+import {
+  Button,
+  EmojiButton,
+  FieldFooter,
+  TextField,
+} from "@/shared/ui/reusablecomponent";
+import {
+  RCS_LIMITS,
+  RCS_VARIABLE_TOKEN,
+  countVariables,
+  effectiveLength,
+  insertText,
+  insertVariable,
+} from "@/entities/rcs-template";
 import styles from "../RcsTemplateEditor.module.scss";
 
 export interface VariableTextFieldProps {
@@ -17,10 +29,23 @@ export interface VariableTextFieldProps {
 }
 
 /** Text with `[variables]`: each variable counts as 10 characters (warcs bracket counting). */
-export function VariableTextField({ fieldKey, label, value, onChange, limit, multiline, required, error }: VariableTextFieldProps) {
+export function VariableTextField({
+  fieldKey,
+  label,
+  value,
+  onChange,
+  limit,
+  multiline,
+  required,
+  error,
+}: VariableTextFieldProps) {
   const cursor = () => {
-    const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${CSS.escape(fieldKey)}"] input, [data-field="${CSS.escape(fieldKey)}"] textarea`);
-    return el && el.selectionStart !== null && el.selectionEnd !== null ? { start: el.selectionStart, end: el.selectionEnd } : null;
+    const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+      `[data-field="${CSS.escape(fieldKey)}"] input, [data-field="${CSS.escape(fieldKey)}"] textarea`,
+    );
+    return el && el.selectionStart !== null && el.selectionEnd !== null
+      ? { start: el.selectionStart, end: el.selectionEnd }
+      : null;
   };
   const addVariable = () => {
     const next = insertVariable(value, RCS_VARIABLE_TOKEN, cursor(), limit);
@@ -43,7 +68,11 @@ export function VariableTextField({ fieldKey, label, value, onChange, limit, mul
 
   return (
     <div data-field={fieldKey} className={styles.variableField}>
-      {multiline ? <TextField {...shared} isTextbox rows={4} autoResize /> : <TextField {...shared} />}
+      {multiline ? (
+        <TextField {...shared} isTextbox rows={4} autoResize />
+      ) : (
+        <TextField {...shared} />
+      )}
       <FieldFooter count={effectiveLength(value)} max={limit}>
         <Button
           variant="outline"
@@ -56,7 +85,11 @@ export function VariableTextField({ fieldKey, label, value, onChange, limit, mul
           {T.addVariable}
         </Button>
         <span className={styles.toolSeparator} aria-hidden />
-        <EmojiButton onSelect={addEmoji} disabled={effectiveLength(value) >= limit} disabledReason={T.limitReached} />
+        <EmojiButton
+          onSelect={addEmoji}
+          disabled={effectiveLength(value) >= limit}
+          disabledReason={T.limitReached}
+        />
       </FieldFooter>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { truncateText } from "@/shared/ui/reusablecomponent";
 import { CAMPAIGN_EDITOR_TEXT as T } from "@/shared/config/constants";
 import { isApiError } from "@/shared/api/core";
@@ -42,6 +43,9 @@ export function useCampaignFiles(channelId: number | undefined) {
   const remove = useRemoveCampaignFile();
   const setPrimary = useSetPrimaryCampaignFile();
   const campaignId = draft.campaignId;
+  // A file that became primary while still uploading (its primary was removed): the server is told once
+  // its upload finishes — until then the server has no file to make primary.
+  const primaryOnUpload = useRef<string | null>(null);
 
   /** Uploads files; `then` runs with the new draft file ids once every upload answered. */
   /** `replacing`: a file being swapped for a new copy under the same name (Copy Paste). */
@@ -113,6 +117,17 @@ export function useCampaignFiles(channelId: number | undefined) {
                 recipientColumn: guessRecipientColumn(columns),
               }),
             );
+            if (primaryOnUpload.current === id) {
+              primaryOnUpload.current = null;
+              setPrimary.mutate(
+                {
+                  tucId: CURRENT_TUC_ID,
+                  campaignId,
+                  fileName: file.name,
+                },
+                { onError: () => toast.error(T.primaryFailed) },
+              );
+            }
             settle();
           },
           onError: (error) => {
@@ -238,6 +253,9 @@ export function useCampaignFiles(channelId: number | undefined) {
           { tucId: CURRENT_TUC_ID, campaignId, fileName: nextPrimary.name },
           { onError: () => toast.error(T.primaryFailed) },
         );
+      // Still uploading: make it primary on the server as soon as the upload finishes.
+      else if (nextPrimary?.status === "uploading")
+        primaryOnUpload.current = nextPrimary.id;
     };
     // A failed upload never reached the server.
     if (file.status === "failed") return done();

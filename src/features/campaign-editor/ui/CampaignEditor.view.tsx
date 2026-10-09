@@ -141,6 +141,14 @@ export function CampaignEditor({ target, onClose }: CampaignEditorProps) {
         }
         confirmLabel={scheduled ? T.scheduleAction : T.confirmLaunch}
       />
+
+      {/* Leaving with unsaved changes (Back, sidebar, breadcrumb, browser back): asks first. */}
+      <ConfirmationModal
+        variant="discard"
+        isOpen={e.leaveBlocked}
+        onClose={e.stayOnPage}
+        onConfirm={e.leavePage}
+      />
     </div>
   );
 }

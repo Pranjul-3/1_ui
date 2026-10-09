@@ -22,11 +22,18 @@ export interface CardFieldsProps {
 }
 
 /** Media + thumbnail + title + description of one card (suggestions have their own section). */
-export function CardFields({ editor, card, index, mediaErrorKey = cardMediaErrorKey(index + 1) }: CardFieldsProps) {
+export function CardFields({
+  editor,
+  card,
+  index,
+  mediaErrorKey = cardMediaErrorKey(index + 1),
+}: CardFieldsProps) {
   const { errors, media, update } = editor;
   const mediaSlot: MediaSlot = { kind: "cardMedia", card: index };
   const thumbSlot: MediaSlot = { kind: "cardThumbnail", card: index };
-  const isVideo = !!(card.fileName || card.mediaUrl) && mediaKindOfName(card.fileName || card.mediaUrl || "") === "video";
+  const isVideo =
+    !!(card.fileName || card.mediaUrl) &&
+    mediaKindOfName(card.fileName || card.mediaUrl || "") === "video";
   const scope = cardScope(index);
   const key = (field: string) => `${scope}.${field}`;
   const setField = (field: "cardTitle" | "cardDescription", value: string) =>
@@ -34,7 +41,12 @@ export function CardFields({ editor, card, index, mediaErrorKey = cardMediaError
       data.type === "rich_card"
         ? { ...data, standAlone: { ...data.standAlone, [field]: value } }
         : data.type === "carousel"
-          ? { ...data, carouselList: data.carouselList.map((c, i) => (i === index ? { ...c, [field]: value } : c)) }
+          ? {
+              ...data,
+              carouselList: data.carouselList.map((c, i) =>
+                i === index ? { ...c, [field]: value } : c,
+              ),
+            }
           : data,
     );
 
@@ -68,7 +80,13 @@ export function CardFields({ editor, card, index, mediaErrorKey = cardMediaError
           onRemove={() => media.clear(thumbSlot)}
         />
       )}
-      <VariableTextField fieldKey={key("cardTitle")} label={T.cardTitle} value={card.cardTitle} onChange={(v) => setField("cardTitle", v)} limit={RCS_LIMITS.cardTitle} />
+      <VariableTextField
+        fieldKey={key("cardTitle")}
+        label={T.cardTitle}
+        value={card.cardTitle}
+        onChange={(v) => setField("cardTitle", v)}
+        limit={RCS_LIMITS.cardTitle}
+      />
       <VariableTextField
         fieldKey={key("cardDescription")}
         label={T.cardDescription}

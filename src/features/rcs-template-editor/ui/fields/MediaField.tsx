@@ -1,7 +1,11 @@
 import { FileText, Loader2, Music, RefreshCw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { RCS_EDITOR_TEXT as T } from "@/shared/config/constants";
-import { Button, FileUpload, SegmentedControl } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  FileUpload,
+  SegmentedControl,
+} from "@/shared/ui/reusablecomponent";
 import { mediaKindOfName } from "@/entities/rcs-template";
 import styles from "../RcsTemplateEditor.module.scss";
 import { MediaUrlInput } from "./MediaUrlInput";
@@ -27,7 +31,21 @@ export interface MediaFieldProps {
 }
 
 /** One media slot: drop zone when empty; preview with Replace / Remove when filled. */
-export function MediaField({ fieldKey, label, helperText, accept, fileName, url, error, busy, required, onPick, onRemove, onPickUrl, onVariableUrl }: MediaFieldProps) {
+export function MediaField({
+  fieldKey,
+  label,
+  helperText,
+  accept,
+  fileName,
+  url,
+  error,
+  busy,
+  required,
+  onPick,
+  onRemove,
+  onPickUrl,
+  onVariableUrl,
+}: MediaFieldProps) {
   const replaceInput = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<MediaSource>("upload");
   const hasSources = !!onPickUrl && !!onVariableUrl;
@@ -41,12 +59,20 @@ export function MediaField({ fieldKey, label, helperText, accept, fileName, url,
         <div className={styles.mediaSourceBar}>
           <span className={styles.fieldLabel}>
             {label}
-            {required && <span className={styles.required} aria-hidden> *</span>}
+            {required && (
+              <span className={styles.required} aria-hidden>
+                {" "}
+                *
+              </span>
+            )}
           </span>
           <SegmentedControl
             ariaLabel={T.mediaSource.label}
             size="sm"
-            options={SOURCES.map((value) => ({ value, label: T.mediaSource.options[value] }))}
+            options={SOURCES.map((value) => ({
+              value,
+              label: T.mediaSource.options[value],
+            }))}
             value={source}
             onChange={setSource}
           />
@@ -54,7 +80,14 @@ export function MediaField({ fieldKey, label, helperText, accept, fileName, url,
       )}
       {!hasMedia && hasSources && source !== "upload" ? (
         <>
-          <MediaUrlInput key={source} variant={source} busy={busy} onSubmit={(value) => (source === "url" ? onPickUrl?.(value) : onVariableUrl?.(value))} />
+          <MediaUrlInput
+            key={source}
+            variant={source}
+            busy={busy}
+            onSubmit={(value) =>
+              source === "url" ? onPickUrl?.(value) : onVariableUrl?.(value)
+            }
+          />
           {error && (
             <p className={styles.fieldError} role="alert">
               {error}
@@ -76,7 +109,12 @@ export function MediaField({ fieldKey, label, helperText, accept, fileName, url,
         <>
           <span className={styles.fieldLabel}>
             {label}
-            {required && <span className={styles.required} aria-hidden> *</span>}
+            {required && (
+              <span className={styles.required} aria-hidden>
+                {" "}
+                *
+              </span>
+            )}
           </span>
           <div className={styles.mediaCard}>
             <span className={styles.mediaThumb}>
@@ -93,10 +131,20 @@ export function MediaField({ fieldKey, label, helperText, accept, fileName, url,
             <span className={styles.mediaName} title={displayName}>
               {displayName}
             </span>
-            <Button variant="outline" size="xs" icon={<RefreshCw size={12} />} onClick={() => replaceInput.current?.click()}>
+            <Button
+              variant="outline"
+              size="xs"
+              icon={<RefreshCw size={12} />}
+              onClick={() => replaceInput.current?.click()}
+            >
               {T.replace}
             </Button>
-            <Button variant="outline" size="xs" icon={<Trash2 size={12} />} onClick={onRemove}>
+            <Button
+              variant="outline"
+              size="xs"
+              icon={<Trash2 size={12} />}
+              onClick={onRemove}
+            >
               {T.remove}
             </Button>
             <input
@@ -121,7 +169,8 @@ export function MediaField({ fieldKey, label, helperText, accept, fileName, url,
       )}
       {busy && (
         <p className={styles.fieldHint}>
-          <Loader2 size={12} className={styles.spin} aria-hidden /> {T.generatingThumbnail}
+          <Loader2 size={12} className={styles.spin} aria-hidden />{" "}
+          {T.generatingThumbnail}
         </p>
       )}
     </div>

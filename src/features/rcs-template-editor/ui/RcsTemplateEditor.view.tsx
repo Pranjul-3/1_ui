@@ -1,7 +1,19 @@
 import { AlertCircle, ArrowLeft } from "lucide-react";
-import { BUTTON_TEXT, RCS_EDITOR_TEXT as T, RCS_PREVIEW_TEXT, RCS_TEMPLATE_TYPE_LABELS } from "@/shared/config/constants";
+import {
+  BUTTON_TEXT,
+  RCS_EDITOR_TEXT as T,
+  RCS_PREVIEW_TEXT,
+  RCS_TEMPLATE_TYPE_LABELS,
+} from "@/shared/config/constants";
 import type { RcsTemplateType } from "@/shared/api/rcs-template";
-import { Button, ConfirmationModal, Dropdown, TextField, TitleBar, type DropdownOption } from "@/shared/ui/reusablecomponent";
+import {
+  Button,
+  ConfirmationModal,
+  Dropdown,
+  TextField,
+  TitleBar,
+  type DropdownOption,
+} from "@/shared/ui/reusablecomponent";
 import { RCS_LIMITS } from "@/entities/rcs-template";
 import { RcsSenderSelect } from "@/features/rcs-sender";
 import { RcsPreview } from "@/widgets/rcs-preview";
@@ -12,7 +24,9 @@ import { CropperModal } from "./CropperModal";
 import { SuggestionsSection } from "./SuggestionsSection";
 import styles from "./RcsTemplateEditor.module.scss";
 
-const TYPE_OPTIONS: DropdownOption[] = (Object.keys(RCS_TEMPLATE_TYPE_LABELS) as RcsTemplateType[]).map((value) => ({
+const TYPE_OPTIONS: DropdownOption[] = (
+  Object.keys(RCS_TEMPLATE_TYPE_LABELS) as RcsTemplateType[]
+).map((value) => ({
   value,
   label: RCS_TEMPLATE_TYPE_LABELS[value],
 }));
@@ -39,7 +53,13 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
       <TitleBar
         title={e.isEdit ? T.editTitle : T.createTitle}
         leading={
-          <Button variant="ghost" size="sm" icon={<ArrowLeft size={16} />} aria-label={T.back} onClick={e.cancel} />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<ArrowLeft size={16} />}
+            aria-label={T.back}
+            onClick={e.cancel}
+          />
         }
       />
 
@@ -55,10 +75,15 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
                   sender={e.sender}
                   required
                   disabled={e.isEdit}
-                  errors={{ senderProfile: e.errors.senderProfile, messageType: e.errors.messageType ?? e.errors.provider }}
+                  errors={{
+                    senderProfile: e.errors.senderProfile,
+                    messageType: e.errors.messageType ?? e.errors.provider,
+                  }}
                 />
               </div>
-              {e.noProvider && <p className={styles.warningHint}>{T.noProviderForSelection}</p>}
+              {e.noProvider && (
+                <p className={styles.warningHint}>{T.noProviderForSelection}</p>
+              )}
             </section>
 
             <section className={styles.section}>
@@ -80,7 +105,9 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
                 label={T.templateType}
                 options={TYPE_OPTIONS}
                 value={e.data.type}
-                onChange={(type) => type && e.setTemplateType(type as RcsTemplateType)}
+                onChange={(type) =>
+                  type && e.setTemplateType(type as RcsTemplateType)
+                }
                 clearable={false}
                 required
                 disabled={e.isEdit}
@@ -104,7 +131,10 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
             </section>
           </div>
 
-          <aside className={styles.previewColumn} aria-label={T.sections.preview}>
+          <aside
+            className={styles.previewColumn}
+            aria-label={T.sections.preview}
+          >
             <RcsPreview
               title={T.sections.preview}
               data={e.data}
@@ -119,10 +149,20 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
 
       <footer className={styles.actions}>
         <div className={styles.actionButtons}>
-          <Button variant="outline" onClick={e.cancel} disabled={e.isSubmitting} disabledReason={BUTTON_TEXT.busy}>
+          <Button
+            variant="outline"
+            onClick={e.cancel}
+            disabled={e.isSubmitting}
+            disabledReason={BUTTON_TEXT.busy}
+          >
             {T.cancel}
           </Button>
-          <Button onClick={e.requestSubmit} loading={e.isSubmitting} disabled={e.isLoading} disabledReason={BUTTON_TEXT.loading}>
+          <Button
+            onClick={e.requestSubmit}
+            loading={e.isSubmitting}
+            disabled={e.isLoading}
+            disabledReason={BUTTON_TEXT.loading}
+          >
             {e.isEdit ? T.update : T.submit}
           </Button>
         </div>
@@ -136,8 +176,17 @@ export function RcsTemplateEditor({ templateId }: RcsTemplateEditorProps) {
         message={e.isEdit ? T.confirmEditMessage : T.confirmSubmitMessage}
         confirmLabel={e.isEdit ? T.update : T.submit}
       />
-      <ConfirmationModal variant="discard" isOpen={e.discardOpen} onClose={e.closeDiscard} onConfirm={e.leave} />
-      <CropperModal request={e.media.crop} onCrop={e.media.completeCrop} onCancel={e.media.cancelCrop} />
+      <ConfirmationModal
+        variant="discard"
+        isOpen={e.discardOpen}
+        onClose={e.closeDiscard}
+        onConfirm={e.confirmDiscard}
+      />
+      <CropperModal
+        request={e.media.crop}
+        onCrop={e.media.completeCrop}
+        onCancel={e.media.cancelCrop}
+      />
     </div>
   );
 }

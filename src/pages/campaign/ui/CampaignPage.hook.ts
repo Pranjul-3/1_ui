@@ -16,6 +16,7 @@ import {
   campaignReschedulePath,
 } from "@/shared/config/navigation";
 import { CURRENT_TUC_ID, getUpdateBy } from "@/shared/config/session";
+import { isApiError } from "@/shared/api/core";
 import { useToast } from "@/shared/slices";
 import {
   CAMPAIGN_STATUS_ORDER,
@@ -379,37 +380,41 @@ export function useCampaignPage() {
         : T.actionUnavailable(T.statuses[now.status]);
     })(),
     closePending: () => setPending(null),
-    confirmPending: () => {
+    // Async: the dialog keeps a loading Confirm (and can't be clicked twice) until the server answers.
+    confirmPending: async () => {
       if (!pending) return;
       const { action, row } = pending;
-      statusAction.mutate(
-        {
+      try {
+        await statusAction.mutateAsync({
           action,
           tucId: CURRENT_TUC_ID,
           campaignId: row.campaign_id,
           updateBy: getUpdateBy(),
-        },
-        {
-          onSuccess: () => toast.success(T.done[action]),
-          onError: (e) => toast.error(e.message || T.actionFailed),
-          onSettled: () => setPending(null),
-        },
-      );
+        });
+        toast.success(T.done[action]);
+      } catch (e) {
+        toast.error((isApiError(e) && e.message) || T.actionFailed);
+      } finally {
+        setPending(null);
+      }
     },
     isActing: statusAction.isPending,
 
     toDelete,
     closeDelete: () => setToDelete(null),
-    confirmDelete: () => {
+    confirmDelete: async () => {
       if (!toDelete) return;
-      remove.mutate(
-        { campaign_id: toDelete.campaign_id, update_by: getUpdateBy() },
-        {
-          onSuccess: () => toast.success(T.deleted),
-          onError: () => toast.error(T.deleteFailed),
-          onSettled: () => setToDelete(null),
-        },
-      );
+      try {
+        await remove.mutateAsync({
+          campaign_id: toDelete.campaign_id,
+          update_by: getUpdateBy(),
+        });
+        toast.success(T.deleted);
+      } catch {
+        toast.error(T.deleteFailed);
+      } finally {
+        setToDelete(null);
+      }
     },
     isDeleting: remove.isPending,
   };
