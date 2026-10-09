@@ -32,6 +32,7 @@ import {
   PHONEBOOK_GROUPS_ENDPOINT,
 } from "./campaign.api";
 import type {
+  CampaignDetail,
   CampaignActionParams,
   CampaignCloneParams,
   CampaignDeleteRequest,
@@ -52,8 +53,22 @@ import type {
 
 export const CAMPAIGN_STATUS_ALL = "All";
 
-export const useCampaignList = (tucId: number) =>
-  useApiQuery(CAMPAIGN_LIST_ENDPOINT, { tucId, status: CAMPAIGN_STATUS_ALL });
+/** `refreshEvery`: re-fetch every n ms while it returns a number for the current list (false = stop). */
+export const useCampaignList = (
+  tucId: number,
+  options: {
+    refreshEvery?: (rows: CampaignDetail[] | undefined) => number | false;
+  } = {},
+) =>
+  useApiQuery(
+    CAMPAIGN_LIST_ENDPOINT,
+    { tucId, status: CAMPAIGN_STATUS_ALL },
+    {
+      refetchInterval: options.refreshEvery
+        ? (query) => options.refreshEvery?.(query.state.data) ?? false
+        : undefined,
+    },
+  );
 
 export const useCampaignDetail = (id: string | null) =>
   useApiQuery(CAMPAIGN_BY_ID_ENDPOINT, id ? { id } : skipToken, {
@@ -154,9 +169,12 @@ export function useCampaignStatusAction() {
   >({
     mutationFn: ({ action, updateBy, ...params }) =>
       action === "stop"
-        ? callEndpoint(CAMPAIGN_STOP_ENDPOINT, { params: { ...params, updateBy } })
+        ? callEndpoint(CAMPAIGN_STOP_ENDPOINT, {
+            params: { ...params, updateBy },
+          })
         : callEndpoint(STATUS_ACTION_ENDPOINTS[action], { params }),
-    onSuccess: refresh,
+    // Also after a refusal (e.g. "already completed"): the list then shows the status the server has.
+    onSettled: refresh,
   });
 }
 
@@ -164,7 +182,8 @@ export function useCampaignStatusAction() {
 export function useRescheduleCampaign() {
   const refresh = useRefreshList();
   return useMutation<CampaignMessageResponse, ApiError, CampaignActionParams>({
-    mutationFn: (params) => callEndpoint(CAMPAIGN_RESCHEDULE_ENDPOINT, { params }),
+    mutationFn: (params) =>
+      callEndpoint(CAMPAIGN_RESCHEDULE_ENDPOINT, { params }),
     onSuccess: refresh,
   });
 }

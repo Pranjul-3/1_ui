@@ -1,0 +1,115 @@
+@use "@/shared/styles/tokens" as t;
+
+// "2 status changes · View ›"
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 4px 0 9px;
+  border: 1px solid t.$brand-border;
+  border-radius: 999px;
+  background: t.$brand-soft;
+  color: t.$brand;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: badge-pop 0.35s ease-out;
+  transition: background t.$transition;
+
+  &:hover {
+    background: t.$brand-tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(t.$brand, 0.4);
+    outline-offset: 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 6px 1px 8px;
+  border-radius: 999px;
+  background: t.$brand;
+  color: t.$white;
+}
+
+@keyframes badge-pop {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+// The list in the popover: title + detail, Go on the right.
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+
+  & + & {
+    border-top: 1px solid t.$gray-100;
+  }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  color: t.$gray-800;
+}
+
+.detail {
+  font-size: 12px;
+  color: t.$gray-500;
+}
+
+.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: t.$brand;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background t.$transition;
+
+  &:hover {
+    background: t.$brand-soft;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(t.$brand, 0.4);
+  }
+}

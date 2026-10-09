@@ -11,7 +11,11 @@ export const delay = (ms: number, signal?: AbortSignal) =>
   });
 
 /** Throw from a mock to simulate a server error with the same shape the real backend returns. */
-export function mockError(status: number, message: string, details: Record<string, unknown> = {}): never {
+export function mockError(
+  status: number,
+  message: string,
+  details: Record<string, unknown> = {},
+): never {
   throw new ApiError(status, message, { message, ...details });
 }
 
@@ -33,11 +37,15 @@ export function findMock<TResponse, TBody, TParams>(
   endpoint: Endpoint<TResponse, TBody, TParams>,
 ): MockResolver<TResponse, TBody, TParams> | undefined {
   if (!API_CONFIG.useMocks) return undefined;
-  return registry.get(endpoint.key) as unknown as MockResolver<TResponse, TBody, TParams> | undefined;
+  return registry.get(endpoint.key) as unknown as
+    MockResolver<TResponse, TBody, TParams> | undefined;
 }
 
 /** Runs a mock with latency, returning a copy so callers can't mutate the mock data. */
-export async function runMock<T>(resolve: () => T | Promise<T>, signal?: AbortSignal): Promise<T> {
+export async function runMock<T>(
+  resolve: () => T | Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
   await delay(API_CONFIG.mockDelayMs, signal);
   return structuredClone(await resolve());
 }

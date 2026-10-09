@@ -48,15 +48,19 @@ export const MOCK_API_TEXT = {
   seedCardReply: "Shop now",
   seedMediaName: "order_shipped_card",
   seedMediaTitle: "Hi [name], your order is on its way",
-  seedMediaDescription: "Order [order_id] has shipped and will arrive by [eta].",
+  seedMediaDescription:
+    "Order [order_id] has shipped and will arrive by [eta].",
   seedMediaTrack: "Track order",
   seedMediaUrl: "https://track.example.com/[order_id]",
   seedMediaBanner: "[banner_url]",
   seedRejectedName: "loan_offer_blast",
-  seedRejectedText: "Get an instant loan approved in 5 minutes! No documents needed. Click now.",
-  seedRejectedReason: "Template content violates the promotional messaging policy.",
+  seedRejectedText:
+    "Get an instant loan approved in 5 minutes! No documents needed. Click now.",
+  seedRejectedReason:
+    "Template content violates the promotional messaging policy.",
   seedRejectedLongName: "kyc_update_reminder",
-  seedRejectedLongText: "Dear customer, update your KYC today to keep your account active.",
+  seedRejectedLongText:
+    "Dear customer, update your KYC today to keep your account active.",
   seedRejectedLongReason:
     "The template was rejected by the operator.\n\n1. Variables must not be placed at the start or end of the message.\n2. The message mentions account suspension, which needs a registered header for banking alerts.\n3. URLs must use the registered domain for this sender.\n4. Abbreviations such as KYC must be expanded once in the message.\n5. Promotional words are not allowed in transactional templates.\n\nPlease edit the template and submit it again for review.",
 } as const;
@@ -72,16 +76,42 @@ export const MOCK_WA_TEXT = {
   rejected: "Template content does not comply with WhatsApp Business Policy.",
   quality: { high: "HIGH", medium: "MEDIUM" },
   seed: {
-    welcome: { name: "welcome_offer", header: "Welcome to Relaycast", body: "Hi {{1}}, enjoy *20% off* on your first order. Use code {{2}} at checkout.", footer: "Reply STOP to opt out", quickReply: "Shop now", examples: ["Asha", "WELCOME20"] },
-    order: { name: "order_shipped_update", body: "Your order {{1}} has been shipped and will be delivered by {{2}}.", footer: "Thank you for shopping with us", examples: ["#1042", "Friday"] },
+    welcome: {
+      name: "welcome_offer",
+      header: "Welcome to Relaycast",
+      body: "Hi {{1}}, enjoy *20% off* on your first order. Use code {{2}} at checkout.",
+      footer: "Reply STOP to opt out",
+      quickReply: "Shop now",
+      examples: ["Asha", "WELCOME20"],
+    },
+    order: {
+      name: "order_shipped_update",
+      body: "Your order {{1}} has been shipped and will be delivered by {{2}}.",
+      footer: "Thank you for shopping with us",
+      examples: ["#1042", "Friday"],
+    },
     otp: { name: "login_otp" },
-    lto: { name: "festive_flash_sale", body: "Hurry {{1}}! Our festive sale ends soon.", offer: "Flash sale!", code: "FEST50", visit: "Shop sale", url: "https://www.example.com/sale", examples: ["Rahul"] },
-    catalog: { name: "spring_catalog", body: "Our spring range is here. Tap below to browse the full catalog." },
+    lto: {
+      name: "festive_flash_sale",
+      body: "Hurry {{1}}! Our festive sale ends soon.",
+      offer: "Flash sale!",
+      code: "FEST50",
+      visit: "Shop sale",
+      url: "https://www.example.com/sale",
+      examples: ["Rahul"],
+    },
+    catalog: {
+      name: "spring_catalog",
+      body: "Our spring range is here. Tap below to browse the full catalog.",
+    },
     carousel: {
       name: "weekly_picks",
       body: "Hi {{1}}, here are this week's picks for you.",
       examples: ["Sara"],
-      cards: ["Classic sneakers in three colours.", "Lightweight running shoes."],
+      cards: [
+        "Classic sneakers in three colours.",
+        "Lightweight running shoes.",
+      ],
       shop: "Shop now",
       url: "https://example.com/shop",
       more: "More like this",
@@ -95,7 +125,13 @@ export const MOCK_WA_TEXT = {
       urlExample: "https://shop.example.com/spring",
       reply: "Not now",
     },
-    flow: { name: "book_appointment", body: "Book your next appointment in a few taps.", button: "Book now", flowId: "1234567890", screen: "WELCOME" },
+    flow: {
+      name: "book_appointment",
+      body: "Book your next appointment in a few taps.",
+      button: "Book now",
+      flowId: "1234567890",
+      screen: "WELCOME",
+    },
   },
 } as const;
 
@@ -107,8 +143,12 @@ export const MOCK_CAMPAIGN_TEXT = {
     cancelled: "Campaign cancelled.",
     stopped: "Campaign stopped.",
     rescheduled: "Campaign rescheduled.",
+    /** Like the real server: a finished campaign can't be paused / resumed / cancelled / stopped. */
+    alreadyFinal: (status: string) =>
+      `This campaign is already ${status.toLowerCase()}.`,
   },
-  testSent: (n: number) => `Test sent to ${n} ${n === 1 ? "number" : "numbers"}.`,
+  testSent: (n: number) =>
+    `Test sent to ${n} ${n === 1 ? "number" : "numbers"}.`,
   seed: {
     welcome: "Welcome offer – October",
     reminder: "Payment reminder",
@@ -141,14 +181,55 @@ export const MOCK_CAMPAIGN_TEXT = {
 
 /** Extra mock rows so every list / table has more than one page (10+ rows). */
 export const MOCK_BULK_TEXT = {
-  topics: ["order_update", "delivery_alert", "payment_due", "festive_offer", "account_notice", "feedback_request", "cart_reminder", "loyalty_points", "appointment_reminder", "policy_update", "new_arrivals", "service_outage"],
+  topics: [
+    "order_update",
+    "delivery_alert",
+    "payment_due",
+    "festive_offer",
+    "account_notice",
+    "feedback_request",
+    "cart_reminder",
+    "loyalty_points",
+    "appointment_reminder",
+    "policy_update",
+    "new_arrivals",
+    "service_outage",
+  ],
   rcsName: (topic: string, n: number) => `${topic}_rcs_${n}`,
-  rcsText: (topic: string) => `Hello! A quick ${topic.replace(/_/g, " ")} from Relaycast Bank.`,
+  rcsText: (topic: string) =>
+    `Hello! A quick ${topic.replace(/_/g, " ")} from Relaycast Bank.`,
   rcsRejectedReason: "Content does not match the selected message type.",
   waName: (topic: string, n: number) => `${topic}_${n}`,
-  waBody: (topic: string) => `Hi {{1}}, here is your ${topic.replace(/_/g, " ")}.`,
+  waBody: (topic: string) =>
+    `Hi {{1}}, here is your ${topic.replace(/_/g, " ")}.`,
   waExample: "Asha",
   waRejectedReason: "INVALID_FORMAT",
-  phones: ["+91 98110 22334", "+91 98220 33445", "+91 98330 44556", "+91 98440 55667", "+91 98550 66778", "+91 98660 77889", "+971 52 234 5678", "+971 55 345 6789", "+44 7700 900123", "+44 7700 900456", "+1 202 555 0143", "+1 202 555 0178"],
+  phones: [
+    "+91 98110 22334",
+    "+91 98220 33445",
+    "+91 98330 44556",
+    "+91 98440 55667",
+    "+91 98550 66778",
+    "+91 98660 77889",
+    "+971 52 234 5678",
+    "+971 55 345 6789",
+    "+44 7700 900123",
+    "+44 7700 900456",
+    "+1 202 555 0143",
+    "+1 202 555 0178",
+  ],
 } as const;
 
+/** Demo panel on the campaign list (demo data only, never in a production build): tries the live updates. */
+export const CAMPAIGN_LIVE_DEMO_TEXT = {
+  title: "Live-update demo",
+  info: "Demo data only. The button changes the demo campaigns the way the server would, then refreshes the list. Reset puts everything back.",
+  showShifts: "Running ones complete + 12 new",
+  reset: "Reset demo data",
+  hints: {
+    showShiftsStart: (a: string, b: string) =>
+      `"${a}" and "${b}" are running on page 1. In 3 s both complete and 12 new campaigns arrive.`,
+    showShiftsDone:
+      "Click Show: the 12 new ones go on top and the two completed ones move to page 2 — the change list tells you where, and Go takes you there.",
+  },
+} as const;

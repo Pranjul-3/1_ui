@@ -1,9 +1,12 @@
+import { lazy, Suspense } from "react";
 import { Plus, Search } from "lucide-react";
+import { API_CONFIG } from "@/shared/api/core";
 import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
 import {
   Button,
   ConfirmationModal,
   FilterTabs,
+  NewItemsPill,
   Pagination,
   SegmentedControl,
   TextField,
@@ -12,6 +15,7 @@ import {
 import { CAMPAIGN_STATUS_TONES } from "@/entities/campaign";
 import { CampaignDetailsPanel } from "./CampaignDetailsPanel";
 import { CampaignRow } from "./CampaignRow";
+import { LiveFooter } from "./LiveFooter";
 import { CloneCampaignModal } from "./CloneCampaignModal";
 import { FILTER_TABS_VISIBLE } from "./campaignList.config";
 import {
@@ -22,6 +26,16 @@ import {
 import styles from "./CampaignPage.module.scss";
 
 const CHANNELS: ChannelFilter[] = ["all", "whatsapp", "rcs"];
+
+// Demo data only: buttons to try the live updates by hand. Never part of a production build.
+const LiveDemo =
+  import.meta.env.MODE !== "prod" && API_CONFIG.useMocks
+    ? lazy(() =>
+        import("./dev/CampaignLiveDemo").then((m) => ({
+          default: m.CampaignLiveDemo,
+        })),
+      )
+    : null;
 
 /**
  * Campaigns as a filtered list: search + channel on top, a status rail with counts, then one line per
@@ -42,6 +56,12 @@ export function CampaignPage() {
           </Button>
         }
       />
+
+      {LiveDemo && (
+        <Suspense fallback={null}>
+          <LiveDemo page={p} />
+        </Suspense>
+      )}
 
       {/* One card: the header bar (status tabs, search, channel) across the full width; under it the
           lines, with the selected campaign's details beside them (from the second row down). */}
@@ -104,12 +124,15 @@ export function CampaignPage() {
                 </ul>
               ) : p.rows.length ? (
                 <ul className={styles.list}>
-                  {p.rows.map((v) => (
+                  {p.rows.map(({ view: v, changed, fresh, leftFilter }) => (
                     <CampaignRow
                       key={v.id}
                       view={v}
                       onAction={p.run}
                       busy={p.isBusy(v.id)}
+                      changed={changed}
+                      fresh={fresh}
+                      leftFilter={leftFilter}
                       selected={p.selectedId === v.id}
                       onSelect={() => p.select(v.id)}
                     />
@@ -122,6 +145,16 @@ export function CampaignPage() {
               )}
             </div>
 
+            {/* New campaigns are not pushed into the list (nothing jumps): a pill at the bottom centre brings them in. */}
+            {p.newCount > 0 && (
+              <NewItemsPill
+                label={T.newRows(p.newCount)}
+                actionLabel={T.showNew}
+                onShow={p.showNew}
+                className={styles.newPillSpot}
+              />
+            )}
+
             {/* Client-side pages (shared Pagination): 10 per page — "1-5 of 5 items" left, "1 of 1 ‹ ›" right. */}
             {p.total > 0 && (
               <div className={styles.footer}>
@@ -130,6 +163,8 @@ export function CampaignPage() {
                   totalItems={p.total}
                   pageSize={p.pageSize}
                   onPageChange={p.setPage}
+                  // Live state + status changes, right after "1-10 of 24 items".
+                  afterSummary={<LiveFooter page={p} />}
                 />
               </div>
             )}
@@ -166,8 +201,11 @@ export function CampaignPage() {
         title={confirm?.title ?? ""}
         message={p.pending ? <strong>{p.pending.row.title}</strong> : undefined}
         warning={confirm?.message}
+        blockedReason={p.pendingBlocked}
         acknowledgement={
-          p.pending?.action === "stop" ? T.confirm.stop.acknowledge : undefined
+          p.pending?.action === "stop" && !p.pendingBlocked
+            ? T.confirm.stop.acknowledge
+            : undefined
         }
         confirmLabel={confirm?.label}
       />

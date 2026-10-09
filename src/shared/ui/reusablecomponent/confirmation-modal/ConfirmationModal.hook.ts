@@ -7,7 +7,13 @@ const DISCARD = CONFIRMATION_MODAL_TEXT.discard;
 
 /** Resolves variant defaults once, so the view only renders. */
 export function useConfirmationModal(props: ConfirmationModalProps) {
-  const { isOpen, onClose, onConfirm, variant = "default", closeOnConfirm = true } = props;
+  const {
+    isOpen,
+    onClose,
+    onConfirm,
+    variant = "default",
+    closeOnConfirm = true,
+  } = props;
   const isDiscard = variant === "discard";
 
   const ackSetting = props.acknowledgement ?? isDiscard;
@@ -34,7 +40,10 @@ export function useConfirmationModal(props: ConfirmationModalProps) {
     }
   }, [isOpen]);
 
-  const canConfirm = !isPending && (!acknowledgementText || acknowledged);
+  const canConfirm =
+    !isPending &&
+    !props.blockedReason &&
+    (!acknowledgementText || acknowledged);
 
   const confirm = async () => {
     if (!canConfirm) return;
@@ -58,9 +67,18 @@ export function useConfirmationModal(props: ConfirmationModalProps) {
     tone: variant === "default" ? ("default" as const) : ("danger" as const),
     title: props.title ?? (isDiscard ? DISCARD.title : ""),
     message: props.message ?? (isDiscard ? DISCARD.message : undefined),
-    warning: props.warning ?? (isDiscard ? DISCARD.warning : undefined),
-    confirmLabel: props.confirmLabel ?? (isDiscard ? DISCARD.confirm : CONFIRMATION_MODAL_TEXT.confirm),
-    cancelLabel: props.cancelLabel ?? (isDiscard ? DISCARD.cancel : CONFIRMATION_MODAL_TEXT.cancel),
+    // A blocked action says why instead of the usual warning.
+    warning:
+      props.blockedReason ??
+      props.warning ??
+      (isDiscard ? DISCARD.warning : undefined),
+    blockedReason: props.blockedReason,
+    confirmLabel:
+      props.confirmLabel ??
+      (isDiscard ? DISCARD.confirm : CONFIRMATION_MODAL_TEXT.confirm),
+    cancelLabel:
+      props.cancelLabel ??
+      (isDiscard ? DISCARD.cancel : CONFIRMATION_MODAL_TEXT.cancel),
     acknowledgementText,
     acknowledged,
     setAcknowledged,

@@ -35,6 +35,11 @@ export interface ConfirmationModalProps {
   confirmLabel?: string;
   cancelLabel?: string;
   icon?: ReactNode;
+  /**
+   * The action can't be confirmed any more (e.g. the record changed meanwhile): shown as the warning,
+   * and Confirm stays disabled with it as the reason.
+   */
+  blockedReason?: string;
   /** Close automatically after `onConfirm` succeeds. Default `true`. */
   closeOnConfirm?: boolean;
   size?: ModalSize;

@@ -1,0 +1,54 @@
+@use "@/shared/styles/tokens" as t;
+
+// Floats at the bottom centre of its positioned parent (a className can move it, e.g. above a footer).
+.pill {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: t.$brand;
+  box-shadow: t.$shadow-lg;
+  color: t.$white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: pill-in 0.2s ease-out;
+  transition: background t.$transition;
+
+  // Same hover as the primary Button.
+  &:hover {
+    filter: brightness(0.92);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(t.$brand, 0.4);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.action {
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}

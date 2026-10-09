@@ -36,6 +36,12 @@ export interface LineProps {
   onAction: (action: CampaignAction, row: CampaignDetail) => void;
   /** An action of this campaign is still running: the others wait. */
   busy?: boolean;
+  /** Its status changed since it was shown (a dot until its details are opened). */
+  changed?: boolean;
+  /** It no longer matches the status filter (kept in place, with a note). */
+  leftFilter?: boolean;
+  /** Just brought in by "Show" (a short highlight). */
+  fresh?: boolean;
 }
 
 export function ChannelBadge({ view }: { view: CampaignRowView }) {

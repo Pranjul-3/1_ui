@@ -64,15 +64,19 @@ export const FILE_UPLOAD_TEXT = {
   accepted: (types: string) => `Accepted: ${types}`,
   maxSize: (size: string) => `Max ${size}`,
   wrongType: (name: string) => `${name}: file type not allowed.`,
-  tooLarge: (name: string, size: string, max: string) => `${name} is ${size}; the limit is ${max}.`,
-  tooMany: (max: number) => `You can upload up to ${max} file${max === 1 ? "" : "s"}.`,
+  tooLarge: (name: string, size: string, max: string) =>
+    `${name} is ${size}; the limit is ${max}.`,
+  tooMany: (max: number) =>
+    `You can upload up to ${max} file${max === 1 ? "" : "s"}.`,
   duplicate: (name: string) => `${name} is already added.`,
 } as const;
 
 export const CROPPER_TEXT = {
   roleDescription: "image cropper",
-  frameLabel: "Image position. Drag or use arrow keys to move, plus and minus to zoom.",
-  cropAreaLabel: "Crop area. Drag the box to move it, drag a corner to resize, or use the arrow keys.",
+  frameLabel:
+    "Image position. Drag or use arrow keys to move, plus and minus to zoom.",
+  cropAreaLabel:
+    "Crop area. Drag the box to move it, drag a corner to resize, or use the arrow keys.",
   modeLabel: "Crop mode",
   modes: { crop: "Crop", fit: "Fit", drag: "Drag" },
   modeHints: {
@@ -112,7 +116,8 @@ export const TABLE_TEXT = {
   reset: "Reset",
   apply: "Apply",
   appliedFilters: "Applied filters",
-  appliedCount: (n: number) => `${n} filter${n === 1 ? "" : "s"} applied — show / manage`,
+  appliedCount: (n: number) =>
+    `${n} filter${n === 1 ? "" : "s"} applied — show / manage`,
   closeApplied: "Close applied filters",
   editFilters: "Edit filters",
   clearAllFilters: "Clear all",
@@ -141,7 +146,8 @@ export const PAGINATION_TEXT = {
   onLastPage: "You are on the last page.",
   navLabel: "Pagination",
   noItems: "0 items",
-  range: (first: number, last: number, total: number) => `${first}-${last} of ${total} items`,
+  range: (first: number, last: number, total: number) =>
+    `${first}-${last} of ${total} items`,
   rowsPerPage: "Rows per page",
   perPage: "Per Page",
   currentPage: "Current page",
@@ -199,14 +205,18 @@ export const API_TEXT = {
   noBaseUrl: "Configuration error: API server not configured correctly",
   network: "Unable to connect to API server - service unavailable",
   unknown: "Unknown error occurred",
-  httpStatus: (status: number, statusText: string) => `HTTP ${status}${statusText ? `: ${statusText}` : ""}`,
-  mockFallback: (method: string, key: string) => `[API] ${method} ${key} failed on the real backend; using the mock response.`,
+  httpStatus: (status: number, statusText: string) =>
+    `HTTP ${status}${statusText ? `: ${statusText}` : ""}`,
+  mockFallback: (method: string, key: string) =>
+    `[API] ${method} ${key} failed on the real backend; using the mock response.`,
 } as const;
 
 /** Developer console labels for API calls. */
 export const WA_API_LOG_TEXT = {
-  request: (operation: string) => `[WhatsApp template] ${operation} request JSON`,
-  response: (operation: string) => `[WhatsApp template] ${operation} response JSON`,
+  request: (operation: string) =>
+    `[WhatsApp template] ${operation} request JSON`,
+  response: (operation: string) =>
+    `[WhatsApp template] ${operation} response JSON`,
 } as const;
 
 export const API_LOG_TEXT = {
@@ -257,7 +267,9 @@ export const DURATION_FIELD_TEXT = {
     const d = Math.floor(seconds / 86400);
     const h = Math.floor((seconds % 86400) / 3600);
     const m = Math.round((seconds % 3600) / 60);
-    const parts = [d && `${d} d`, h && `${h} h`, m && `${m} min`].filter(Boolean);
+    const parts = [d && `${d} d`, h && `${h} h`, m && `${m} min`].filter(
+      Boolean,
+    );
     return parts.length ? parts.join(" ") : "0 min";
   },
 } as const;
@@ -267,4 +279,14 @@ export const FILTER_TABS_TEXT = {
   moreLabel: (n: number) => `${n} more filters`,
   /** Multi-select: how many of the hidden ("More") values are picked. */
   morePicked: (n: number) => `+${n}`,
+} as const;
+
+export const CHANGES_NOTICE_TEXT = {
+  view: "View",
+  go: "Go",
+  goLabel: (title: string) => `Go to ${title}`,
+} as const;
+
+export const NEW_ITEMS_PILL_TEXT = {
+  show: "Show",
 } as const;

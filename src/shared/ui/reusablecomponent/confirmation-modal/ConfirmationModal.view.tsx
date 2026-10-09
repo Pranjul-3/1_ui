@@ -1,11 +1,17 @@
 import { AlertTriangle, CircleHelp } from "lucide-react";
-import { BUTTON_TEXT, CONFIRMATION_MODAL_TEXT } from "@/shared/config/constants";
+import {
+  BUTTON_TEXT,
+  CONFIRMATION_MODAL_TEXT,
+} from "@/shared/config/constants";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Chip } from "../chip";
 import { Modal } from "../modal";
 import { useConfirmationModal } from "./ConfirmationModal.hook";
-import type { ConfirmationDetail, ConfirmationModalProps } from "./ConfirmationModal.types";
+import type {
+  ConfirmationDetail,
+  ConfirmationModalProps,
+} from "./ConfirmationModal.types";
 import styles from "./ConfirmationModal.module.scss";
 
 /**
@@ -13,9 +19,20 @@ import styles from "./ConfirmationModal.module.scss";
  * `<ConfirmationModal variant="discard" isOpen onClose onConfirm />` is a complete discard prompt.
  */
 export function ConfirmationModal(props: ConfirmationModalProps) {
-  const { isOpen, details, detailsTitle = CONFIRMATION_MODAL_TEXT.detailsTitle, icon, size = "sm" } = props;
+  const {
+    isOpen,
+    details,
+    detailsTitle = CONFIRMATION_MODAL_TEXT.detailsTitle,
+    icon,
+    size = "sm",
+  } = props;
   const c = useConfirmationModal(props);
-  const defaultIcon = c.tone === "danger" ? <AlertTriangle size={20} /> : <CircleHelp size={20} />;
+  const defaultIcon =
+    c.tone === "danger" ? (
+      <AlertTriangle size={20} />
+    ) : (
+      <CircleHelp size={20} />
+    );
 
   return (
     <Modal
@@ -30,7 +47,12 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
       closeOnOverlayClick={!c.isPending}
       footer={
         <>
-          <Button variant="outline" onClick={c.close} disabled={c.isPending} disabledReason={BUTTON_TEXT.busy}>
+          <Button
+            variant="outline"
+            onClick={c.close}
+            disabled={c.isPending}
+            disabledReason={BUTTON_TEXT.busy}
+          >
             {c.cancelLabel}
           </Button>
           <Button
@@ -38,7 +60,14 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
             onClick={c.confirm}
             loading={c.isPending}
             disabled={!c.canConfirm}
-            disabledReason={c.isPending ? BUTTON_TEXT.busy : c.acknowledgementText && !c.acknowledged ? c.acknowledgementText : undefined}
+            disabledReason={
+              c.isPending
+                ? BUTTON_TEXT.busy
+                : (c.blockedReason ??
+                  (c.acknowledgementText && !c.acknowledged
+                    ? c.acknowledgementText
+                    : undefined))
+            }
           >
             {c.confirmLabel}
           </Button>
@@ -73,7 +102,12 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
 
         {c.acknowledgementText && (
           <div className={c.tone === "danger" ? styles.ackDanger : styles.ack}>
-            <Checkbox label={c.acknowledgementText} checked={c.acknowledged} onChange={c.setAcknowledged} disabled={c.isPending} />
+            <Checkbox
+              label={c.acknowledgementText}
+              checked={c.acknowledged}
+              onChange={c.setAcknowledged}
+              disabled={c.isPending}
+            />
           </div>
         )}
 
@@ -89,11 +123,17 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
 
 function DetailValue({ value }: { value: ConfirmationDetail["value"] }) {
   if (!Array.isArray(value)) return <>{value}</>;
-  if (value.length === 0) return <span className={styles.muted}>{CONFIRMATION_MODAL_TEXT.none}</span>;
+  if (value.length === 0)
+    return <span className={styles.muted}>{CONFIRMATION_MODAL_TEXT.none}</span>;
   return (
     <span className={styles.chips}>
       {value.map((item) => (
-        <Chip key={String(item)} label={String(item)} tone="neutral" size="sm" />
+        <Chip
+          key={String(item)}
+          label={String(item)}
+          tone="neutral"
+          size="sm"
+        />
       ))}
     </span>
   );

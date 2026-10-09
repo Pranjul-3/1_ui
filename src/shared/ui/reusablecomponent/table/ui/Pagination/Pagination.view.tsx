@@ -21,6 +21,7 @@ export function Pagination(props: PaginationProps) {
     >
       <div className={styles.group}>
         <span className={styles.muted}>{p.summary}</span>
+        {props.afterSummary}
         {pageSizeOptions?.length && onPageSizeChange ? (
           <>
             <Dropdown

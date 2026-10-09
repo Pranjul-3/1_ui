@@ -147,13 +147,21 @@ const primaryMapping = {
   })),
 };
 
+// Each seed is created a minute before the previous one (the list is ordered by creation date, newest
+// first), so the seeds keep the order they are written in: the main demo campaigns stay on page 1.
+let seedOrder = 0;
+const MINUTE_MS = 60_000;
+
 function seedCampaign(
   partial: Partial<CampaignDetail> &
     Pick<CampaignDetail, "campaign_id" | "title" | "campaign_status">,
 ): CampaignDetail {
+  seedOrder += 1;
   return {
     channel_id: WA_CHANNEL,
-    created_on: daysAgo(3),
+    created_on: new Date(
+      new Date(daysAgo(3)).getTime() - seedOrder * MINUTE_MS,
+    ).toISOString(),
     updated_on: daysAgo(1),
     tuc_id: TUC,
     sender: { waba_id: MOCK_WABA_IDS[0], phone_numbers: ["+91 98765 43210"] },
@@ -347,11 +355,13 @@ const filesOf = (campaignId: string) => {
 const get = (id: string) => campaigns.get(id) ?? mockError(404, T.notFound(id));
 const copy = <V>(value: V): V => JSON.parse(JSON.stringify(value)) as V;
 
+const FINAL_STATUSES = ["completed", "cancelled", "stopped", "failed"];
+
 export const campaignMockDb = {
   list: (tucId: number) =>
     [...campaigns.values()]
       .filter((c) => c.tuc_id === tucId)
-      .sort((a, b) => b.updated_on.localeCompare(a.updated_on)),
+      .sort((a, b) => b.created_on.localeCompare(a.created_on)),
 
   get,
 
@@ -410,9 +420,20 @@ export const campaignMockDb = {
     return { status: "success", message: T.scheduled };
   },
 
+  /** Demo: change a status directly (bypasses the action rules), as the server does over time. */
+  demoSetStatus(campaignId: string, status: string) {
+    const c = get(campaignId);
+    c.campaign_status = status;
+    c.updated_on = new Date().toISOString();
+  },
+
   /** Pause / resume / cancel / stop / reschedule: just the status, like the real service. */
   setStatus(campaignId: string, status: string, message: string) {
     const c = get(campaignId);
+    // A finished campaign can't change any more (as the real server answers).
+    const current = c.campaign_status ?? "";
+    if (FINAL_STATUSES.includes(current.toLowerCase()))
+      mockError(409, T.actions.alreadyFinal(current));
     c.campaign_status = status;
     c.updated_on = new Date().toISOString();
     return { status: "success", message };
