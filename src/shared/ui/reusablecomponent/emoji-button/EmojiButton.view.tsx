@@ -46,10 +46,15 @@ export function EmojiButton(props: EmojiButtonProps) {
               visibility: e.position ? "visible" : "hidden",
             }}
           >
-            <Suspense fallback={<p className={styles.loading}>{EMOJI_TEXT.loading}</p>}>
+            <Suspense
+              fallback={<p className={styles.loading}>{EMOJI_TEXT.loading}</p>}
+            >
               <Picker
                 width={EMOJI_PICKER_WIDTH}
-                height={Math.min(EMOJI_PICKER_HEIGHT, e.position?.maxHeight ?? EMOJI_PICKER_HEIGHT)}
+                height={Math.min(
+                  EMOJI_PICKER_HEIGHT,
+                  e.position?.maxHeight ?? EMOJI_PICKER_HEIGHT,
+                )}
                 lazyLoadEmojis
                 previewConfig={{ showPreview: false }}
                 onEmojiClick={(data) => e.pick(data.emoji)}

@@ -1,6 +1,7 @@
 import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
 import { cx } from "@/shared/lib";
-import { ChannelBadge, Chip, StatusRow } from "@/shared/ui/reusablecomponent";
+import { Chip, IconBadge, StatusRow } from "@/shared/ui/reusablecomponent";
+import { channelLook } from "@/entities/channel";
 import { CAMPAIGN_STATUS_TONES } from "@/entities/campaign";
 import {
   LineActions,
@@ -21,10 +22,10 @@ export function CampaignRow(p: LineProps) {
       fresh={p.fresh}
       data-campaign-id={p.view.id}
     >
-      <ChannelBadge
-        channel={p.view.channel}
+      <IconBadge
+        icon={channelLook(p.view.channel)?.icon ?? T.noValue}
+        tone={channelLook(p.view.channel)?.tone}
         tooltip={p.view.channel ? T.channels[p.view.channel] : undefined}
-        fallback={T.noValue}
       />
       <div className={styles.main}>
         <NameButton {...p} />

@@ -1,13 +1,24 @@
 import { WA_EDITOR_TEXT as T } from "@/shared/config/constants";
 import type { WaCategory } from "@/shared/api/wa-template";
 import { WA_LIMITS, WA_TTL_RULES } from "../config/rules";
-import type { WaButton, WaButtonType, WaCarouselCard, WaCarouselKind, WaCatalogFormat, WaDraft, WaTemplateType } from "./types";
+import type {
+  WaButton,
+  WaButtonType,
+  WaCarouselCard,
+  WaCarouselKind,
+  WaCatalogFormat,
+  WaDraft,
+  WaTemplateType,
+} from "./types";
 
 let nextButtonId = 0;
 export const newButtonId = () => `wa-btn-${++nextButtonId}`;
 
 /** A button with every field present (unused ones stay empty). */
-export function makeButton(type: WaButtonType, patch: Partial<WaButton> = {}): WaButton {
+export function makeButton(
+  type: WaButtonType,
+  patch: Partial<WaButton> = {},
+): WaButton {
   const defaults = T.defaultButtonText as Partial<Record<WaButtonType, string>>;
   return {
     id: newButtonId(),
@@ -38,15 +49,25 @@ export function makeCard(kind: WaCarouselKind): WaCarouselCard {
     fileName: "",
     body: "",
     bodyExamples: {},
-    buttons: kind === "product" ? [makeButton("SPM")] : [makeButton("QUICK_REPLY"), makeButton("URL")],
+    buttons:
+      kind === "product"
+        ? [makeButton("SPM")]
+        : [makeButton("QUICK_REPLY"), makeButton("URL")],
   };
 }
 
-export const defaultCards = (kind: WaCarouselKind) => Array.from({ length: WA_LIMITS.carouselMinCards }, () => makeCard(kind));
+export const defaultCards = (kind: WaCarouselKind) =>
+  Array.from({ length: WA_LIMITS.carouselMinCards }, () => makeCard(kind));
 
 /** The fixed button of each catalog format (warcs WhatsAppCatalogSetup). */
 export const catalogButtonFor = (format: WaCatalogFormat): WaButton =>
-  makeButton(format === "catalog" ? "CATALOG" : format === "multi-product" ? "MPM" : "SPM");
+  makeButton(
+    format === "catalog"
+      ? "CATALOG"
+      : format === "multi-product"
+        ? "MPM"
+        : "SPM",
+  );
 
 /** Buttons a type starts with (warcs auto-adds them: Flows, LTO, Order Details). */
 export function defaultButtonsFor(type: WaTemplateType): WaButton[] {
@@ -65,7 +86,10 @@ export function defaultButtonsFor(type: WaTemplateType): WaButton[] {
 }
 
 /** A fresh template for a category + type. */
-export function createDraft(category: WaCategory, templateType: WaTemplateType): WaDraft {
+export function createDraft(
+  category: WaCategory,
+  templateType: WaTemplateType,
+): WaDraft {
   const buttons = defaultButtonsFor(templateType);
   const isAuth = category === "AUTHENTICATION";
   return {
@@ -74,13 +98,23 @@ export function createDraft(category: WaCategory, templateType: WaTemplateType):
     category,
     templateType,
     parameterFormat: "POSITIONAL",
-    header: { format: "NONE", text: "", handle: "", previewUrl: "", fileName: "" },
+    header: {
+      format: "NONE",
+      text: "",
+      handle: "",
+      previewUrl: "",
+      fileName: "",
+    },
     body: "",
     footer: "",
     headerExamples: {},
     bodyExamples: {},
     buttons,
-    buttonsFirst: buttons.length ? (buttons[0].type === "QUICK_REPLY" ? "QR" : "CTA") : null,
+    buttonsFirst: buttons.length
+      ? buttons[0].type === "QUICK_REPLY"
+        ? "QR"
+        : "CTA"
+      : null,
     lto: { text: T.ltoDefaultText, hasExpiration: true },
     otp: {
       delivery: "zero-tap",
@@ -95,6 +129,9 @@ export function createDraft(category: WaCategory, templateType: WaTemplateType):
     // Authentication starts with TTL on at its default (warcs setCategory).
     ttl: { enabled: isAuth, seconds: String(WA_TTL_RULES[category].default) },
     catalogFormat: "catalog",
-    carousel: { kind: "media", cards: templateType === "Carousel" ? defaultCards("media") : [] },
+    carousel: {
+      kind: "media",
+      cards: templateType === "Carousel" ? defaultCards("media") : [],
+    },
   };
 }

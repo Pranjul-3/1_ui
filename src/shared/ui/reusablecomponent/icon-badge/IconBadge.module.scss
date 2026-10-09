@@ -1,0 +1,36 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  // Tinted background + the tone as icon colour.
+  --tone: #{t.$gray-500};
+  @include tones.tone-colour(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  font-size: 12px;
+
+  &[data-tone="neutral"] {
+    background: t.$gray-100;
+    color: t.$gray-500;
+  }
+}
+
+.md {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.round {
+  border-radius: 50%;
+}

@@ -16,7 +16,9 @@ export interface FileUploadProps {
   multiple?: boolean;
   maxFiles?: number;
   /** Extra check per file; return a message to reject it. Can be async. */
-  validateFile?: (file: File) => string | null | undefined | Promise<string | null | undefined>;
+  validateFile?: (
+    file: File,
+  ) => string | null | undefined | Promise<string | null | undefined>;
   onReject?: (rejections: FileRejection[]) => void;
   /** Image thumbnails in the file list. Default `true`. */
   showPreview?: boolean;

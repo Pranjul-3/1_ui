@@ -1,7 +1,10 @@
 import { TABLE_FILTER_TEXT } from "@/shared/config/constants";
 import { Dropdown, type DropdownOption } from "../../../dropdown";
 import { TextField } from "../../../text-field";
-import { MULTI_VALUE_DELIMITER, TABLE_FILTER_VISIBLE_CHIPS } from "../../config/constants";
+import {
+  MULTI_VALUE_DELIMITER,
+  TABLE_FILTER_VISIBLE_CHIPS,
+} from "../../config/constants";
 import type { FilterFieldProps } from "./FilterField.types";
 
 /**
@@ -11,20 +14,61 @@ import type { FilterFieldProps } from "./FilterField.types";
  * - options (`dropdown` / `both`, single or multi) → Dropdown (searchable; its menu is portalled, so it never opens under the panel buttons)
  */
 export function FilterField(props: FilterFieldProps) {
-  const { value, onChange, label, placeholder, filterType, filterMode = "both", options = [], isMultiSelect = false, disabled = false, className } = props;
+  const {
+    value,
+    onChange,
+    label,
+    placeholder,
+    filterType,
+    filterMode = "both",
+    options = [],
+    isMultiSelect = false,
+    disabled = false,
+    className,
+  } = props;
   const resolvedPlaceholder =
-    placeholder ?? TABLE_FILTER_TEXT.placeholder(label ?? (filterType === "date" ? TABLE_FILTER_TEXT.dateLabel : TABLE_FILTER_TEXT.defaultLabel));
+    placeholder ??
+    TABLE_FILTER_TEXT.placeholder(
+      label ??
+        (filterType === "date"
+          ? TABLE_FILTER_TEXT.dateLabel
+          : TABLE_FILTER_TEXT.defaultLabel),
+    );
 
   if (filterType === "date") {
-    return <TextField type="date" value={value} onChange={onChange} disabled={disabled} placeholder={resolvedPlaceholder} name={label} className={className} />;
+    return (
+      <TextField
+        type="date"
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        placeholder={resolvedPlaceholder}
+        name={label}
+        className={className}
+      />
+    );
   }
 
-  const usesOptions = options.length > 0 && (isMultiSelect || filterMode !== "text");
+  const usesOptions =
+    options.length > 0 && (isMultiSelect || filterMode !== "text");
   if (!usesOptions) {
-    return <TextField value={value} onChange={onChange} disabled={disabled} placeholder={resolvedPlaceholder} clearable name={label} className={className} />;
+    return (
+      <TextField
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        placeholder={resolvedPlaceholder}
+        clearable
+        name={label}
+        className={className}
+      />
+    );
   }
 
-  const dropdownOptions: DropdownOption[] = options.map((o) => ({ value: o.value, label: o.label }));
+  const dropdownOptions: DropdownOption[] = options.map((o) => ({
+    value: o.value,
+    label: o.label,
+  }));
   return isMultiSelect ? (
     <Dropdown
       multiple

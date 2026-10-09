@@ -8,10 +8,15 @@ import { TEXT_MAX_CHARS } from "./TruncatedText.config";
  */
 export type TruncateMode = "start" | "middle" | "end";
 
-export const isTruncated = (text: string, max: number = TEXT_MAX_CHARS) => text.length > max;
+export const isTruncated = (text: string, max: number = TEXT_MAX_CHARS) =>
+  text.length > max;
 
 /** Cut to `max` characters plus "…" where the text was cut; unchanged when it fits (≤ max). */
-export function truncateText(text: string, max: number = TEXT_MAX_CHARS, mode: TruncateMode = "end"): string {
+export function truncateText(
+  text: string,
+  max: number = TEXT_MAX_CHARS,
+  mode: TruncateMode = "end",
+): string {
   if (!isTruncated(text, max)) return text;
   if (mode === "start") return `…${text.slice(text.length - max).trimStart()}`;
   if (mode === "middle") {

@@ -1,8 +1,15 @@
 // Validation — same rules and messages as warcs-ui Validation.tsx (minus pool / TTL, which this app does not use).
 import { getCountries, getCountryCallingCode } from "libphonenumber-js/min";
 import { RCS_VALIDATION_TEXT as V } from "@/shared/config/constants";
-import type { RcsRichTemplateData, RcsSuggestion } from "@/shared/api/rcs-template";
-import { DATE_TIME_PATTERN, RCS_LIMITS, TEMPLATE_NAME_PATTERN } from "../config/limits";
+import type {
+  RcsRichTemplateData,
+  RcsSuggestion,
+} from "@/shared/api/rcs-template";
+import {
+  DATE_TIME_PATTERN,
+  RCS_LIMITS,
+  TEMPLATE_NAME_PATTERN,
+} from "../config/limits";
 import { suggestionGroups } from "../model/draft";
 
 export type RcsFormErrors = Record<string, string>;
@@ -72,7 +79,11 @@ export function validateDialValue(suggestion: RcsSuggestion): string | null {
   }
 }
 
-function validateDateTime(value: string | undefined, required: string, format: string): string | null {
+function validateDateTime(
+  value: string | undefined,
+  required: string,
+  format: string,
+): string | null {
   if (!value?.trim()) return required;
   if (!DATE_TIME_PATTERN.test(value)) return format;
   const [year, month, day] = value.split(" ")[0].split("-").map(Number);
@@ -88,8 +99,22 @@ export function validateSuggestion(s: RcsSuggestion): RcsFormErrors {
     if (message) errors[field] = message;
   };
 
-  set("displayText", !s.displayText.trim() ? V.displayTextRequired : s.displayText.length > L.displayText ? V.displayTextTooLong : null);
-  set("postback", !s.postback.trim() ? V.postbackRequired : s.postback.length > L.postback ? V.postbackTooLong : null);
+  set(
+    "displayText",
+    !s.displayText.trim()
+      ? V.displayTextRequired
+      : s.displayText.length > L.displayText
+        ? V.displayTextTooLong
+        : null,
+  );
+  set(
+    "postback",
+    !s.postback.trim()
+      ? V.postbackRequired
+      : s.postback.length > L.postback
+        ? V.postbackTooLong
+        : null,
+  );
 
   switch (s.suggestionType) {
     case "url_action": {
@@ -110,8 +135,12 @@ export function validateSuggestion(s: RcsSuggestion): RcsFormErrors {
     }
     case "url_button_with_tracking":
       set("domain", !s.domain?.trim() ? V.domainRequired : null);
-      set("variableName", !s.variableName?.trim() ? V.variableNameRequired : null);
-      if (s.domain?.trim() && s.variableName?.trim() && !s.fullUrl?.trim()) set("fullUrl", V.sampleUrlFailed);
+      set(
+        "variableName",
+        !s.variableName?.trim() ? V.variableNameRequired : null,
+      );
+      if (s.domain?.trim() && s.variableName?.trim() && !s.fullUrl?.trim())
+        set("fullUrl", V.sampleUrlFailed);
       break;
     case "dialer_action":
       set("phoneNumber", validateDialValue(s));
@@ -119,26 +148,81 @@ export function validateSuggestion(s: RcsSuggestion): RcsFormErrors {
     case "view_location_latlong": {
       const lat = Number.parseFloat(s.latitude ?? "");
       const lng = Number.parseFloat(s.longitude ?? "");
-      set("latitude", !s.latitude?.trim() ? V.latitudeRequired : Number.isNaN(lat) || lat < -90 || lat > 90 ? V.latitudeRange : null);
-      set("longitude", !s.longitude?.trim() ? V.longitudeRequired : Number.isNaN(lng) || lng < -180 || lng > 180 ? V.longitudeRange : null);
+      set(
+        "latitude",
+        !s.latitude?.trim()
+          ? V.latitudeRequired
+          : Number.isNaN(lat) || lat < -90 || lat > 90
+            ? V.latitudeRange
+            : null,
+      );
+      set(
+        "longitude",
+        !s.longitude?.trim()
+          ? V.longitudeRequired
+          : Number.isNaN(lng) || lng < -180 || lng > 180
+            ? V.longitudeRange
+            : null,
+      );
       set("label", !s.label?.trim() ? V.labelRequired : null);
       break;
     }
     case "view_location_query":
-      set("query", !s.query?.trim() ? V.queryRequired : s.query.length > L.query ? V.queryTooLong : null);
+      set(
+        "query",
+        !s.query?.trim()
+          ? V.queryRequired
+          : s.query.length > L.query
+            ? V.queryTooLong
+            : null,
+      );
       break;
     case "calendar_event": {
-      set("startTime", validateDateTime(s.startTime, V.startTimeRequired, V.startTimeFormat));
-      set("endTime", validateDateTime(s.endTime, V.endTimeRequired, V.endTimeFormat));
+      set(
+        "startTime",
+        validateDateTime(s.startTime, V.startTimeRequired, V.startTimeFormat),
+      );
+      set(
+        "endTime",
+        validateDateTime(s.endTime, V.endTimeRequired, V.endTimeFormat),
+      );
       if (!errors.startTime && !errors.endTime && s.startTime && s.endTime) {
-        if (new Date(s.endTime.replace(" ", "T")) <= new Date(s.startTime.replace(" ", "T"))) set("endTime", V.endAfterStart);
+        if (
+          new Date(s.endTime.replace(" ", "T")) <=
+          new Date(s.startTime.replace(" ", "T"))
+        )
+          set("endTime", V.endAfterStart);
       }
       // Compared with the browser's current time at validation (submit) time.
       const now = Date.now();
-      if (!errors.startTime && s.startTime && new Date(s.startTime.replace(" ", "T")).getTime() < now) set("startTime", V.startTimeInPast);
-      if (!errors.endTime && s.endTime && new Date(s.endTime.replace(" ", "T")).getTime() < now) set("endTime", V.endTimeInPast);
-      set("title", !s.title?.trim() ? V.eventTitleRequired : s.title.length > L.title ? V.eventTitleTooLong : null);
-      set("description", !s.description?.trim() ? V.eventDescriptionRequired : s.description.length > L.description ? V.eventDescriptionTooLong : null);
+      if (
+        !errors.startTime &&
+        s.startTime &&
+        new Date(s.startTime.replace(" ", "T")).getTime() < now
+      )
+        set("startTime", V.startTimeInPast);
+      if (
+        !errors.endTime &&
+        s.endTime &&
+        new Date(s.endTime.replace(" ", "T")).getTime() < now
+      )
+        set("endTime", V.endTimeInPast);
+      set(
+        "title",
+        !s.title?.trim()
+          ? V.eventTitleRequired
+          : s.title.length > L.title
+            ? V.eventTitleTooLong
+            : null,
+      );
+      set(
+        "description",
+        !s.description?.trim()
+          ? V.eventDescriptionRequired
+          : s.description.length > L.description
+            ? V.eventDescriptionTooLong
+            : null,
+      );
       break;
     }
     case "reply":
@@ -149,8 +233,13 @@ export function validateSuggestion(s: RcsSuggestion): RcsFormErrors {
 }
 
 /** Key of a suggestion field error: `suggestions.<scope>.<index>.<field>`. */
-export const suggestionErrorKey = (scope: string, index: number, field: string) => `suggestions.${scope}.${index}.${field}`;
-export const cardMediaErrorKey = (cardNumber: number) => `card${cardNumber}_mediaFile`;
+export const suggestionErrorKey = (
+  scope: string,
+  index: number,
+  field: string,
+) => `suggestions.${scope}.${index}.${field}`;
+export const cardMediaErrorKey = (cardNumber: number) =>
+  `card${cardNumber}_mediaFile`;
 
 export interface RcsFormContext {
   senderProfile: string | null;
@@ -159,7 +248,10 @@ export interface RcsFormContext {
 }
 
 /** Whole form (warcs validateForm). */
-export function validateTemplate(data: RcsRichTemplateData, ctx: RcsFormContext): RcsFormErrors {
+export function validateTemplate(
+  data: RcsRichTemplateData,
+  ctx: RcsFormContext,
+): RcsFormErrors {
   const errors: RcsFormErrors = {};
   if (!ctx.senderProfile) errors.senderProfile = V.senderProfileRequired;
   if (!ctx.messageTypeId) errors.messageType = V.messageTypeRequired;
@@ -170,24 +262,33 @@ export function validateTemplate(data: RcsRichTemplateData, ctx: RcsFormContext)
 
   switch (data.type) {
     case "rich_card":
-      if (!data.standAlone.fileName?.trim() && !data.standAlone.mediaUrl?.trim()) errors.fileName = V.mediaRequired;
+      if (
+        !data.standAlone.fileName?.trim() &&
+        !data.standAlone.mediaUrl?.trim()
+      )
+        errors.fileName = V.mediaRequired;
       break;
     case "carousel":
-      if (data.carouselList.length === 0) errors.carouselList = V.atLeastOneCard;
+      if (data.carouselList.length === 0)
+        errors.carouselList = V.atLeastOneCard;
       data.carouselList.forEach((card, i) => {
-        if (!card.fileName?.trim() && !card.mediaUrl?.trim()) errors[cardMediaErrorKey(i + 1)] = V.cardMediaRequired(i + 1);
+        if (!card.fileName?.trim() && !card.mediaUrl?.trim())
+          errors[cardMediaErrorKey(i + 1)] = V.cardMediaRequired(i + 1);
       });
       break;
     case "text_message":
-      if (!data.textMessageContent.trim()) errors.textMessageContent = V.messageContentRequired;
+      if (!data.textMessageContent.trim())
+        errors.textMessageContent = V.messageContentRequired;
       break;
   }
 
   suggestionGroups(data).forEach(({ scope, suggestions }) =>
     suggestions.forEach((suggestion, index) =>
-      Object.entries(validateSuggestion(suggestion)).forEach(([field, message]) => {
-        errors[suggestionErrorKey(scope, index, field)] = message;
-      }),
+      Object.entries(validateSuggestion(suggestion)).forEach(
+        ([field, message]) => {
+          errors[suggestionErrorKey(scope, index, field)] = message;
+        },
+      ),
     ),
   );
   return errors;

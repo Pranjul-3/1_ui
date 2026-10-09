@@ -1,14 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useClickOutside } from "@/shared/lib";
-import { MENU_ESTIMATED_HEIGHT, MENU_OFFSET, MENU_WIDTH, VIEWPORT_MARGIN } from "./RowActions.config";
+import {
+  MENU_ESTIMATED_HEIGHT,
+  MENU_OFFSET,
+  MENU_WIDTH,
+  VIEWPORT_MARGIN,
+} from "./RowActions.config";
 import type { MenuPosition, RowAction } from "./RowActions.types";
 
 /** Places the menu under the trigger, or above it when there is no room below. */
 function computePosition(trigger: HTMLElement): MenuPosition {
   const rect = trigger.getBoundingClientRect();
-  const openUpward = window.innerHeight - rect.bottom < MENU_ESTIMATED_HEIGHT && rect.top > MENU_ESTIMATED_HEIGHT;
+  const openUpward =
+    window.innerHeight - rect.bottom < MENU_ESTIMATED_HEIGHT &&
+    rect.top > MENU_ESTIMATED_HEIGHT;
   const maxLeft = window.innerWidth - MENU_WIDTH - VIEWPORT_MARGIN;
-  const left = Math.min(Math.max(rect.right - MENU_WIDTH, VIEWPORT_MARGIN), maxLeft);
+  const left = Math.min(
+    Math.max(rect.right - MENU_WIDTH, VIEWPORT_MARGIN),
+    maxLeft,
+  );
 
   return openUpward
     ? { bottom: window.innerHeight - rect.top + MENU_OFFSET, left }
@@ -47,5 +57,12 @@ export function useRowActions<TRecord>(record: TRecord) {
     action.onSelect(record);
   };
 
-  return { isOpen, position, triggerRef, menuRef, toggle: () => setOpen((o) => !o), select };
+  return {
+    isOpen,
+    position,
+    triggerRef,
+    menuRef,
+    toggle: () => setOpen((o) => !o),
+    select,
+  };
 }

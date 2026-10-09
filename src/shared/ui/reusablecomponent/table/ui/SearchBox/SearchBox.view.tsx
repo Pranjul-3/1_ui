@@ -29,7 +29,11 @@ export function SearchBox(props: SearchBoxProps) {
         <ul className={styles.suggestions} role="listbox">
           {s.visibleSuggestions.map((suggestion) => (
             <li key={suggestion} role="option" aria-selected={false}>
-              <button type="button" className={styles.suggestion} onClick={() => s.handleSelect(suggestion)}>
+              <button
+                type="button"
+                className={styles.suggestion}
+                onClick={() => s.handleSelect(suggestion)}
+              >
                 {suggestion}
               </button>
             </li>

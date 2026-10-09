@@ -21,7 +21,11 @@ export function Toggle(props: ToggleProps) {
     className,
   } = props;
   const t = useToggle(props);
-  const stateText = t.isBusy ? TOGGLE_TEXT.updating : checked ? onLabel : offLabel;
+  const stateText = t.isBusy
+    ? TOGGLE_TEXT.updating
+    : checked
+      ? onLabel
+      : offLabel;
 
   return (
     <div className={cx(styles.root, className)}>
@@ -32,13 +36,25 @@ export function Toggle(props: ToggleProps) {
           aria-checked={checked}
           aria-busy={t.isBusy || undefined}
           aria-labelledby={label ? t.labelId : undefined}
-          aria-label={label ? undefined : ariaLabel ?? (variant === "status" ? stateText : undefined)}
+          aria-label={
+            label
+              ? undefined
+              : (ariaLabel ?? (variant === "status" ? stateText : undefined))
+          }
           aria-describedby={t.message ? t.messageId : undefined}
           disabled={t.isDisabled}
           onClick={t.toggle}
-          className={cx(styles.toggle, styles[variant], styles[size], checked && styles.on, t.isBusy && styles.busy)}
+          className={cx(
+            styles.toggle,
+            styles[variant],
+            styles[size],
+            checked && styles.on,
+            t.isBusy && styles.busy,
+          )}
         >
-          {variant === "status" && <span className={styles.statusText}>{stateText}</span>}
+          {variant === "status" && (
+            <span className={styles.statusText}>{stateText}</span>
+          )}
           <span className={styles.thumb} aria-hidden />
         </button>
         {label && (

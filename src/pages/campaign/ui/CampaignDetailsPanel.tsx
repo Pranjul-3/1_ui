@@ -5,9 +5,9 @@ import {
 } from "@/shared/config/constants";
 import {
   Button,
-  ChannelBadge,
   Chip,
   DetailsList,
+  IconBadge,
   SidePanel,
   SidePanelSection,
   isTruncated,
@@ -19,6 +19,7 @@ import {
   type CampaignAction,
 } from "@/entities/campaign";
 import type { CampaignDetail } from "@/shared/api/campaign";
+import { channelLook } from "@/entities/channel";
 import { ACTION_META } from "./campaignActions";
 import { REASON_MAX_CHARS } from "./campaignList.config";
 import { detailsOf, filesOf, type CampaignRowView } from "./rowView";
@@ -49,7 +50,12 @@ export function CampaignDetailsPanel({
       ariaLabel={T.details.title}
       title={view.title}
       tone={tone}
-      icon={<ChannelBadge channel={view.channel} fallback={T.noValue} />}
+      icon={
+        <IconBadge
+          icon={channelLook(view.channel)?.icon ?? T.noValue}
+          tone={channelLook(view.channel)?.tone}
+        />
+      }
       badge={<Chip size="sm" tone={tone} label={T.statuses[view.status]} />}
       onClose={onClose}
       closeLabel={T.details.close}

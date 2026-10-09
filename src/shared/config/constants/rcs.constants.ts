@@ -303,3 +303,10 @@ export const RCS_PREVIEW_TEXT = {
   video: "Video",
   today: "Today",
 } as const;
+
+/** Dev-console log labels for this API (shared/lib/logger, dev only). */
+export const API_LOG_TEXT = {
+  request: (operation: string) => `[RCS template] ${operation} request JSON`,
+  files: (operation: string) => `[RCS template] ${operation} multimedia_files`,
+  response: (operation: string) => `[RCS template] ${operation} response JSON`,
+} as const;

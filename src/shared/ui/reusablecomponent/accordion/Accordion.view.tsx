@@ -7,7 +7,20 @@ import styles from "./Accordion.module.scss";
 
 /** Collapsible card: a header bar (title, ⓘ, count, chevron / lock) with the content opening below it. */
 export function Accordion(props: AccordionProps) {
-  const { title, info, aside, count = 0, locked = false, lockedReason, defaultOpen = false, invalid, children, footer, toggleLabel, className } = props;
+  const {
+    title,
+    info,
+    aside,
+    count = 0,
+    locked = false,
+    lockedReason,
+    defaultOpen = false,
+    invalid,
+    children,
+    footer,
+    toggleLabel,
+    className,
+  } = props;
   const [ownOpen, setOwnOpen] = useState(defaultOpen && !locked);
   const controlled = props.open !== undefined;
   // A locked accordion is always closed.
@@ -45,20 +58,40 @@ export function Accordion(props: AccordionProps) {
       <span className={styles.title}>{title}</span>
       {info && (
         // Clicking the ⓘ shows it without toggling the section.
-        <span onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+        <span
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
           <Tooltip isInfotip ariaLabel={label} content={info} />
         </span>
       )}
       <span className={styles.spacer} />
       {aside}
       {count > 0 && <span className={styles.count}>{count}</span>}
-      {locked ? <Lock size={16} className={styles.lock} aria-hidden /> : <ChevronDown size={18} className={styles.chevron} data-open={open || undefined} aria-hidden />}
+      {locked ? (
+        <Lock size={16} className={styles.lock} aria-hidden />
+      ) : (
+        <ChevronDown
+          size={18}
+          className={styles.chevron}
+          data-open={open || undefined}
+          aria-hidden
+        />
+      )}
     </div>
   );
 
   return (
-    <section className={cx(styles.root, className)} data-invalid={invalid || undefined} data-locked={locked || undefined}>
-      {locked && lockedReason ? <Tooltip content={lockedReason}>{header}</Tooltip> : header}
+    <section
+      className={cx(styles.root, className)}
+      data-invalid={invalid || undefined}
+      data-locked={locked || undefined}
+    >
+      {locked && lockedReason ? (
+        <Tooltip content={lockedReason}>{header}</Tooltip>
+      ) : (
+        header
+      )}
       {open && !locked && <div className={styles.body}>{children}</div>}
       {footer && <div className={styles.footer}>{footer}</div>}
     </section>

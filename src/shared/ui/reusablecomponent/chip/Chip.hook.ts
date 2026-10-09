@@ -1,12 +1,10 @@
 import type { MouseEvent } from "react";
 import { cx } from "@/shared/lib";
-import { getChipTone } from "./Chip.config";
 import type { ChipProps } from "./Chip.types";
 import styles from "./Chip.module.scss";
 
 export function useChip({
-  label,
-  tone = "auto",
+  tone = "neutral",
   size = "md",
   shape = "rounded",
   onRemove,
@@ -14,8 +12,11 @@ export function useChip({
   disabled = false,
   className,
 }: ChipProps) {
-  const resolvedTone = tone === "auto" ? getChipTone(label) : tone;
-  const action = onRemove ? { kind: "remove" as const, run: onRemove } : onRestore ? { kind: "restore" as const, run: onRestore } : null;
+  const action = onRemove
+    ? { kind: "remove" as const, run: onRemove }
+    : onRestore
+      ? { kind: "restore" as const, run: onRestore }
+      : null;
 
   const handleAction = (event: MouseEvent<HTMLButtonElement>) => {
     // Chips often sit inside clickable rows/triggers.
@@ -28,7 +29,7 @@ export function useChip({
     handleAction,
     className: cx(
       styles.chip,
-      styles[resolvedTone],
+      styles[tone],
       styles[size],
       shape === "rectangle" && styles.rectangle,
       disabled && styles.disabled,

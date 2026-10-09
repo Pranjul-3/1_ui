@@ -3,21 +3,81 @@
 
 // Each tone sets three custom properties; the base rule uses them.
 $tones: (
-  "neutral": (#f3f4f6, #374151, #d1d5db),
-  "brand": (t.$brand-soft, #9a3412, t.$brand-border),
-  "success": (#ecfdf5, #065f46, #6ee7b7),
-  "warning": (#fffbeb, #92400e, #fcd34d),
-  "danger": (#fef2f2, #991b1b, #fca5a5),
-  "info": (#eff6ff, #1e40af, #93c5fd),
-  "purple": (#f5f3ff, #5b21b6, #c4b5fd),
-  "teal": (#f0fdfa, #115e59, #5eead4),
-  "slate": (#f1f5f9, #334155, #94a3b8),
-  "indigo": (#eef2ff, #3730a3, #a5b4fc),
-  "pink": (#fdf2f8, #9d174d, #f9a8d4),
-  "cyan": (#ecfeff, #155e75, #67e8f9),
-  "rose": (#fff1f2, #9f1239, #fda4af),
-  "lime": (#f7fee7, #3f6212, #bef264),
-  "brown": (#fdf8f3, #78350f, #d6a77a),
+  "neutral": (
+    #f3f4f6,
+    #374151,
+    #d1d5db,
+  ),
+  "brand": (
+    t.$brand-soft,
+    #9a3412,
+    t.$brand-border,
+  ),
+  "success": (
+    #ecfdf5,
+    #065f46,
+    #6ee7b7,
+  ),
+  "warning": (
+    #fffbeb,
+    #92400e,
+    #fcd34d,
+  ),
+  "danger": (
+    #fef2f2,
+    #991b1b,
+    #fca5a5,
+  ),
+  "info": (
+    #eff6ff,
+    #1e40af,
+    #93c5fd,
+  ),
+  "purple": (
+    #f5f3ff,
+    #5b21b6,
+    #c4b5fd,
+  ),
+  "teal": (
+    #f0fdfa,
+    #115e59,
+    #5eead4,
+  ),
+  "slate": (
+    #f1f5f9,
+    #334155,
+    #94a3b8,
+  ),
+  "indigo": (
+    #eef2ff,
+    #3730a3,
+    #a5b4fc,
+  ),
+  "pink": (
+    #fdf2f8,
+    #9d174d,
+    #f9a8d4,
+  ),
+  "cyan": (
+    #ecfeff,
+    #155e75,
+    #67e8f9,
+  ),
+  "rose": (
+    #fff1f2,
+    #9f1239,
+    #fda4af,
+  ),
+  "lime": (
+    #f7fee7,
+    #3f6212,
+    #bef264,
+  ),
+  "brown": (
+    #fdf8f3,
+    #78350f,
+    #d6a77a,
+  ),
 );
 
 .chip {

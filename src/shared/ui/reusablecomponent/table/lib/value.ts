@@ -16,13 +16,19 @@ export function readField(row: unknown, key: string): unknown {
 }
 
 /** The single source of a column's value, shared by render, sort, filter, search and export. */
-export function getColumnValue<TData>(row: TData, column: TableColumn<TData>): unknown {
+export function getColumnValue<TData>(
+  row: TData,
+  column: TableColumn<TData>,
+): unknown {
   if (column.accessorFn) return column.accessorFn(row);
   return readField(row, column.accessorKey ?? column.id);
 }
 
 /** Text shown for a value in filter options, chips and matching. */
-export function toDisplayValue(value: unknown, customValueGetter?: (value: unknown) => string): string {
+export function toDisplayValue(
+  value: unknown,
+  customValueGetter?: (value: unknown) => string,
+): string {
   if (customValueGetter) return customValueGetter(value);
   if (typeof value === "boolean") return value ? "active" : "inactive";
   return String(value);

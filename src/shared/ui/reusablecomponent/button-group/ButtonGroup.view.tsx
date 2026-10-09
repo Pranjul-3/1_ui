@@ -13,9 +13,17 @@ export interface ButtonGroupProps {
  * Buttons joined into one control with thin separators (e.g. row actions: Preview | Pause | ⋯).
  * Put shared `Button`s (ghost) and / or a `RowActions` inside; their own borders and corners are flattened.
  */
-export function ButtonGroup({ children, ariaLabel, className }: ButtonGroupProps) {
+export function ButtonGroup({
+  children,
+  ariaLabel,
+  className,
+}: ButtonGroupProps) {
   return (
-    <div role="group" aria-label={ariaLabel} className={cx(styles.root, className)}>
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className={cx(styles.root, className)}
+    >
       {children}
     </div>
   );

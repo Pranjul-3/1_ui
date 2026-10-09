@@ -13,7 +13,13 @@ export function FilterPanel<TData>({ table }: TableSectionProps<TData>) {
     <aside className={styles.root} aria-label={TABLE_TEXT.filtersTitle}>
       <header className={styles.header}>
         <h3 className={styles.title}>{TABLE_TEXT.filtersTitle}</h3>
-        <Button variant="ghost" size="sm" icon={<X size={16} />} aria-label={TABLE_TEXT.closeFilters} onClick={filters.togglePanel} />
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<X size={16} />}
+          aria-label={TABLE_TEXT.closeFilters}
+          onClick={filters.togglePanel}
+        />
       </header>
 
       <div className={styles.fields}>

@@ -10,11 +10,23 @@ interface Options<TData> {
   resetKey?: string | number | null;
 }
 
-export function useTablePagination<TData>({ rows, enabled, defaultPageSize, server, resetKey }: Options<TData>) {
+export function useTablePagination<TData>({
+  rows,
+  enabled,
+  defaultPageSize,
+  server,
+  resetKey,
+}: Options<TData>) {
   // The page belongs to one reset key: a new key starts at page 1 (derived, so no effect / flash).
-  const [paged, setPaged] = useState<{ key: Options<TData>["resetKey"]; page: number }>({ key: resetKey, page: 1 });
+  const [paged, setPaged] = useState<{
+    key: Options<TData>["resetKey"];
+    page: number;
+  }>({ key: resetKey, page: 1 });
   const page = paged.key === resetKey ? paged.page : 1;
-  const setPage = useCallback((next: number) => setPaged({ key: resetKey, page: next }), [resetKey]);
+  const setPage = useCallback(
+    (next: number) => setPaged({ key: resetKey, page: next }),
+    [resetKey],
+  );
   const [clientPageSize, setClientPageSize] = useState(defaultPageSize);
 
   const totalItems = server ? server.totalRecords : rows.length;
@@ -50,5 +62,13 @@ export function useTablePagination<TData>({ rows, enabled, defaultPageSize, serv
   /** Row number of the first row on the page, minus one. */
   const rowOffset = enabled ? (currentPage - 1) * pageSize : 0;
 
-  return { currentPage, pageSize, totalItems, pageRows, rowOffset, goToPage, changePageSize };
+  return {
+    currentPage,
+    pageSize,
+    totalItems,
+    pageRows,
+    rowOffset,
+    goToPage,
+    changePageSize,
+  };
 }

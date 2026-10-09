@@ -23,7 +23,10 @@ export function normalizePositional(text: string): string {
 }
 
 /** Keep examples of variables that still exist; new ones start empty. */
-export function syncExamples(previous: Record<string, string>, names: string[]): Record<string, string> {
+export function syncExamples(
+  previous: Record<string, string>,
+  names: string[],
+): Record<string, string> {
   return Object.fromEntries(names.map((name) => [name, previous[name] ?? ""]));
 }
 
@@ -38,29 +41,59 @@ export function insertVariable(
 ): { text: string; cursor: number } {
   const start = selection?.start ?? text.length;
   const end = selection?.end ?? text.length;
-  const token = format === "NAMED" ? "{{}}" : `{{${variablesIn(text, "POSITIONAL").length + 1}}}`;
+  const token =
+    format === "NAMED"
+      ? "{{}}"
+      : `{{${variablesIn(text, "POSITIONAL").length + 1}}}`;
   const raw = text.slice(0, start) + token + text.slice(end);
   if (format === "NAMED") return { text: raw, cursor: start + 2 };
   const normalized = normalizePositional(raw);
   const after = normalized.slice(start).match(/{{\d+}}/);
-  return { text: normalized, cursor: start + (after?.index ?? 0) + (after?.[0].length ?? token.length) };
+  return {
+    text: normalized,
+    cursor: start + (after?.index ?? 0) + (after?.[0].length ?? token.length),
+  };
 }
 
 export type WaTextFormat = "bold" | "italic" | "strikethrough" | "monospace";
 
-const MARKERS: Record<WaTextFormat, string> = { bold: "*", italic: "_", strikethrough: "~", monospace: "```" };
+const MARKERS: Record<WaTextFormat, string> = {
+  bold: "*",
+  italic: "_",
+  strikethrough: "~",
+  monospace: "```",
+};
 
 /** Wraps the selection in WhatsApp markers (*bold*, _italic_, ~strike~, ```mono```). */
-export function applyFormat(text: string, format: WaTextFormat, selection: { start: number; end: number } | null) {
+export function applyFormat(
+  text: string,
+  format: WaTextFormat,
+  selection: { start: number; end: number } | null,
+) {
   const start = selection?.start ?? text.length;
   const end = selection?.end ?? text.length;
   const marker = MARKERS[format];
-  return { text: text.slice(0, start) + marker + text.slice(start, end) + marker + text.slice(end), cursor: start + marker.length };
+  return {
+    text:
+      text.slice(0, start) +
+      marker +
+      text.slice(start, end) +
+      marker +
+      text.slice(end),
+    cursor: start + marker.length,
+  };
 }
 
 /** Inserts plain text (e.g. an emoji) at the cursor. */
-export function insertAt(text: string, insert: string, selection: { start: number; end: number } | null) {
+export function insertAt(
+  text: string,
+  insert: string,
+  selection: { start: number; end: number } | null,
+) {
   const start = selection?.start ?? text.length;
   const end = selection?.end ?? text.length;
-  return { text: text.slice(0, start) + insert + text.slice(end), cursor: start + insert.length };
+  return {
+    text: text.slice(0, start) + insert + text.slice(end),
+    cursor: start + insert.length,
+  };
 }

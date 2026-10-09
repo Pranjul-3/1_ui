@@ -9,7 +9,11 @@ export function Button(props: ButtonProps) {
 
   const button = (
     <button {...b.buttonProps}>
-      {b.loading ? <Loader2 className={styles.spinner} size={16} aria-hidden /> : b.icon}
+      {b.loading ? (
+        <Loader2 className={styles.spinner} size={16} aria-hidden />
+      ) : (
+        b.icon
+      )}
       {b.hasLabel && <span className={styles.label}>{b.children}</span>}
       {b.iconRight}
     </button>

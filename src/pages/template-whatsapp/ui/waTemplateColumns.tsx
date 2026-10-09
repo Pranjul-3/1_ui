@@ -13,6 +13,7 @@ import {
   type TableColumn,
 } from "@/shared/ui/reusablecomponent";
 import styles from "./TemplateWhatsappPage.module.scss";
+import { waCategoryTone, waStatusTone } from "@/entities/wa-template";
 
 const languageLabel = (code: string) =>
   WA_LANGUAGE_OPTIONS.find((o) => o.value === code)?.label ?? code;
@@ -69,6 +70,7 @@ export const waTemplateColumns = (
           WA_CATEGORY_LABELS[value as keyof typeof WA_CATEGORY_LABELS] ??
           String(value)
         }
+        tone={waCategoryTone(String(value))}
         size="sm"
       />
     ),
@@ -98,7 +100,12 @@ export const waTemplateColumns = (
     cell: ({ row }) => (
       <span className={styles.status}>
         {row.status.map((status) => (
-          <Chip key={status} label={statusLabel(status)} size="sm" />
+          <Chip
+            key={status}
+            label={statusLabel(status)}
+            tone={waStatusTone(status)}
+            size="sm"
+          />
         ))}
         {row.status.includes("REJECTED") && row.data?.reason && (
           <Tooltip isInfotip content={T.rejectionReason(row.data.reason)} />

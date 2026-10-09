@@ -19,11 +19,22 @@ export function DateDropdown(props: DateDropdownProps) {
         onChange={d.handlePresetChange}
         clearable={false}
         disabled={disabled}
-        helperText={d.appliedCustom && !d.isEditingCustom ? DATE_DROPDOWN_TEXT.appliedRange(d.appliedCustom.from, d.appliedCustom.to) : undefined}
+        helperText={
+          d.appliedCustom && !d.isEditingCustom
+            ? DATE_DROPDOWN_TEXT.appliedRange(
+                d.appliedCustom.from,
+                d.appliedCustom.to,
+              )
+            : undefined
+        }
       />
 
       {d.draft && (
-        <div className={styles.panel} role="group" aria-label={DATE_DROPDOWN_TEXT.customRangeAria}>
+        <div
+          className={styles.panel}
+          role="group"
+          aria-label={DATE_DROPDOWN_TEXT.customRangeAria}
+        >
           <div className={styles.fields}>
             <label className={styles.field}>
               <span>{DATE_DROPDOWN_TEXT.from}</span>
@@ -50,13 +61,20 @@ export function DateDropdown(props: DateDropdownProps) {
             </label>
           </div>
 
-          {!d.isDraftValid && <p className={styles.error}>{DATE_DROPDOWN_TEXT.invalidRange}</p>}
+          {!d.isDraftValid && (
+            <p className={styles.error}>{DATE_DROPDOWN_TEXT.invalidRange}</p>
+          )}
 
           <div className={styles.actions}>
             <Button variant="outline" size="sm" onClick={d.cancelCustom}>
               {DATE_DROPDOWN_TEXT.cancel}
             </Button>
-            <Button size="sm" onClick={d.applyCustom} disabled={!d.isDraftValid} disabledReason={DATE_DROPDOWN_TEXT.invalidRange}>
+            <Button
+              size="sm"
+              onClick={d.applyCustom}
+              disabled={!d.isDraftValid}
+              disabledReason={DATE_DROPDOWN_TEXT.invalidRange}
+            >
               {DATE_DROPDOWN_TEXT.apply}
             </Button>
           </div>

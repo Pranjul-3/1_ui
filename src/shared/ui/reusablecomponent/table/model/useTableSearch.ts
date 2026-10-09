@@ -42,7 +42,10 @@ export function useTableSearch<TData>({
 
   const { enabled, minChars, limit } = suggestionOptions;
   const suggestions = useMemo(
-    () => (enabled ? getSearchSuggestions(rows, searchableColumns, query, minChars, limit) : []),
+    () =>
+      enabled
+        ? getSearchSuggestions(rows, searchableColumns, query, minChars, limit)
+        : [],
     [enabled, rows, searchableColumns, query, minChars, limit],
   );
 

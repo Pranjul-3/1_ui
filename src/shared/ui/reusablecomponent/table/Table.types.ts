@@ -58,8 +58,7 @@ export interface CellContext<TData> {
 }
 
 export type HeaderRenderer<TData> =
-  | ReactNode
-  | ((context: { column: TableColumn<TData> }) => ReactNode);
+  ReactNode | ((context: { column: TableColumn<TData> }) => ReactNode);
 
 export interface TableColumn<TData> {
   id: string;
@@ -142,12 +141,12 @@ export interface TableProps<TData> {
   /* Toolbar */
   toolbarContent?: ReactNode;
   /**
-   * Shown at the far left of the toolbar (e.g. the selectors that decide what the table lists: WABA,
-   * sender profile + message type). Dropdowns inside take the buttons' height.
+   * Shown at the far left of the toolbar (e.g. the selectors that decide what the table lists: an
+   * account, a profile). Dropdowns inside take the buttons' height.
    */
   leftHeaderComponent?: ReactNode;
   /**
-   * Client-side paging goes back to page 1 whenever this value changes (e.g. the selected WABA).
+   * Client-side paging goes back to page 1 whenever this value changes (e.g. the selected account).
    * Server-side paging resets in the page's own state instead.
    */
   resetPageKey?: string | number | null;

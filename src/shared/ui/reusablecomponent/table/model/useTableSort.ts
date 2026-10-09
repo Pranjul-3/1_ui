@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { sortRows } from "../lib";
-import type { ServerSideSorting, SortDirection, SortState, TableColumn } from "../Table.types";
+import type {
+  ServerSideSorting,
+  SortDirection,
+  SortState,
+  TableColumn,
+} from "../Table.types";
 
 interface Options<TData> {
   rows: TData[];
@@ -12,13 +17,17 @@ export function useTableSort<TData>({ rows, columns, server }: Options<TData>) {
   const [clientSort, setClientSort] = useState<SortState | null>(null);
 
   const serverKeyOf = useCallback(
-    (columnId: string) => columns.find((c) => c.id === columnId)?.serverSideKey ?? columnId,
+    (columnId: string) =>
+      columns.find((c) => c.id === columnId)?.serverSideKey ?? columnId,
     [columns],
   );
 
   const getDirection = useCallback(
     (columnId: string): SortDirection | null => {
-      if (server) return server.sortColumn === serverKeyOf(columnId) ? server.sortDirection : null;
+      if (server)
+        return server.sortColumn === serverKeyOf(columnId)
+          ? server.sortDirection
+          : null;
       return clientSort?.columnId === columnId ? clientSort.direction : null;
     },
     [server, clientSort, serverKeyOf],

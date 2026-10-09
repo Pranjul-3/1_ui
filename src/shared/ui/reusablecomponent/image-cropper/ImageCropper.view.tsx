@@ -6,7 +6,11 @@ import { Button } from "../button";
 import { SegmentedControl } from "../segmented-control";
 import { CROPPER_ZOOM_STEP } from "./ImageCropper.config";
 import { useImageCropper } from "./ImageCropper.hook";
-import type { CropMode, FitBackground, ImageCropperProps } from "./ImageCropper.types";
+import type {
+  CropMode,
+  FitBackground,
+  ImageCropperProps,
+} from "./ImageCropper.types";
 import styles from "./ImageCropper.module.scss";
 
 const MODE_ICONS: Record<CropMode, ReactNode> = {
@@ -42,21 +46,36 @@ export function ImageCropper(props: ImageCropperProps) {
           <SegmentedControl
             ariaLabel={CROPPER_TEXT.modeLabel}
             size="sm"
-            options={c.modes.map((m) => ({ value: m, label: CROPPER_TEXT.modes[m], icon: MODE_ICONS[m] }))}
+            options={c.modes.map((m) => ({
+              value: m,
+              label: CROPPER_TEXT.modes[m],
+              icon: MODE_ICONS[m],
+            }))}
             value={c.mode}
             onChange={c.setMode}
           />
-          <span className={styles.modeHint}>{CROPPER_TEXT.modeHints[c.mode]}</span>
+          <span className={styles.modeHint}>
+            {CROPPER_TEXT.modeHints[c.mode]}
+          </span>
         </div>
       )}
 
       {/* Hidden source: gives the natural size and is what gets drawn on export. */}
       {c.imageUrl && (
-        <img ref={c.sourceRef} src={c.imageUrl} alt="" hidden onLoad={c.handleImageLoad} onError={c.handleImageError} />
+        <img
+          ref={c.sourceRef}
+          src={c.imageUrl}
+          alt=""
+          hidden
+          onLoad={c.handleImageLoad}
+          onError={c.handleImageError}
+        />
       )}
 
       <div ref={c.stageRef} className={styles.stage}>
-        {c.loadError && <p className={styles.overlayMessage}>{CROPPER_TEXT.loadError}</p>}
+        {c.loadError && (
+          <p className={styles.overlayMessage}>{CROPPER_TEXT.loadError}</p>
+        )}
 
         {c.ready && c.mode === "crop" && (
           <div
@@ -69,16 +88,31 @@ export function ImageCropper(props: ImageCropperProps) {
             onKeyDown={c.box.handleKeyDown}
             {...c.box.pointerHandlers}
           >
-            <img src={c.imageUrl} alt="" draggable={false} className={styles.fill} />
+            <img
+              src={c.imageUrl}
+              alt=""
+              draggable={false}
+              className={styles.fill}
+            />
             {sel && (
               <div
                 className={styles.selection}
                 data-handle="move"
-                style={{ left: sel.x * k, top: sel.y * k, width: sel.width * k, height: (sel.width * k * c.ratio.height) / c.ratio.width }}
+                style={{
+                  left: sel.x * k,
+                  top: sel.y * k,
+                  width: sel.width * k,
+                  height: (sel.width * k * c.ratio.height) / c.ratio.width,
+                }}
               >
                 <span className={styles.grid} aria-hidden />
                 {CORNERS.map((corner) => (
-                  <span key={corner} data-handle={corner} className={cx(styles.handle, styles[corner])} aria-hidden />
+                  <span
+                    key={corner}
+                    data-handle={corner}
+                    className={cx(styles.handle, styles[corner])}
+                    aria-hidden
+                  />
                 ))}
               </div>
             )}
@@ -86,14 +120,30 @@ export function ImageCropper(props: ImageCropperProps) {
         )}
 
         {c.ready && c.mode === "fit" && (
-          <div className={styles.frame} style={{ width: c.frame.width, height: c.frame.height, background: c.fitBackground === "color" ? c.color : undefined }}>
+          <div
+            className={styles.frame}
+            style={{
+              width: c.frame.width,
+              height: c.frame.height,
+              background: c.fitBackground === "color" ? c.color : undefined,
+            }}
+          >
             {c.fitBackground === "blur" && (
               <>
-                <img src={c.imageUrl} alt="" className={cx(styles.fill, styles.cover, styles.blur)} />
+                <img
+                  src={c.imageUrl}
+                  alt=""
+                  className={cx(styles.fill, styles.cover, styles.blur)}
+                />
                 <span className={styles.darken} aria-hidden />
               </>
             )}
-            <img src={c.imageUrl} alt="" draggable={false} className={cx(styles.fill, styles.contain)} />
+            <img
+              src={c.imageUrl}
+              alt=""
+              draggable={false}
+              className={cx(styles.fill, styles.contain)}
+            />
           </div>
         )}
 
@@ -101,7 +151,11 @@ export function ImageCropper(props: ImageCropperProps) {
           <div
             ref={c.frameRef}
             className={cx(styles.frame, styles.draggable)}
-            style={{ width: c.frame.width, height: c.frame.height, background: c.color }}
+            style={{
+              width: c.frame.width,
+              height: c.frame.height,
+              background: c.color,
+            }}
             tabIndex={0}
             role="group"
             aria-roledescription={CROPPER_TEXT.roleDescription}
@@ -115,7 +169,12 @@ export function ImageCropper(props: ImageCropperProps) {
                 alt=""
                 draggable={false}
                 className={styles.placed}
-                style={{ left: c.placedRect.x, top: c.placedRect.y, width: c.placedRect.width, height: c.placedRect.height }}
+                style={{
+                  left: c.placedRect.x,
+                  top: c.placedRect.y,
+                  width: c.placedRect.width,
+                  height: c.placedRect.height,
+                }}
               />
             )}
             <span className={styles.grid} aria-hidden />
@@ -126,7 +185,14 @@ export function ImageCropper(props: ImageCropperProps) {
       <div className={styles.toolbar}>
         {c.mode === "drag" && (
           <>
-            <Button variant="ghost" size="sm" icon={<ZoomOut size={16} />} aria-label={CROPPER_TEXT.zoomOut} onClick={c.panZoom.zoomOut} disabled={!c.ready || c.panZoom.zoom <= c.panZoom.bounds.min} />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<ZoomOut size={16} />}
+              aria-label={CROPPER_TEXT.zoomOut}
+              onClick={c.panZoom.zoomOut}
+              disabled={!c.ready || c.panZoom.zoom <= c.panZoom.bounds.min}
+            />
             <input
               type="range"
               name="cropper-zoom"
@@ -139,32 +205,59 @@ export function ImageCropper(props: ImageCropperProps) {
               aria-label={CROPPER_TEXT.zoom}
               onChange={(e) => c.panZoom.setZoom(Number(e.target.value))}
             />
-            <Button variant="ghost" size="sm" icon={<ZoomIn size={16} />} aria-label={CROPPER_TEXT.zoomIn} onClick={c.panZoom.zoomIn} disabled={!c.ready || c.panZoom.zoom >= c.panZoom.bounds.max} />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<ZoomIn size={16} />}
+              aria-label={CROPPER_TEXT.zoomIn}
+              onClick={c.panZoom.zoomIn}
+              disabled={!c.ready || c.panZoom.zoom >= c.panZoom.bounds.max}
+            />
           </>
         )}
         {c.mode === "fit" && (
           <SegmentedControl
             ariaLabel={CROPPER_TEXT.backgroundLabel}
             size="sm"
-            options={FIT_BACKGROUNDS.map((b) => ({ value: b, label: CROPPER_TEXT.backgrounds[b] }))}
+            options={FIT_BACKGROUNDS.map((b) => ({
+              value: b,
+              label: CROPPER_TEXT.backgrounds[b],
+            }))}
             value={c.fitBackground}
             onChange={c.setFitBackground}
           />
         )}
-        {(c.mode === "drag" || (c.mode === "fit" && c.fitBackground === "color")) && (
+        {(c.mode === "drag" ||
+          (c.mode === "fit" && c.fitBackground === "color")) && (
           <label className={styles.colorPicker}>
-            <input type="color" name="cropper-background" value={c.color} onChange={(e) => c.setColor(e.target.value)} aria-label={CROPPER_TEXT.backgroundColor} />
+            <input
+              type="color"
+              name="cropper-background"
+              value={c.color}
+              onChange={(e) => c.setColor(e.target.value)}
+              aria-label={CROPPER_TEXT.backgroundColor}
+            />
             <span>{CROPPER_TEXT.backgroundColor}</span>
           </label>
         )}
-        <Button variant="ghost" size="sm" icon={<RotateCcw size={16} />} onClick={c.resetMode} disabled={!c.ready}>
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<RotateCcw size={16} />}
+          onClick={c.resetMode}
+          disabled={!c.ready}
+        >
           {CROPPER_TEXT.reset}
         </Button>
       </div>
 
       <p className={styles.meta}>
         <span>{CROPPER_TEXT.ratio(c.ratio.width, c.ratio.height)}</span>
-        {c.outSize && <span>{CROPPER_TEXT.outputSize(c.outSize.width, c.outSize.height)}</span>}
+        {c.outSize && (
+          <span>
+            {CROPPER_TEXT.outputSize(c.outSize.width, c.outSize.height)}
+          </span>
+        )}
       </p>
 
       {c.exportError && (
@@ -175,11 +268,21 @@ export function ImageCropper(props: ImageCropperProps) {
 
       <div className={styles.actions}>
         {onCancel && (
-          <Button variant="outline" onClick={onCancel} disabled={c.isProcessing} disabledReason={BUTTON_TEXT.busy}>
+          <Button
+            variant="outline"
+            onClick={onCancel}
+            disabled={c.isProcessing}
+            disabledReason={BUTTON_TEXT.busy}
+          >
             {CROPPER_TEXT.cancel}
           </Button>
         )}
-        <Button onClick={c.crop} loading={c.isProcessing} disabled={!c.ready} disabledReason={CROPPER_TEXT.notReady}>
+        <Button
+          onClick={c.crop}
+          loading={c.isProcessing}
+          disabled={!c.ready}
+          disabledReason={CROPPER_TEXT.notReady}
+        >
           {CROPPER_TEXT.apply}
         </Button>
       </div>

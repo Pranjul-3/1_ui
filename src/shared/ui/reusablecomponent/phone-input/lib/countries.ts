@@ -1,4 +1,8 @@
-import { getCountries, getCountryCallingCode, type CountryCode } from "libphonenumber-js/min";
+import {
+  getCountries,
+  getCountryCallingCode,
+  type CountryCode,
+} from "libphonenumber-js/min";
 
 export interface CountryEntry {
   iso: CountryCode;
@@ -8,16 +12,27 @@ export interface CountryEntry {
 }
 
 /** 🇮🇳 from "IN" (regional indicator symbols). */
-export const flagOf = (iso: string) => String.fromCodePoint(...[...iso.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+export const flagOf = (iso: string) =>
+  String.fromCodePoint(
+    ...[...iso.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65),
+  );
 
 let cache: CountryEntry[] | null = null;
 
 /** All countries with calling codes; names in the browser's language. */
 export function countryList(): CountryEntry[] {
   if (cache) return cache;
-  const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames([], { type: "region" }) : null;
+  const names =
+    typeof Intl.DisplayNames === "function"
+      ? new Intl.DisplayNames([], { type: "region" })
+      : null;
   cache = getCountries()
-    .map((iso) => ({ iso, code: getCountryCallingCode(iso), name: names?.of(iso) ?? iso, flag: flagOf(iso) }))
+    .map((iso) => ({
+      iso,
+      code: getCountryCallingCode(iso),
+      name: names?.of(iso) ?? iso,
+      flag: flagOf(iso),
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return cache;
 }
@@ -29,7 +44,10 @@ export function browserCountry(): CountryCode | undefined {
 }
 
 /** Splits "+91123" into the country and the rest; prefers `preferred` when several share the code. */
-export function splitNumber(value: string, preferred?: string): { country?: CountryEntry; rest: string } {
+export function splitNumber(
+  value: string,
+  preferred?: string,
+): { country?: CountryEntry; rest: string } {
   if (!value.startsWith("+")) return { rest: value };
   const digits = value.slice(1);
   const matches = countryList().filter((c) => digits.startsWith(c.code));

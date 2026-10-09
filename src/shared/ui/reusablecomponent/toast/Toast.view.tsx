@@ -1,4 +1,10 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  X,
+} from "lucide-react";
 import { useCallback, type ReactNode } from "react";
 import { TOAST_TEXT } from "@/shared/config/constants";
 import { TOAST_MAX_VISIBLE } from "@/shared/config/toast.config";
@@ -30,10 +36,19 @@ function Toast(props: ToastProps) {
     >
       <span className={styles.icon}>{ICONS[toast.type]}</span>
       <p className={styles.message}>{toast.message}</p>
-      <button type="button" className={styles.close} aria-label={TOAST_TEXT.dismiss} onClick={() => onDismiss(toast.id)}>
+      <button
+        type="button"
+        className={styles.close}
+        aria-label={TOAST_TEXT.dismiss}
+        onClick={() => onDismiss(toast.id)}
+      >
         <X size={14} />
       </button>
-      <span className={styles.progress} style={{ animationDuration: `${toast.durationMs}ms` }} aria-hidden />
+      <span
+        className={styles.progress}
+        style={{ animationDuration: `${toast.durationMs}ms` }}
+        aria-hidden
+      />
     </div>
   );
 }

@@ -8,7 +8,8 @@ export const splitMultiValue = (value: string): string[] =>
     .map((part) => part.trim())
     .filter(Boolean);
 
-export const joinMultiValue = (values: string[]): string => values.join(MULTI_VALUE_DELIMITER);
+export const joinMultiValue = (values: string[]): string =>
+  values.join(MULTI_VALUE_DELIMITER);
 
 function matchesText(
   value: unknown,
@@ -16,12 +17,14 @@ function matchesText(
   customValueGetter?: (value: unknown) => string,
 ): boolean {
   if (value == null) return false;
-  if (Array.isArray(value)) return value.some((item) => matchesText(item, query, customValueGetter));
+  if (Array.isArray(value))
+    return value.some((item) => matchesText(item, query, customValueGetter));
 
   const needle = query.toLowerCase();
   const display = toDisplayValue(value, customValueGetter).toLowerCase();
 
-  if (typeof value === "boolean") return display === needle || String(value) === needle;
+  if (typeof value === "boolean")
+    return display === needle || String(value) === needle;
   if (EXACT_MATCH_WORDS.includes(needle)) return display === needle;
   return display.includes(needle);
 }
@@ -29,7 +32,12 @@ function matchesText(
 function matchesNumber(value: unknown, query: string): boolean {
   const expected = Number(query);
   const actual = Number(value);
-  return value != null && !Number.isNaN(expected) && !Number.isNaN(actual) && actual === expected;
+  return (
+    value != null &&
+    !Number.isNaN(expected) &&
+    !Number.isNaN(actual) &&
+    actual === expected
+  );
 }
 
 /** Compares calendar days. `YYYY-MM-DD` input is read as a local date, not UTC. */
@@ -45,7 +53,11 @@ function matchesDate(value: unknown, query: string): boolean {
   return actual.toDateString() === expected.toDateString();
 }
 
-function matchesFilter<TData>(row: TData, column: TableColumn<TData>, query: string): boolean {
+function matchesFilter<TData>(
+  row: TData,
+  column: TableColumn<TData>,
+  query: string,
+): boolean {
   const value = getColumnValue(row, column);
 
   switch (column.filterType) {
@@ -72,11 +84,16 @@ export function filterRows<TData>(
   });
   if (active.length === 0) return rows;
 
-  return rows.filter((row) => active.every(({ column, query }) => matchesFilter(row, column, query)));
+  return rows.filter((row) =>
+    active.every(({ column, query }) => matchesFilter(row, column, query)),
+  );
 }
 
 /** Sorted unique values of a column, for use as dropdown options. */
-export function getFilterOptions<TData>(rows: TData[], column: TableColumn<TData>): FilterOption[] {
+export function getFilterOptions<TData>(
+  rows: TData[],
+  column: TableColumn<TData>,
+): FilterOption[] {
   const getter = column.filterConfig?.customValueGetter;
   const unique = new Set<string>();
 
@@ -84,7 +101,9 @@ export function getFilterOptions<TData>(rows: TData[], column: TableColumn<TData
     const value = getColumnValue(row, column);
     if (value == null) continue;
     if (Array.isArray(value) && !getter) {
-      value.filter((item) => item != null).forEach((item) => unique.add(String(item)));
+      value
+        .filter((item) => item != null)
+        .forEach((item) => unique.add(String(item)));
     } else {
       unique.add(toDisplayValue(value, getter));
     }

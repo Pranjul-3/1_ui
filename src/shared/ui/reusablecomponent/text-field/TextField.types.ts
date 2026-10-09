@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import type { ButtonVariant } from "../button";
 
 export type TextFieldStatus = "default" | "success" | "warning" | "error";
-export type TextFieldInputType = "text" | "email" | "password" | "number" | "tel" | "url" | "search" | "date";
+export type TextFieldInputType =
+  "text" | "email" | "password" | "number" | "tel" | "url" | "search" | "date";
 export type TextFieldValidateOn = "change" | "blur";
 export type TextFieldActionState = "idle" | "loading" | "success" | "fail";
 

@@ -37,28 +37,44 @@ export function DurationField({
   const id = useId();
   const parts = split(value, units);
   const set = (unit: DurationUnit, n: number) => {
-    const next = { ...parts, [unit]: Math.min(Math.max(0, Math.floor(n) || 0), DURATION_MAX[unit]) };
-    onChange(units.reduce((sum, u) => sum + (next[u] ?? 0) * UNIT_SECONDS[u], 0));
+    const next = {
+      ...parts,
+      [unit]: Math.min(Math.max(0, Math.floor(n) || 0), DURATION_MAX[unit]),
+    };
+    onChange(
+      units.reduce((sum, u) => sum + (next[u] ?? 0) * UNIT_SECONDS[u], 0),
+    );
   };
-  const step = (unit: DurationUnit) => (event: KeyboardEvent<HTMLInputElement>) => {
-    const delta = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    set(unit, (parts[unit] ?? 0) + delta);
-  };
+  const step =
+    (unit: DurationUnit) => (event: KeyboardEvent<HTMLInputElement>) => {
+      const delta =
+        event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
+      if (!delta) return;
+      event.preventDefault();
+      set(unit, (parts[unit] ?? 0) + delta);
+    };
 
   return (
     <div className={cx(styles.root, className)}>
       {label && (
         <span id={`${id}-label`} className={styles.label}>
           {label}
-          {required && <span className={styles.required} aria-hidden> *</span>}
+          {required && (
+            <span className={styles.required} aria-hidden>
+              {" "}
+              *
+            </span>
+          )}
         </span>
       )}
       <div
         role="group"
         aria-labelledby={label ? `${id}-label` : undefined}
-        className={cx(styles.field, !!error && styles.invalid, disabled && styles.disabled)}
+        className={cx(
+          styles.field,
+          !!error && styles.invalid,
+          disabled && styles.disabled,
+        )}
       >
         {units.map((u) => (
           <label key={u} className={styles.part}>
@@ -66,7 +82,9 @@ export function DurationField({
               type="text"
               inputMode="numeric"
               value={String(parts[u] ?? 0)}
-              onChange={(event) => set(u, Number(event.target.value.replace(/\D/g, "")))}
+              onChange={(event) =>
+                set(u, Number(event.target.value.replace(/\D/g, "")))
+              }
               onKeyDown={step(u)}
               onFocus={(event) => event.target.select()}
               aria-label={T.units[u]}

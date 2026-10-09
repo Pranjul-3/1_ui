@@ -25,7 +25,8 @@ export function useButton(props: ButtonProps) {
   } = props;
 
   const isDisabled = disabled || loading;
-  const hasLabel = children !== undefined && children !== null && children !== false;
+  const hasLabel =
+    children !== undefined && children !== null && children !== false;
   const isIconOnly = !!icon && !hasLabel;
 
   if (import.meta.env.DEV && isIconOnly && !domProps["aria-label"]) {

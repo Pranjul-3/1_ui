@@ -22,7 +22,12 @@ export function loadPersisted(
     const raw = window.localStorage.getItem(key);
     if (!raw) return undefined;
     const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed) || typeof parsed.version !== "number" || !isRecord(parsed.slices)) return undefined;
+    if (
+      !isRecord(parsed) ||
+      typeof parsed.version !== "number" ||
+      !isRecord(parsed.slices)
+    )
+      return undefined;
     if (parsed.version > version) return undefined;
     let slices: PersistedSlices = parsed.slices;
     for (let from = parsed.version; from < version; from++) {
@@ -38,7 +43,11 @@ export function loadPersisted(
   }
 }
 
-export function savePersisted(key: string, version: number, slices: PersistedSlices) {
+export function savePersisted(
+  key: string,
+  version: number,
+  slices: PersistedSlices,
+) {
   try {
     window.localStorage.setItem(key, JSON.stringify({ version, slices }));
   } catch {
@@ -59,9 +68,11 @@ export function mergeOverDefaults<T>(defaults: T, saved: unknown): T {
   if (isRecord(defaults)) {
     if (!isRecord(saved)) return defaults;
     const merged: Record<string, unknown> = { ...saved };
-    for (const [field, fallback] of Object.entries(defaults)) merged[field] = mergeOverDefaults(fallback, saved[field]);
+    for (const [field, fallback] of Object.entries(defaults))
+      merged[field] = mergeOverDefaults(fallback, saved[field]);
     return merged as T;
   }
-  if (Array.isArray(defaults)) return (Array.isArray(saved) ? saved : defaults) as T;
+  if (Array.isArray(defaults))
+    return (Array.isArray(saved) ? saved : defaults) as T;
   return (typeof saved === typeof defaults ? saved : defaults) as T;
 }

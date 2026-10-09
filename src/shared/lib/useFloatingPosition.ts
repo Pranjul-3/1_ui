@@ -26,7 +26,8 @@ export interface FloatingOptions {
   minWidth?: number;
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 const samePosition = (a: FloatingPosition | null, b: FloatingPosition) =>
   !!a &&
@@ -51,7 +52,13 @@ const samePosition = (a: FloatingPosition | null, b: FloatingPosition) =>
 export function useFloatingPosition(
   anchorRef: RefObject<HTMLElement | null>,
   floatingRef: RefObject<HTMLElement | null>,
-  { open, maxHeight, offset = 4, viewportMargin = 8, minWidth = 0 }: FloatingOptions,
+  {
+    open,
+    maxHeight,
+    offset = 4,
+    viewportMargin = 8,
+    minWidth = 0,
+  }: FloatingOptions,
 ): FloatingPosition | null {
   const [position, setPosition] = useState<FloatingPosition | null>(null);
 
@@ -62,16 +69,31 @@ export function useFloatingPosition(
     const rect = anchor.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = window.innerHeight;
-    const contentHeight = Math.min(floatingRef.current?.scrollHeight ?? maxHeight, maxHeight);
+    const contentHeight = Math.min(
+      floatingRef.current?.scrollHeight ?? maxHeight,
+      maxHeight,
+    );
 
     const spaceBelow = viewportHeight - rect.bottom - offset - viewportMargin;
     const spaceAbove = rect.top - offset - viewportMargin;
     const placement: FloatingPlacement =
-      spaceBelow >= contentHeight || spaceBelow >= spaceAbove ? "bottom" : "top";
-    const available = Math.max(placement === "bottom" ? spaceBelow : spaceAbove, 0);
+      spaceBelow >= contentHeight || spaceBelow >= spaceAbove
+        ? "bottom"
+        : "top";
+    const available = Math.max(
+      placement === "bottom" ? spaceBelow : spaceAbove,
+      0,
+    );
 
-    const width = Math.min(Math.max(rect.width, minWidth), viewportWidth - viewportMargin * 2);
-    const left = clamp(rect.left, viewportMargin, viewportWidth - width - viewportMargin);
+    const width = Math.min(
+      Math.max(rect.width, minWidth),
+      viewportWidth - viewportMargin * 2,
+    );
+    const left = clamp(
+      rect.left,
+      viewportMargin,
+      viewportWidth - width - viewportMargin,
+    );
 
     const next: FloatingPosition = {
       placement,

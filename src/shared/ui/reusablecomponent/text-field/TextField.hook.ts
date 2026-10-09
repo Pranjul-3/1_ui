@@ -1,7 +1,19 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+} from "react";
 import { TEXT_FIELD_TEXT } from "@/shared/config/constants";
 import { TEXT_FIELD_MAX_AUTO_ROWS } from "./TextField.config";
-import type { TextFieldActionState, TextFieldProps, TextFieldStatus } from "./TextField.types";
+import type {
+  TextFieldActionState,
+  TextFieldProps,
+  TextFieldStatus,
+} from "./TextField.types";
 import { defaultCountLength, truncateToLimit } from "./lib/textLimit";
 
 const DIGITS_ONLY = /\D+/g;
@@ -44,7 +56,10 @@ export function useTextField(props: TextFieldProps) {
 
   /* ---------- validation ---------- */
   const runValidation = (next: string) => {
-    const message = required && !next.trim() ? TEXT_FIELD_TEXT.required : validate?.(next) ?? null;
+    const message =
+      required && !next.trim()
+        ? TEXT_FIELD_TEXT.required
+        : (validate?.(next) ?? null);
     setValidationError(message);
     if (message) onInvalid?.(message);
     else onValid?.(next);
@@ -52,10 +67,13 @@ export function useTextField(props: TextFieldProps) {
   };
 
   /* ---------- value changes ---------- */
-  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     let next = event.target.value;
     if (isNumber) next = next.replace(DIGITS_ONLY, "");
-    if (maxLength !== undefined) next = truncateToLimit(next, maxLength, countLength);
+    if (maxLength !== undefined)
+      next = truncateToLimit(next, maxLength, countLength);
     if (actionState !== "idle") setActionState("idle"); // old result no longer applies
     onChange(next);
     if (validateOn === "change" || touched) runValidation(next);
@@ -67,7 +85,9 @@ export function useTextField(props: TextFieldProps) {
     onBlur?.();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     if (event.key === "Escape") onEscape?.();
     // Enter submits single-line inputs; in a text box it adds a new line.
     if (event.key !== "Enter" || props.isTextbox) return;
@@ -97,7 +117,8 @@ export function useTextField(props: TextFieldProps) {
     try {
       const result = await action.onClick(value);
       if (!isMounted.current) return;
-      if (result === false) throw new Error(action.failMessage ?? TEXT_FIELD_TEXT.actionFailed);
+      if (result === false)
+        throw new Error(action.failMessage ?? TEXT_FIELD_TEXT.actionFailed);
       setActionState(action.showResult === false ? "idle" : "success");
       action.onSuccess?.(value);
     } catch (err) {
@@ -118,9 +139,16 @@ export function useTextField(props: TextFieldProps) {
   }, [autoResize, value]);
 
   /* ---------- status + message (single source) ---------- */
-  const actionFailMessage = actionState === "fail" ? action?.failMessage ?? TEXT_FIELD_TEXT.actionFailed : undefined;
-  const actionSuccessMessage = actionState === "success" ? action?.successMessage : undefined;
-  const errorMessage = error ?? (touched || validateOn === "change" ? validationError : null) ?? actionFailMessage;
+  const actionFailMessage =
+    actionState === "fail"
+      ? (action?.failMessage ?? TEXT_FIELD_TEXT.actionFailed)
+      : undefined;
+  const actionSuccessMessage =
+    actionState === "success" ? action?.successMessage : undefined;
+  const errorMessage =
+    error ??
+    (touched || validateOn === "change" ? validationError : null) ??
+    actionFailMessage;
 
   const status: TextFieldStatus = errorMessage
     ? "error"
@@ -129,7 +157,8 @@ export function useTextField(props: TextFieldProps) {
       : success || actionSuccessMessage
         ? "success"
         : "default";
-  const message = errorMessage ?? warning ?? success ?? actionSuccessMessage ?? helperText;
+  const message =
+    errorMessage ?? warning ?? success ?? actionSuccessMessage ?? helperText;
 
   return {
     id,

@@ -13,7 +13,14 @@ export interface ExamplesProps {
 }
 
 /** One sample value per variable, e.g. {{1}} → "Asha" (Meta needs them to review the template). */
-export function Examples({ hint, examples, format, fieldKey, error, onChange }: ExamplesProps) {
+export function Examples({
+  hint,
+  examples,
+  format,
+  fieldKey,
+  error,
+  onChange,
+}: ExamplesProps) {
   const names = Object.keys(examples);
   if (!names.length) return null;
   return (

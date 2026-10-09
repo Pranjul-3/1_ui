@@ -1,4 +1,5 @@
-export type DatePresetId = "today" | "yesterday" | "last7Days" | "thisMonth" | "lastMonth" | "custom";
+export type DatePresetId =
+  "today" | "yesterday" | "last7Days" | "thisMonth" | "lastMonth" | "custom";
 
 /** Inclusive range of the browser's local calendar days, as `YYYY-MM-DD`. */
 export interface DateRange {

@@ -1,6 +1,17 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useClickOutside } from "@/shared/lib";
-import { TOOLTIP_DEFAULT_HIDE_DELAY, TOOLTIP_DEFAULT_SHOW_DELAY, TOOLTIP_MAX_HEIGHT } from "./Tooltip.config";
+import {
+  TOOLTIP_DEFAULT_HIDE_DELAY,
+  TOOLTIP_DEFAULT_SHOW_DELAY,
+  TOOLTIP_MAX_HEIGHT,
+} from "./Tooltip.config";
 import type { TooltipCoords, TooltipProps } from "./Tooltip.types";
 import { computeTooltipCoords } from "./lib/placement";
 
@@ -26,7 +37,12 @@ export function useTooltip({
   const [isPinned, setPinned] = useState(false);
   const [coords, setCoords] = useState<TooltipCoords | null>(null);
 
-  const hasContent = !(content === null || content === undefined || content === false || content === "");
+  const hasContent = !(
+    content === null ||
+    content === undefined ||
+    content === false ||
+    content === ""
+  );
   const enabled = hasContent && !disabled;
 
   const clearTimer = () => window.clearTimeout(timer.current);
@@ -40,16 +56,13 @@ export function useTooltip({
     [enabled],
   );
 
-  const hide = useCallback(
-    (delay: number) => {
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => {
-        setOpen(false);
-        setPinned(false);
-      }, delay);
-    },
-    [],
-  );
+  const hide = useCallback((delay: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setOpen(false);
+      setPinned(false);
+    }, delay);
+  }, []);
 
   const close = useCallback(() => hide(0), [hide]);
 
@@ -69,7 +82,13 @@ export function useTooltip({
 
   const reposition = useCallback(() => {
     if (!anchorRef.current || !tipRef.current) return;
-    setCoords(computeTooltipCoords(anchorRef.current.getBoundingClientRect(), tipRef.current.getBoundingClientRect(), position));
+    setCoords(
+      computeTooltipCoords(
+        anchorRef.current.getBoundingClientRect(),
+        tipRef.current.getBoundingClientRect(),
+        position,
+      ),
+    );
   }, [position]);
 
   useLayoutEffect(() => {

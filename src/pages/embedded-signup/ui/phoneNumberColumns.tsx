@@ -1,6 +1,7 @@
 import { EMBEDDED_SIGNUP_TEXT } from "@/shared/config/constants";
 import { Chip, type TableColumn } from "@/shared/ui/reusablecomponent";
 import type { WhatsAppPhoneNumber } from "@/shared/api/phone-numbers";
+import { phoneQualityTone, phoneStatusTone } from "@/entities/phone-number";
 
 const C = EMBEDDED_SIGNUP_TEXT.columns;
 
@@ -26,7 +27,13 @@ export const PHONE_NUMBER_COLUMNS: TableColumn<WhatsAppPhoneNumber>[] = [
     header: C.quality,
     filterType: "name",
     filterConfig: { filterMode: "dropdown" },
-    cell: ({ value }) => <Chip label={String(value)} size="sm" />,
+    cell: ({ value }) => (
+      <Chip
+        label={String(value)}
+        tone={phoneQualityTone(String(value))}
+        size="sm"
+      />
+    ),
   },
   {
     id: "is_official_business_account",
@@ -44,6 +51,12 @@ export const PHONE_NUMBER_COLUMNS: TableColumn<WhatsAppPhoneNumber>[] = [
     header: C.status,
     filterType: "name",
     filterConfig: { filterMode: "dropdown" },
-    cell: ({ value }) => <Chip label={String(value)} size="sm" />,
+    cell: ({ value }) => (
+      <Chip
+        label={String(value)}
+        tone={phoneStatusTone(String(value))}
+        size="sm"
+      />
+    ),
   },
 ];

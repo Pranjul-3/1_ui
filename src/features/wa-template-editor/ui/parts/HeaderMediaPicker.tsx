@@ -19,7 +19,13 @@ export interface MediaPickerProps {
 }
 
 /** Upload area while empty; thumbnail + Replace / Remove once uploaded. */
-export function HeaderMediaPicker({ editor: e, format, target = "header", media: header, validationError }: MediaPickerProps) {
+export function HeaderMediaPicker({
+  editor: e,
+  format,
+  target = "header",
+  media: header,
+  validationError,
+}: MediaPickerProps) {
   const replaceRef = useRef<HTMLInputElement>(null);
   const rule = WA_MEDIA_RULES[format];
   const error = e.media.errorOf(target) ?? validationError;
@@ -30,7 +36,9 @@ export function HeaderMediaPicker({ editor: e, format, target = "header", media:
       <div className={styles.stack}>
         <FileUpload
           value={[]}
-          onChange={(files) => files[0] && void e.media.pick(format, files[0], target)}
+          onChange={(files) =>
+            files[0] && void e.media.pick(format, files[0], target)
+          }
           accept={rule.accept}
           showPreview={false}
           disabled={isUploading}
@@ -39,7 +47,8 @@ export function HeaderMediaPicker({ editor: e, format, target = "header", media:
         />
         {isUploading && (
           <p className={styles.fieldHint}>
-            <Loader2 size={12} className={styles.spin} aria-hidden /> {T.media.uploading}
+            <Loader2 size={12} className={styles.spin} aria-hidden />{" "}
+            {T.media.uploading}
           </p>
         )}
       </div>
@@ -58,13 +67,29 @@ export function HeaderMediaPicker({ editor: e, format, target = "header", media:
             <FileText size={20} aria-hidden />
           )}
         </span>
-        <span className={styles.mediaName} title={header.fileName || header.handle}>
+        <span
+          className={styles.mediaName}
+          title={header.fileName || header.handle}
+        >
           {header.fileName || T.media.uploaded}
         </span>
-        <Button variant="outline" size="xs" icon={<RefreshCw size={12} />} loading={isUploading} onClick={() => replaceRef.current?.click()}>
+        <Button
+          variant="outline"
+          size="xs"
+          icon={<RefreshCw size={12} />}
+          loading={isUploading}
+          onClick={() => replaceRef.current?.click()}
+        >
           {T.media.replace}
         </Button>
-        <Button variant="outline" size="xs" icon={<Trash2 size={12} />} onClick={() => e.media.clear(target)} disabled={isUploading} disabledReason={T.media.uploading}>
+        <Button
+          variant="outline"
+          size="xs"
+          icon={<Trash2 size={12} />}
+          onClick={() => e.media.clear(target)}
+          disabled={isUploading}
+          disabledReason={T.media.uploading}
+        >
           {T.media.remove}
         </Button>
         <input

@@ -4,12 +4,20 @@ import type { BreadcrumbProps, VisibleCrumb } from "./Breadcrumb.types";
 export const DEFAULT_MAX_ITEMS = 4;
 export const DEFAULT_MIN_ITEMS = 2;
 
-export function useBreadcrumb({ items, maxItems = DEFAULT_MAX_ITEMS, minItems = DEFAULT_MIN_ITEMS }: BreadcrumbProps) {
+export function useBreadcrumb({
+  items,
+  maxItems = DEFAULT_MAX_ITEMS,
+  minItems = DEFAULT_MIN_ITEMS,
+}: BreadcrumbProps) {
   const [isExpanded, setExpanded] = useState(false);
 
   const crumbs = useMemo<VisibleCrumb[]>(() => {
     const last = items.length - 1;
-    const asItems = items.map<VisibleCrumb>((item, index) => ({ kind: "item", item, isCurrent: index === last }));
+    const asItems = items.map<VisibleCrumb>((item, index) => ({
+      kind: "item",
+      item,
+      isCurrent: index === last,
+    }));
 
     if (isExpanded || items.length <= maxItems || maxItems < 3) return asItems;
 

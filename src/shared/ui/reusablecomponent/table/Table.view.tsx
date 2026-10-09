@@ -14,18 +14,28 @@ export interface TableViewProps<TData> {
 
 /** Layout only; all state comes from `useTable`. */
 export function TableView<TData>({ table }: TableViewProps<TData>) {
-  const { props, ui, filters, paging, scrollRef, footerRef, maxBodyHeight } = table;
+  const { props, ui, filters, paging, scrollRef, footerRef, maxBodyHeight } =
+    table;
   const showFilterPanel = ui.showFilterButton && filters.isPanelOpen;
   const showBottomBar = ui.pagination || props.footerContent;
 
   return (
     <div className={cx(styles.root, props.className)}>
       {/* No empty toolbar strip when the table has no search / filter / download / extra content. */}
-      {(ui.showSearchInput || ui.showFilterButton || ui.showDownloadButton || props.toolbarContent || props.leftHeaderComponent || props.selectionActions) && <TableToolbar table={table} />}
+      {(ui.showSearchInput ||
+        ui.showFilterButton ||
+        ui.showDownloadButton ||
+        props.toolbarContent ||
+        props.leftHeaderComponent ||
+        props.selectionActions) && <TableToolbar table={table} />}
 
       <div className={styles.layout}>
         <div className={styles.main} style={props.style}>
-          <div ref={scrollRef} className={styles.scroll} style={{ maxHeight: maxBodyHeight }}>
+          <div
+            ref={scrollRef}
+            className={styles.scroll}
+            style={{ maxHeight: maxBodyHeight }}
+          >
             <table className={styles.table} aria-busy={ui.isLoading}>
               <TableHead table={table} />
               <TableBody table={table} />
@@ -46,7 +56,11 @@ export function TableView<TData>({ table }: TableViewProps<TData>) {
                   onPageSizeChange={paging.changePageSize}
                 />
               )}
-              {props.footerContent && <div className={styles.footerContent}>{props.footerContent}</div>}
+              {props.footerContent && (
+                <div className={styles.footerContent}>
+                  {props.footerContent}
+                </div>
+              )}
             </div>
           )}
         </div>

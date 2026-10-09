@@ -11,7 +11,8 @@ export type WaTemplateType =
   | "One-time Passcode";
 
 export type WaParameterFormat = "POSITIONAL" | "NAMED";
-export type WaHeaderFormat = "NONE" | "TEXT" | "IMAGE" | "VIDEO" | "GIF" | "DOCUMENT" | "LOCATION";
+export type WaHeaderFormat =
+  "NONE" | "TEXT" | "IMAGE" | "VIDEO" | "GIF" | "DOCUMENT" | "LOCATION";
 export type WaMediaFormat = "IMAGE" | "VIDEO" | "GIF" | "DOCUMENT";
 export type WaButtonType =
   | "QUICK_REPLY"
@@ -26,7 +27,10 @@ export type WaButtonType =
   | "MPM"
   | "SPM";
 /** Buttons the user can add from the "Add button" menu. */
-export type WaAddableButtonType = Exclude<WaButtonType, "OTP" | "ORDER_DETAILS" | "CATALOG" | "MPM" | "SPM">;
+export type WaAddableButtonType = Exclude<
+  WaButtonType,
+  "OTP" | "ORDER_DETAILS" | "CATALOG" | "MPM" | "SPM"
+>;
 /** Buttons a carousel card can have (media: quick reply / URL / phone; product: View (SPM) / URL). */
 export type WaCardButtonType = "QUICK_REPLY" | "URL" | "PHONE_NUMBER" | "SPM";
 export type WaCatalogFormat = "catalog" | "multi-product" | "single-product";

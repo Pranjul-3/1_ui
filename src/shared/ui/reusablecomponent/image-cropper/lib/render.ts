@@ -1,8 +1,25 @@
-import { CROPPER_BLUR_DARKEN, CROPPER_BLUR_PER_1000PX } from "../ImageCropper.config";
-import type { AspectRatio, FitBackground, Offset, Selection, Size } from "../ImageCropper.types";
-import { containScale, coverScale, drawRect, selectionHeight } from "./cropGeometry";
+import {
+  CROPPER_BLUR_DARKEN,
+  CROPPER_BLUR_PER_1000PX,
+} from "../ImageCropper.config";
+import type {
+  AspectRatio,
+  FitBackground,
+  Offset,
+  Selection,
+  Size,
+} from "../ImageCropper.types";
+import {
+  containScale,
+  coverScale,
+  drawRect,
+  selectionHeight,
+} from "./cropGeometry";
 
-const naturalOf = (img: HTMLImageElement): Size => ({ width: img.naturalWidth, height: img.naturalHeight });
+const naturalOf = (img: HTMLImageElement): Size => ({
+  width: img.naturalWidth,
+  height: img.naturalHeight,
+});
 
 function createCanvas(size: Size) {
   const canvas = document.createElement("canvas");
@@ -14,15 +31,36 @@ function createCanvas(size: Size) {
 }
 
 /** Crop mode: the selected area scaled to the output size. */
-export function renderSelection(img: HTMLImageElement, sel: Selection, ratio: AspectRatio, out: Size) {
+export function renderSelection(
+  img: HTMLImageElement,
+  sel: Selection,
+  ratio: AspectRatio,
+  out: Size,
+) {
   const { canvas, ctx } = createCanvas(out);
   if (!ctx) return null;
-  ctx.drawImage(img, sel.x, sel.y, sel.width, selectionHeight(sel, ratio), 0, 0, out.width, out.height);
+  ctx.drawImage(
+    img,
+    sel.x,
+    sel.y,
+    sel.width,
+    selectionHeight(sel, ratio),
+    0,
+    0,
+    out.width,
+    out.height,
+  );
   return canvas;
 }
 
 /** Paints the fit background: a flat colour, or the image covering the frame, blurred and darkened. */
-function paintBackground(ctx: CanvasRenderingContext2D, img: HTMLImageElement, out: Size, kind: FitBackground, color: string) {
+function paintBackground(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  out: Size,
+  kind: FitBackground,
+  color: string,
+) {
   if (kind === "color") {
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, out.width, out.height);
@@ -39,7 +77,12 @@ function paintBackground(ctx: CanvasRenderingContext2D, img: HTMLImageElement, o
 }
 
 /** Fit mode: the whole image, centred, over the chosen background. */
-export function renderFit(img: HTMLImageElement, out: Size, kind: FitBackground, color: string) {
+export function renderFit(
+  img: HTMLImageElement,
+  out: Size,
+  kind: FitBackground,
+  color: string,
+) {
   const { canvas, ctx } = createCanvas(out);
   if (!ctx) return null;
   paintBackground(ctx, img, out, kind, color);
@@ -51,7 +94,14 @@ export function renderFit(img: HTMLImageElement, out: Size, kind: FitBackground,
 }
 
 /** Drag mode: the image where the user placed it; gaps get the colour. */
-export function renderPlaced(img: HTMLImageElement, frame: Size, zoom: number, offset: Offset, out: Size, color: string) {
+export function renderPlaced(
+  img: HTMLImageElement,
+  frame: Size,
+  zoom: number,
+  offset: Offset,
+  out: Size,
+  color: string,
+) {
   const { canvas, ctx } = createCanvas(out);
   if (!ctx) return null;
   ctx.fillStyle = color;

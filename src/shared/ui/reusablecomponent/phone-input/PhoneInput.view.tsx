@@ -8,7 +8,15 @@ import styles from "./PhoneInput.module.scss";
 
 /** One box: flag ▾ (country code picker) + "+code" + number. Emits "+<code><number>". */
 export function PhoneInput(props: PhoneInputProps) {
-  const { label, placeholder = T.placeholder, required, disabled, error, helperText, className } = props;
+  const {
+    label,
+    placeholder = T.placeholder,
+    required,
+    disabled,
+    error,
+    helperText,
+    className,
+  } = props;
   const p = usePhoneInput(props);
   const message = error ?? helperText;
 
@@ -17,10 +25,20 @@ export function PhoneInput(props: PhoneInputProps) {
       {label && (
         <label htmlFor={`${p.id}-number`} className={styles.label}>
           {label}
-          {required && <span className={styles.required} aria-hidden> *</span>}
+          {required && (
+            <span className={styles.required} aria-hidden>
+              {" "}
+              *
+            </span>
+          )}
         </label>
       )}
-      <div ref={p.anchorRef} className={styles.box} data-invalid={!!error || undefined} data-disabled={disabled || undefined}>
+      <div
+        ref={p.anchorRef}
+        className={styles.box}
+        data-invalid={!!error || undefined}
+        data-disabled={disabled || undefined}
+      >
         <button
           type="button"
           className={styles.flagButton}
@@ -32,9 +50,16 @@ export function PhoneInput(props: PhoneInputProps) {
           title={p.selected?.name}
         >
           <span className={styles.flag}>{p.selected?.flag ?? T.globe}</span>
-          <ChevronDown size={12} className={styles.chevron} data-open={p.open || undefined} aria-hidden />
+          <ChevronDown
+            size={12}
+            className={styles.chevron}
+            data-open={p.open || undefined}
+            aria-hidden
+          />
         </button>
-        <span className={styles.code}>{p.selected ? `+${p.selected.code}` : "+"}</span>
+        <span className={styles.code}>
+          {p.selected ? `+${p.selected.code}` : "+"}
+        </span>
         <input
           id={`${p.id}-number`}
           className={styles.input}
@@ -60,17 +85,46 @@ export function PhoneInput(props: PhoneInputProps) {
           <div
             ref={p.menuRef}
             className={styles.menu}
-            style={{ left: p.position?.left ?? 0, top: p.position?.top, bottom: p.position?.bottom, maxHeight: p.position?.maxHeight, visibility: p.position ? "visible" : "hidden" }}
+            style={{
+              left: p.position?.left ?? 0,
+              top: p.position?.top,
+              bottom: p.position?.bottom,
+              maxHeight: p.position?.maxHeight,
+              visibility: p.position ? "visible" : "hidden",
+            }}
           >
             <label className={styles.search}>
               <Search size={14} aria-hidden />
-              <input ref={p.searchRef} id={`${p.id}-search`} name={`${p.id}-search`} value={p.search} onChange={(e) => p.setSearch(e.target.value)} placeholder={T.searchPlaceholder} aria-label={T.searchPlaceholder} />
+              <input
+                ref={p.searchRef}
+                id={`${p.id}-search`}
+                name={`${p.id}-search`}
+                value={p.search}
+                onChange={(e) => p.setSearch(e.target.value)}
+                placeholder={T.searchPlaceholder}
+                aria-label={T.searchPlaceholder}
+              />
             </label>
-            <ul role="listbox" aria-label={T.selectCountry} className={styles.list}>
-              {p.countries.length === 0 && <li className={styles.empty}>{T.noCountries}</li>}
+            <ul
+              role="listbox"
+              aria-label={T.selectCountry}
+              className={styles.list}
+            >
+              {p.countries.length === 0 && (
+                <li className={styles.empty}>{T.noCountries}</li>
+              )}
               {p.countries.map((c) => (
-                <li key={c.iso} role="option" aria-selected={c.iso === p.selected?.iso}>
-                  <button type="button" className={styles.option} data-selected={c.iso === p.selected?.iso || undefined} onClick={() => p.selectCountry(c.iso)}>
+                <li
+                  key={c.iso}
+                  role="option"
+                  aria-selected={c.iso === p.selected?.iso}
+                >
+                  <button
+                    type="button"
+                    className={styles.option}
+                    data-selected={c.iso === p.selected?.iso || undefined}
+                    onClick={() => p.selectCountry(c.iso)}
+                  >
                     <span className={styles.flag}>{c.flag}</span>
                     <span className={styles.name}>{c.name}</span>
                     <span className={styles.optionCode}>{`+${c.code}`}</span>

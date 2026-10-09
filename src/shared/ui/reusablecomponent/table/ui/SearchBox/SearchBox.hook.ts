@@ -16,7 +16,9 @@ export function useSearchBox({
   useClickOutside([containerRef], close, isOpen);
 
   const longEnough = (text: string) => text.length >= minCharsForSuggestions;
-  const visibleSuggestions = suggestions.filter((s) => s.toLowerCase().includes(value.toLowerCase()));
+  const visibleSuggestions = suggestions.filter((s) =>
+    s.toLowerCase().includes(value.toLowerCase()),
+  );
 
   const handleChange = (next: string) => {
     onChange(next);

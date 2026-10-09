@@ -10,9 +10,15 @@ export function TableFooter<TData>({ table }: TableSectionProps<TData>) {
         {selection.enabled && <td className={styles.leadCell} />}
         {ui.showRowNumbers && <td className={styles.leadCell} />}
         {visibleColumns.map((column) => (
-          <td key={column.id} className={styles.cell} style={columnCellStyle(column)}>
+          <td
+            key={column.id}
+            className={styles.cell}
+            style={columnCellStyle(column)}
+          >
             {!collapsed[column.id] &&
-              (typeof column.footer === "function" ? column.footer({ column }) : column.footer)}
+              (typeof column.footer === "function"
+                ? column.footer({ column })
+                : column.footer)}
           </td>
         ))}
       </tr>

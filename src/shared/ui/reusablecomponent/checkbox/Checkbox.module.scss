@@ -44,11 +44,21 @@
   border-radius: 4px;
   background: t.$white;
   color: t.$white;
-  transition: background-color t.$transition, border-color t.$transition;
+  transition:
+    background-color t.$transition,
+    border-color t.$transition;
 }
 
-.md .box { width: 18px; height: 18px; margin-top: 1px; }
-.sm .box { width: 15px; height: 15px; margin-top: 1px; }
+.md .box {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.sm .box {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+}
 
 .input:checked + .box,
 .input:indeterminate + .box {
@@ -82,8 +92,14 @@
   color: t.$gray-800;
 }
 
-.md .label { font-size: 14px; line-height: 20px; }
-.sm .label { font-size: 13px; line-height: 18px; }
+.md .label {
+  font-size: 14px;
+  line-height: 20px;
+}
+.sm .label {
+  font-size: 13px;
+  line-height: 18px;
+}
 
 .required {
   color: t.$danger;

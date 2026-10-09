@@ -27,9 +27,15 @@ export function useRadioGroup({
     isOptionDisabled: (option: RadioOption) => disabled || !!option.disabled,
     // Read straight from props: no internal copy of the value.
     select: (option: RadioOption) => {
-      if (!disabled && !readOnly && !option.disabled && option.value !== value) onChange(option.value);
+      if (!disabled && !readOnly && !option.disabled && option.value !== value)
+        onChange(option.value);
     },
     className: cx(styles.root, className),
-    listClassName: cx(styles.options, styles[direction], styles[variant], !!error && styles.invalid),
+    listClassName: cx(
+      styles.options,
+      styles[direction],
+      styles[variant],
+      !!error && styles.invalid,
+    ),
   };
 }

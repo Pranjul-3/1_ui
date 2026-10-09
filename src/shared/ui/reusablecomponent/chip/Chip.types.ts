@@ -6,8 +6,8 @@ export type ChipShape = "rounded" | "rectangle";
 
 export interface ChipProps {
   label: string;
-  /** `"auto"` (default) picks the tone from the label via `CHIP_TONE_BY_LABEL`. */
-  tone?: ChipTone | "auto";
+  /** Colour. Default "neutral". Features map their own statuses to a tone (e.g. `waStatusTone`). */
+  tone?: ChipTone;
   size?: ChipSize;
   shape?: ChipShape;
   icon?: ReactNode;

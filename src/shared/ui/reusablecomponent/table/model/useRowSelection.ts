@@ -34,10 +34,16 @@ export function useRowSelection<TData>({
     [onChangeRef],
   );
 
-  const canSelect = useCallback((row: TData) => isRowSelectable?.(row) ?? true, [isRowSelectable]);
+  const canSelect = useCallback(
+    (row: TData) => isRowSelectable?.(row) ?? true,
+    [isRowSelectable],
+  );
 
   // Drop selections for rows that were filtered out or removed.
-  const availableIds = useMemo(() => new Set(availableRows.map((row) => getRowId(row))), [availableRows, getRowId]);
+  const availableIds = useMemo(
+    () => new Set(availableRows.map((row) => getRowId(row))),
+    [availableRows, getRowId],
+  );
   useEffect(() => {
     if ([...selected].some((id) => !availableIds.has(id))) {
       commit(new Set([...selected].filter((id) => availableIds.has(id))));
@@ -48,8 +54,11 @@ export function useRowSelection<TData>({
     () => pageRows.filter(canSelect).map((row) => getRowId(row)),
     [pageRows, canSelect, getRowId],
   );
-  const selectedOnPage = pageSelectableIds.filter((id) => selected.has(id)).length;
-  const allOnPageSelected = pageSelectableIds.length > 0 && selectedOnPage === pageSelectableIds.length;
+  const selectedOnPage = pageSelectableIds.filter((id) =>
+    selected.has(id),
+  ).length;
+  const allOnPageSelected =
+    pageSelectableIds.length > 0 && selectedOnPage === pageSelectableIds.length;
   const someOnPageSelected = selectedOnPage > 0 && !allOnPageSelected;
 
   /** Clears the page when anything on it is selected, otherwise selects it all. */

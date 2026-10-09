@@ -18,12 +18,20 @@ export interface AddButtonMenuProps {
 }
 
 /** "Add button" with the warcs option list (grouped, with maximums). */
-export function AddButtonMenu({ quickReply, callToAction, disabledTypes, blockedReason, onAdd }: AddButtonMenuProps) {
+export function AddButtonMenu({
+  quickReply,
+  callToAction,
+  disabledTypes,
+  blockedReason,
+  onAdd,
+}: AddButtonMenuProps) {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
 
-  const notes = T.buttonOptionNotes as Partial<Record<WaAddableButtonType, string>>;
+  const notes = T.buttonOptionNotes as Partial<
+    Record<WaAddableButtonType, string>
+  >;
   const item = (type: WaAddableButtonType) => {
     const disabled = disabledTypes.includes(type);
     return (
@@ -62,10 +70,23 @@ export function AddButtonMenu({ quickReply, callToAction, disabledTypes, blocked
       >
         {T.addButton}
       </Button>
-      <Popover open={open} onClose={close} anchorRef={anchorRef} role="menu" ariaLabel={T.addButton} width={MENU_WIDTH} maxHeight={MENU_MAX_HEIGHT} className={styles.addMenu}>
-        {quickReply.length > 0 && <p className={styles.addMenuGroup}>{T.quickReplies}</p>}
+      <Popover
+        open={open}
+        onClose={close}
+        anchorRef={anchorRef}
+        role="menu"
+        ariaLabel={T.addButton}
+        width={MENU_WIDTH}
+        maxHeight={MENU_MAX_HEIGHT}
+        className={styles.addMenu}
+      >
+        {quickReply.length > 0 && (
+          <p className={styles.addMenuGroup}>{T.quickReplies}</p>
+        )}
         {quickReply.map(item)}
-        {callToAction.length > 0 && <p className={styles.addMenuGroup}>{T.callToAction}</p>}
+        {callToAction.length > 0 && (
+          <p className={styles.addMenuGroup}>{T.callToAction}</p>
+        )}
         {callToAction.map(item)}
       </Popover>
     </>

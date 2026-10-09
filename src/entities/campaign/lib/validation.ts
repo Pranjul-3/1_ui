@@ -115,7 +115,9 @@ export function validateCampaign(
         ? now
         : fromLocalValue(draft.schedule.time)) ?? now;
 
-  settingsIssues(draft, start).forEach((key) => add("settings", V.settings[key]));
+  settingsIssues(draft, start).forEach((key) =>
+    add("settings", V.settings[key]),
+  );
   batchingIssues(draft, now).forEach((key) =>
     add(
       "batching",

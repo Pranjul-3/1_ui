@@ -3,7 +3,11 @@ export type LengthCounter = (value: string) => number;
 export const defaultCountLength: LengthCounter = (value) => value.length;
 
 /** Longest prefix of `value` whose counted length fits `limit` (binary search, works with custom counters). */
-export function truncateToLimit(value: string, limit: number, count: LengthCounter = defaultCountLength): string {
+export function truncateToLimit(
+  value: string,
+  limit: number,
+  count: LengthCounter = defaultCountLength,
+): string {
   if (count(value) <= limit) return value;
   let low = 0;
   let high = value.length;
@@ -19,4 +23,5 @@ export function truncateToLimit(value: string, limit: number, count: LengthCount
 export const bracketAwareLength =
   (weight = 10): LengthCounter =>
   (value) =>
-    value.replace(/\[[^\]]+\]/g, "x".repeat(weight)).replace(/\[\]/g, "").length;
+    value.replace(/\[[^\]]+\]/g, "x".repeat(weight)).replace(/\[\]/g, "")
+      .length;

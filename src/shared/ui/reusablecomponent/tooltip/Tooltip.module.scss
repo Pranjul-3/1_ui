@@ -36,7 +36,9 @@
   border: 1px solid t.$gray-200;
   border-radius: 8px;
   background: t.$white;
-  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 6px 18px -4px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.06);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.45;

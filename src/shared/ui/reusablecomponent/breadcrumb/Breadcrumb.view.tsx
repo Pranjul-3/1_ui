@@ -11,11 +11,27 @@ export function Breadcrumb(props: BreadcrumbProps) {
   if (!b.isVisible) return null;
 
   return (
-    <nav aria-label={BREADCRUMB_TEXT.navLabel} className={cx(styles.root, props.className)}>
+    <nav
+      aria-label={BREADCRUMB_TEXT.navLabel}
+      className={cx(styles.root, props.className)}
+    >
       <ol className={styles.list}>
         {b.crumbs.map((crumb, index) => (
-          <li key={crumb.kind === "item" ? `${crumb.item.label}-${index}` : "ellipsis"} className={styles.item}>
-            {index > 0 && <ChevronRight className={styles.separator} size={14} aria-hidden />}
+          <li
+            key={
+              crumb.kind === "item"
+                ? `${crumb.item.label}-${index}`
+                : "ellipsis"
+            }
+            className={styles.item}
+          >
+            {index > 0 && (
+              <ChevronRight
+                className={styles.separator}
+                size={14}
+                aria-hidden
+              />
+            )}
 
             {crumb.kind === "ellipsis" ? (
               <button
@@ -28,7 +44,10 @@ export function Breadcrumb(props: BreadcrumbProps) {
                 …
               </button>
             ) : crumb.isCurrent || !crumb.item.to ? (
-              <span className={cx(styles.text, crumb.isCurrent && styles.current)} aria-current={crumb.isCurrent ? "page" : undefined}>
+              <span
+                className={cx(styles.text, crumb.isCurrent && styles.current)}
+                aria-current={crumb.isCurrent ? "page" : undefined}
+              >
                 <CrumbContent item={crumb.item} />
               </span>
             ) : (

@@ -1,4 +1,4 @@
-import { Check, MessageCircle, MessagesSquare } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   CAMPAIGN_CHANNEL_LABELS,
   CAMPAIGN_EDITOR_TEXT as T,
@@ -6,6 +6,7 @@ import {
 } from "@/shared/config/constants";
 import type { CampaignChannelKey } from "@/shared/api/campaign";
 import { campaignDraftActions as A } from "@/shared/slices";
+import { channelLook } from "@/entities/channel";
 import {
   SegmentedControl,
   TextField,
@@ -13,11 +14,6 @@ import {
 } from "@/shared/ui/reusablecomponent";
 import type { CampaignEditorState } from "../../model/useCampaignEditor";
 import styles from "../CampaignEditor.module.scss";
-
-const CHANNEL_ICONS = {
-  whatsapp: <MessageCircle size={16} />,
-  rcs: <MessagesSquare size={16} />,
-};
 
 /** Title (with Check) and channel, full width, above the numbered sections (warcs channelTitleGrp). */
 export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
@@ -75,7 +71,7 @@ export function DetailsSection({ editor: e }: { editor: CampaignEditorState }) {
             options={e.channelOptions.map((c) => ({
               value: c,
               label: CAMPAIGN_CHANNEL_LABELS[c],
-              icon: CHANNEL_ICONS[c],
+              icon: channelLook(c)?.icon,
             }))}
             className={e.channelLocked ? styles.lockedToggle : undefined}
           />

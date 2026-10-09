@@ -14,8 +14,17 @@ const renderDefaultCell = (value: unknown): ReactNode =>
   value == null ? "" : Array.isArray(value) ? value.join(", ") : String(value);
 
 export function TableBody<TData>({ table }: TableSectionProps<TData>) {
-  const { ui, visibleColumns, headerGroups, paging, selection, collapsed, idOf } = table;
-  const leadColumnCount = (selection.enabled ? 1 : 0) + (ui.showRowNumbers ? 1 : 0);
+  const {
+    ui,
+    visibleColumns,
+    headerGroups,
+    paging,
+    selection,
+    collapsed,
+    idOf,
+  } = table;
+  const leadColumnCount =
+    (selection.enabled ? 1 : 0) + (ui.showRowNumbers ? 1 : 0);
   const groupStarts = new Set(headerGroups.map((g) => g.firstColumnId));
 
   if (ui.isLoading) {
@@ -23,7 +32,10 @@ export function TableBody<TData>({ table }: TableSectionProps<TData>) {
       <tbody>
         <TableSkeleton
           rowCount={SKELETON_ROW_COUNT}
-          columnWidths={[...Array(leadColumnCount).fill("16px"), ...visibleColumns.map((c) => c.width)]}
+          columnWidths={[
+            ...Array(leadColumnCount).fill("16px"),
+            ...visibleColumns.map((c) => c.width),
+          ]}
         />
       </tbody>
     );
@@ -33,7 +45,10 @@ export function TableBody<TData>({ table }: TableSectionProps<TData>) {
     return (
       <tbody>
         <tr>
-          <td className={styles.empty} colSpan={visibleColumns.length + leadColumnCount}>
+          <td
+            className={styles.empty}
+            colSpan={visibleColumns.length + leadColumnCount}
+          >
             {ui.emptyMessage}
           </td>
         </tr>
@@ -41,10 +56,16 @@ export function TableBody<TData>({ table }: TableSectionProps<TData>) {
     );
   }
 
-  const renderCell = (row: TData, rowIndex: number, column: TableColumn<TData>) => {
+  const renderCell = (
+    row: TData,
+    rowIndex: number,
+    column: TableColumn<TData>,
+  ) => {
     if (collapsed[column.id]) return null;
     const value = getColumnValue(row, column);
-    return column.cell ? column.cell({ row, value, rowIndex }) : renderDefaultCell(value);
+    return column.cell
+      ? column.cell({ row, value, rowIndex })
+      : renderDefaultCell(value);
   };
 
   return (
@@ -56,10 +77,17 @@ export function TableBody<TData>({ table }: TableSectionProps<TData>) {
         const selected = selection.isSelected(rowId);
 
         return (
-          <tr key={rowId} className={cx(styles.row, selected && styles.selected)} aria-selected={selection.enabled ? selected : undefined}>
+          <tr
+            key={rowId}
+            className={cx(styles.row, selected && styles.selected)}
+            aria-selected={selection.enabled ? selected : undefined}
+          >
             {selection.enabled && (
               <td className={styles.leadCell}>
-                <Tooltip content={TABLE_TEXT.cannotSelectRow} disabled={selectable}>
+                <Tooltip
+                  content={TABLE_TEXT.cannotSelectRow}
+                  disabled={selectable}
+                >
                   <Checkbox
                     size="sm"
                     checked={selected}
@@ -71,7 +99,9 @@ export function TableBody<TData>({ table }: TableSectionProps<TData>) {
                 </Tooltip>
               </td>
             )}
-            {ui.showRowNumbers && <td className={styles.leadCell}>{rowIndex + 1}</td>}
+            {ui.showRowNumbers && (
+              <td className={styles.leadCell}>{rowIndex + 1}</td>
+            )}
 
             {visibleColumns.map((column) => (
               <td

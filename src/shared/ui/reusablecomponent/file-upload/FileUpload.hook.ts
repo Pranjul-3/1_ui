@@ -1,7 +1,19 @@
-import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+} from "react";
 import { FILE_UPLOAD_TEXT } from "@/shared/config/constants";
 import type { FileRejection, FileUploadProps } from "./FileUpload.types";
-import { formatBytes, isImageFile, matchesAccept, sameFile } from "./lib/fileValidation";
+import {
+  formatBytes,
+  isImageFile,
+  matchesAccept,
+  sameFile,
+} from "./lib/fileValidation";
 
 const NO_RULES: string[] = [];
 
@@ -37,7 +49,14 @@ export function useFileUpload({
         continue;
       }
       if (maxSizeBytes !== undefined && file.size > maxSizeBytes) {
-        rejected.push({ file, reason: FILE_UPLOAD_TEXT.tooLarge(file.name, formatBytes(file.size), formatBytes(maxSizeBytes)) });
+        rejected.push({
+          file,
+          reason: FILE_UPLOAD_TEXT.tooLarge(
+            file.name,
+            formatBytes(file.size),
+            formatBytes(maxSizeBytes),
+          ),
+        });
         continue;
       }
       if (multiple && [...value, ...accepted].some((f) => sameFile(f, file))) {
@@ -54,9 +73,17 @@ export function useFileUpload({
 
     // Single mode: the newest accepted file replaces the current one.
     const lastAccepted = accepted[accepted.length - 1];
-    let next = multiple ? [...value, ...accepted] : lastAccepted ? [lastAccepted] : value;
+    let next = multiple
+      ? [...value, ...accepted]
+      : lastAccepted
+        ? [lastAccepted]
+        : value;
     if (limit !== undefined && next.length > limit) {
-      next.slice(limit).forEach((file) => rejected.push({ file, reason: FILE_UPLOAD_TEXT.tooMany(limit) }));
+      next
+        .slice(limit)
+        .forEach((file) =>
+          rejected.push({ file, reason: FILE_UPLOAD_TEXT.tooMany(limit) }),
+        );
       next = next.slice(0, limit);
     }
 
@@ -110,15 +137,25 @@ export function useFileUpload({
   // URLs are created and revoked by the same effect (StrictMode-safe).
   const [previews, setPreviews] = useState<Map<File, string>>(() => new Map());
   useEffect(() => {
-    const next = new Map(showPreview ? value.filter(isImageFile).map((f) => [f, URL.createObjectURL(f)] as const) : []);
+    const next = new Map(
+      showPreview
+        ? value
+            .filter(isImageFile)
+            .map((f) => [f, URL.createObjectURL(f)] as const)
+        : [],
+    );
     setPreviews(next);
     return () => next.forEach((url) => URL.revokeObjectURL(url));
   }, [value, showPreview]);
 
   const hints = [
     accept.length ? FILE_UPLOAD_TEXT.accepted(accept.join(", ")) : null,
-    maxSizeBytes !== undefined ? FILE_UPLOAD_TEXT.maxSize(formatBytes(maxSizeBytes)) : null,
-  ].filter(Boolean).join(" · ");
+    maxSizeBytes !== undefined
+      ? FILE_UPLOAD_TEXT.maxSize(formatBytes(maxSizeBytes))
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return {
     inputId: `${id}-input`,

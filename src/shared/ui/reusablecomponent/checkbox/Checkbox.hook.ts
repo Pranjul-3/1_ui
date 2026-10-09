@@ -31,6 +31,12 @@ export function useCheckbox({
       if (!disabled) onChange(e.target.checked);
     },
     ariaChecked: indeterminate ? ("mixed" as const) : checked,
-    className: cx(styles.root, styles[size], disabled && styles.disabled, !!error && styles.invalid, className),
+    className: cx(
+      styles.root,
+      styles[size],
+      disabled && styles.disabled,
+      !!error && styles.invalid,
+      className,
+    ),
   };
 }

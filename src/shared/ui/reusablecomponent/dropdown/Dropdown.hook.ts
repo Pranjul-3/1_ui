@@ -1,14 +1,35 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { useClickOutside, useFloatingPosition } from "@/shared/lib";
-import { DEFAULT_VISIBLE_OPTIONS, LIST_PADDING, OPTION_HEIGHT, SEARCH_BOX_HEIGHT } from "./Dropdown.config";
+import {
+  DEFAULT_VISIBLE_OPTIONS,
+  LIST_PADDING,
+  OPTION_HEIGHT,
+  SEARCH_BOX_HEIGHT,
+} from "./Dropdown.config";
 import type { DropdownOption, DropdownProps } from "./Dropdown.types";
 
 const matches = (option: DropdownOption, query: string) => {
   const q = query.trim().toLowerCase();
-  return !q || option.label.toLowerCase().includes(q) || option.value.toLowerCase().includes(q);
+  return (
+    !q ||
+    option.label.toLowerCase().includes(q) ||
+    option.value.toLowerCase().includes(q)
+  );
 };
 
-const nextEnabledIndex = (options: DropdownOption[], from: number, step: 1 | -1): number => {
+const nextEnabledIndex = (
+  options: DropdownOption[],
+  from: number,
+  step: 1 | -1,
+): number => {
   for (let i = 1; i <= options.length; i++) {
     const index = (from + step * i + options.length) % options.length;
     if (!options[index].disabled) return index;
@@ -20,13 +41,20 @@ export function useDropdown(props: DropdownProps) {
   const { options, disabled = false, readOnly = false } = props;
   // Exactly `visibleOptions` rows (+ the search box), then the list scrolls.
   const rows = props.visibleOptions ?? DEFAULT_VISIBLE_OPTIONS;
-  const maxMenuHeight = props.maxMenuHeight ?? rows * OPTION_HEIGHT + LIST_PADDING + (props.searchable ? SEARCH_BOX_HEIGHT : 0);
+  const maxMenuHeight =
+    props.maxMenuHeight ??
+    rows * OPTION_HEIGHT +
+      LIST_PADDING +
+      (props.searchable ? SEARCH_BOX_HEIGHT : 0);
   const isInteractive = !disabled && !readOnly;
 
   const baseId = useId();
   const id = props.id ?? `dropdown-${baseId}`;
   const listboxId = `${id}-listbox`;
-  const optionId = useCallback((index: number) => `${id}-option-${index}`, [id]);
+  const optionId = useCallback(
+    (index: number) => `${id}-option-${index}`,
+    [id],
+  );
 
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -38,13 +66,20 @@ export function useDropdown(props: DropdownProps) {
 
   /* ---------- value (normalised to an array) ---------- */
   const selectedValues = useMemo(
-    () => (props.multiple ? props.value : props.value !== null ? [props.value] : []),
+    () =>
+      props.multiple ? props.value : props.value !== null ? [props.value] : [],
     [props.multiple, props.value],
   );
-  const isSelected = useCallback((value: string) => selectedValues.includes(value), [selectedValues]);
+  const isSelected = useCallback(
+    (value: string) => selectedValues.includes(value),
+    [selectedValues],
+  );
   const selectedOptions = useMemo(
     () =>
-      selectedValues.map((value) => options.find((o) => o.value === value) ?? { value, label: value }),
+      selectedValues.map(
+        (value) =>
+          options.find((o) => o.value === value) ?? { value, label: value },
+      ),
     [selectedValues, options],
   );
 
@@ -54,12 +89,21 @@ export function useDropdown(props: DropdownProps) {
   };
 
   /* ---------- open / close ---------- */
-  const visibleOptions = useMemo(() => options.filter((o) => matches(o, query)), [options, query]);
+  const visibleOptions = useMemo(
+    () => options.filter((o) => matches(o, query)),
+    [options, query],
+  );
 
   const open = () => {
     if (!isInteractive || isOpen) return;
-    const selectedIndex = visibleOptions.findIndex((o) => isSelected(o.value) && !o.disabled);
-    setActiveIndex(selectedIndex >= 0 ? selectedIndex : nextEnabledIndex(visibleOptions, -1, 1));
+    const selectedIndex = visibleOptions.findIndex(
+      (o) => isSelected(o.value) && !o.disabled,
+    );
+    setActiveIndex(
+      selectedIndex >= 0
+        ? selectedIndex
+        : nextEnabledIndex(visibleOptions, -1, 1),
+    );
     setOpen(true);
   };
 
@@ -80,17 +124,26 @@ export function useDropdown(props: DropdownProps) {
   // Keep the highlighted option in view while navigating with the keyboard.
   useEffect(() => {
     if (isOpen && activeIndex >= 0) {
-      document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: "nearest" });
+      document
+        .getElementById(optionId(activeIndex))
+        ?.scrollIntoView({ block: "nearest" });
     }
   }, [isOpen, activeIndex, optionId]);
 
-  const position = useFloatingPosition(triggerRef, menuRef, { open: isOpen, maxHeight: maxMenuHeight });
+  const position = useFloatingPosition(triggerRef, menuRef, {
+    open: isOpen,
+    maxHeight: maxMenuHeight,
+  });
 
   /* ---------- selection ---------- */
   const selectOption = (option: DropdownOption) => {
     if (option.disabled || !isInteractive) return;
     if (props.multiple) {
-      commit(isSelected(option.value) ? selectedValues.filter((v) => v !== option.value) : [...selectedValues, option.value]);
+      commit(
+        isSelected(option.value)
+          ? selectedValues.filter((v) => v !== option.value)
+          : [...selectedValues, option.value],
+      );
       return; // stay open for more picks
     }
     commit([option.value]);
@@ -120,7 +173,13 @@ export function useDropdown(props: DropdownProps) {
       case "ArrowUp": {
         event.preventDefault();
         if (!isOpen) return open();
-        setActiveIndex((i) => nextEnabledIndex(visibleOptions, i, event.key === "ArrowDown" ? 1 : -1));
+        setActiveIndex((i) =>
+          nextEnabledIndex(
+            visibleOptions,
+            i,
+            event.key === "ArrowDown" ? 1 : -1,
+          ),
+        );
         return;
       }
       case "Home":
@@ -136,14 +195,16 @@ export function useDropdown(props: DropdownProps) {
       case "Enter":
         event.preventDefault();
         if (!isOpen) return open();
-        if (visibleOptions[activeIndex]) selectOption(visibleOptions[activeIndex]);
+        if (visibleOptions[activeIndex])
+          selectOption(visibleOptions[activeIndex]);
         return;
       case " ":
         // Space types into the search box; elsewhere it opens/selects.
         if (event.target === searchRef.current) return;
         event.preventDefault();
         if (!isOpen) return open();
-        if (visibleOptions[activeIndex]) selectOption(visibleOptions[activeIndex]);
+        if (visibleOptions[activeIndex])
+          selectOption(visibleOptions[activeIndex]);
         return;
       case "Escape":
         if (isOpen) {

@@ -8,7 +8,13 @@ const OPPOSITE: Record<TooltipPosition, TooltipPosition> = {
   right: "left",
 };
 
-const fits = (side: TooltipPosition, anchor: DOMRect, tip: DOMRect, vw: number, vh: number) => {
+const fits = (
+  side: TooltipPosition,
+  anchor: DOMRect,
+  tip: DOMRect,
+  vw: number,
+  vh: number,
+) => {
   const need = TOOLTIP_GAP + TOOLTIP_VIEWPORT_MARGIN;
   switch (side) {
     case "top":
@@ -22,14 +28,20 @@ const fits = (side: TooltipPosition, anchor: DOMRect, tip: DOMRect, vw: number, 
   }
 };
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), Math.max(min, max));
 
 /** Preferred side if it fits, else the opposite side, then clamped inside the viewport. */
-export function computeTooltipCoords(anchor: DOMRect, tip: DOMRect, preferred: TooltipPosition): TooltipCoords {
+export function computeTooltipCoords(
+  anchor: DOMRect,
+  tip: DOMRect,
+  preferred: TooltipPosition,
+): TooltipCoords {
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const placement =
-    fits(preferred, anchor, tip, vw, vh) || !fits(OPPOSITE[preferred], anchor, tip, vw, vh)
+    fits(preferred, anchor, tip, vw, vh) ||
+    !fits(OPPOSITE[preferred], anchor, tip, vw, vh)
       ? preferred
       : OPPOSITE[preferred];
 

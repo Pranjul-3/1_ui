@@ -11,6 +11,7 @@ import {
   Tooltip,
   type TableColumn,
 } from "@/shared/ui/reusablecomponent";
+import { rcsStatusTone, rcsTypeTone } from "@/entities/rcs-template";
 
 const typeLabel = (type: string) =>
   RCS_TEMPLATE_TYPE_LABELS[type as keyof typeof RCS_TEMPLATE_TYPE_LABELS] ??
@@ -45,8 +46,12 @@ export const rcsTemplateColumns = (
       ),
     },
     cell: ({ value }) => (
-      // Colour from the shared label → tone map (one per type).
-      <Chip label={typeLabel(String(value))} size="sm" />
+      // One colour per type (RCS template entity).
+      <Chip
+        label={typeLabel(String(value))}
+        tone={rcsTypeTone(String(value))}
+        size="sm"
+      />
     ),
   },
   {
@@ -65,7 +70,12 @@ export const rcsTemplateColumns = (
     cell: ({ row }) => (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
         {row.status.map((status) => (
-          <Chip key={status} label={status} size="sm" />
+          <Chip
+            key={status}
+            label={status}
+            tone={rcsStatusTone(status)}
+            size="sm"
+          />
         ))}
         {row.data?.reason && (
           <Tooltip isInfotip content={T.rejectionReason(row.data.reason)} />

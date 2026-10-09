@@ -35,8 +35,15 @@ export function Dropdown(props: DropdownProps) {
       {label && (
         <span id={`${d.id}-label`} className={styles.label}>
           {label}
-          {required && <span className={styles.required} aria-hidden> *</span>}
-          {props.info && <Tooltip isInfotip ariaLabel={label} content={props.info} />}
+          {required && (
+            <span className={styles.required} aria-hidden>
+              {" "}
+              *
+            </span>
+          )}
+          {props.info && (
+            <Tooltip isInfotip ariaLabel={label} content={props.info} />
+          )}
         </span>
       )}
 
@@ -55,7 +62,11 @@ export function Dropdown(props: DropdownProps) {
           aria-expanded={d.isOpen}
           aria-haspopup="listbox"
           aria-controls={d.isOpen ? d.listboxId : undefined}
-          aria-activedescendant={d.isOpen && d.activeIndex >= 0 ? d.optionId(d.activeIndex) : undefined}
+          aria-activedescendant={
+            d.isOpen && d.activeIndex >= 0
+              ? d.optionId(d.activeIndex)
+              : undefined
+          }
           aria-disabled={disabled || undefined}
           aria-readonly={readOnly || undefined}
           aria-invalid={!!error || undefined}
@@ -73,7 +84,11 @@ export function Dropdown(props: DropdownProps) {
           onKeyDown={d.handleKeyDown}
         >
           <div className={styles.value}>
-            {d.hasValue ? <SelectedValue props={props} d={d} /> : <span className={styles.placeholder}>{placeholder}</span>}
+            {d.hasValue ? (
+              <SelectedValue props={props} d={d} />
+            ) : (
+              <span className={styles.placeholder}>{placeholder}</span>
+            )}
           </div>
 
           <div className={styles.icons}>
@@ -90,33 +105,57 @@ export function Dropdown(props: DropdownProps) {
                 <X size={14} />
               </button>
             )}
-            {!readOnly && <ChevronDown size={16} className={cx(styles.chevron, d.isOpen && styles.chevronOpen)} aria-hidden />}
+            {!readOnly && (
+              <ChevronDown
+                size={16}
+                className={cx(styles.chevron, d.isOpen && styles.chevronOpen)}
+                aria-hidden
+              />
+            )}
           </div>
         </div>
       </Tooltip>
 
       {name && (
-        <input type="hidden" name={name} value={props.multiple ? props.value.join(",") : props.value ?? ""} />
+        <input
+          type="hidden"
+          name={name}
+          value={props.multiple ? props.value.join(",") : (props.value ?? "")}
+        />
       )}
 
       {(error || helperText) && (
-        <p id={describedBy} className={cx(styles.message, error && styles.errorMessage)}>
+        <p
+          id={describedBy}
+          className={cx(styles.message, error && styles.errorMessage)}
+        >
           {error ?? helperText}
         </p>
       )}
 
-      {d.isOpen && createPortal(<DropdownMenu props={props} d={d} />, document.body)}
+      {d.isOpen &&
+        createPortal(<DropdownMenu props={props} d={d} />, document.body)}
     </div>
   );
 }
 
-function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState }) {
+function SelectedValue({
+  props,
+  d,
+}: {
+  props: DropdownProps;
+  d: DropdownState;
+}) {
   if (!props.multiple) {
     const option = d.selectedOptions[0];
     return (
       <span className={styles.singleValue}>
         {option.icon}
-        <ClippedLabel text={option.label} max={props.labelMaxChars} mode={props.labelTruncateMode} />
+        <ClippedLabel
+          text={option.label}
+          max={props.labelMaxChars}
+          mode={props.labelTruncateMode}
+        />
       </span>
     );
   }
@@ -130,11 +169,17 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
       {visible.map((option) => (
         <Chip
           key={option.value}
-          label={clip(option.label, props.labelMaxChars, props.labelTruncateMode)}
+          label={clip(
+            option.label,
+            props.labelMaxChars,
+            props.labelTruncateMode,
+          )}
           title={option.label}
           tone="brand"
           size="sm"
-          onRemove={d.isInteractive ? () => d.removeValue(option.value) : undefined}
+          onRemove={
+            d.isInteractive ? () => d.removeValue(option.value) : undefined
+          }
         />
       ))}
       {hidden.length > 0 && (
@@ -149,20 +194,35 @@ function SelectedValue({ props, d }: { props: DropdownProps; d: DropdownState })
                   label={option.label}
                   tone="brand"
                   size="sm"
-                  onRemove={d.isInteractive ? () => d.removeValue(option.value) : undefined}
+                  onRemove={
+                    d.isInteractive
+                      ? () => d.removeValue(option.value)
+                      : undefined
+                  }
                 />
               ))}
             </span>
           }
         >
-          <Chip label={CHIP_TEXT.more(hidden.length)} tone="neutral" size="sm" title="" />
+          <Chip
+            label={CHIP_TEXT.more(hidden.length)}
+            tone="neutral"
+            size="sm"
+            title=""
+          />
         </Tooltip>
       )}
     </span>
   );
 }
 
-function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) {
+function DropdownMenu({
+  props,
+  d,
+}: {
+  props: DropdownProps;
+  d: DropdownState;
+}) {
   const { searchable, emptyMessage = DROPDOWN_TEXT.empty } = props;
   const p = d.position;
 
@@ -192,14 +252,21 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
             placeholder={DROPDOWN_TEXT.searchPlaceholder}
             aria-label={DROPDOWN_TEXT.searchAria}
             aria-controls={d.listboxId}
-            aria-activedescendant={d.activeIndex >= 0 ? d.optionId(d.activeIndex) : undefined}
+            aria-activedescendant={
+              d.activeIndex >= 0 ? d.optionId(d.activeIndex) : undefined
+            }
             onChange={(e) => d.handleQueryChange(e.target.value)}
             onKeyDown={d.handleKeyDown}
           />
         </div>
       )}
 
-      <ul id={d.listboxId} role="listbox" aria-multiselectable={props.multiple || undefined} className={styles.list}>
+      <ul
+        id={d.listboxId}
+        role="listbox"
+        aria-multiselectable={props.multiple || undefined}
+        className={styles.list}
+      >
         {d.visibleOptions.length === 0 ? (
           <li className={styles.empty}>{emptyMessage}</li>
         ) : (
@@ -224,14 +291,32 @@ function DropdownMenu({ props, d }: { props: DropdownProps; d: DropdownState }) 
                 onClick={() => d.selectOption(option)}
               >
                 {props.multiple && (
-                  <span className={cx(styles.checkbox, selected && styles.checkboxChecked)} aria-hidden>
+                  <span
+                    className={cx(
+                      styles.checkbox,
+                      selected && styles.checkboxChecked,
+                    )}
+                    aria-hidden
+                  >
                     {selected && <Check size={12} />}
                   </span>
                 )}
-                {option.icon && <span className={styles.optionIcon}>{option.icon}</span>}
-                <ClippedLabel text={option.label} max={props.labelMaxChars} mode={props.labelTruncateMode} />
-                {option.description && <span className={styles.description}>{option.description}</span>}
-                {!props.multiple && selected && <Check size={14} className={styles.tick} aria-hidden />}
+                {option.icon && (
+                  <span className={styles.optionIcon}>{option.icon}</span>
+                )}
+                <ClippedLabel
+                  text={option.label}
+                  max={props.labelMaxChars}
+                  mode={props.labelTruncateMode}
+                />
+                {option.description && (
+                  <span className={styles.description}>
+                    {option.description}
+                  </span>
+                )}
+                {!props.multiple && selected && (
+                  <Check size={14} className={styles.tick} aria-hidden />
+                )}
               </li>
             );
           })
@@ -245,7 +330,15 @@ const clip = (text: string, max: number | undefined, mode?: TruncateMode) =>
   max ? truncateText(text, max, mode) : text;
 
 /** A label cut to `max` characters, with the full text in a tooltip when cut. */
-function ClippedLabel({ text, max, mode }: { text: string; max?: number; mode?: TruncateMode }) {
+function ClippedLabel({
+  text,
+  max,
+  mode,
+}: {
+  text: string;
+  max?: number;
+  mode?: TruncateMode;
+}) {
   const shown = clip(text, max, mode);
   if (shown === text) return <span className={styles.ellipsis}>{text}</span>;
   return (

@@ -16,7 +16,13 @@ export interface StepperProps {
 }
 
 /** 1 Set up template › 2 Edit template › 3 Submit for review (warcs header). */
-export function Stepper({ step, submitting, onSetup, onEdit, onSubmit }: StepperProps) {
+export function Stepper({
+  step,
+  submitting,
+  onSetup,
+  onEdit,
+  onSubmit,
+}: StepperProps) {
   const index = step === "setup" ? 0 : submitting ? 2 : 1;
   const handlers = [onSetup, onEdit, onSubmit];
   return (
@@ -33,7 +39,9 @@ export function Stepper({ step, submitting, onSetup, onEdit, onSubmit }: Stepper
             aria-current={i === index ? "step" : undefined}
             onClick={handlers[i]}
           >
-            <span className={styles.stepNumber}>{i < index ? <Check size={12} /> : i + 1}</span>
+            <span className={styles.stepNumber}>
+              {i < index ? <Check size={12} /> : i + 1}
+            </span>
             {T.steps[key]}
           </button>
         </Fragment>

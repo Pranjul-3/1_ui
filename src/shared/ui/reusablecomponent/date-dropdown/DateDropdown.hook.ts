@@ -1,10 +1,15 @@
 import { useMemo, useState } from "react";
 import type { DropdownOption } from "../dropdown";
 import { ALL_DATE_PRESETS, DATE_PRESET_LABELS } from "./DateDropdown.config";
-import type { DateDropdownProps, DatePresetId, DateRange } from "./DateDropdown.types";
+import type {
+  DateDropdownProps,
+  DatePresetId,
+  DateRange,
+} from "./DateDropdown.types";
 import { getPresetRange, isValidRange } from "./lib/dateRange";
 
-const isPresetId = (value: string): value is DatePresetId => value in DATE_PRESET_LABELS;
+const isPresetId = (value: string): value is DatePresetId =>
+  value in DATE_PRESET_LABELS;
 
 export function useDateDropdown({
   onChange,

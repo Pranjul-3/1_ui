@@ -9,7 +9,10 @@ export const toIsoDay = (date: Date): string =>
 const addDays = (date: Date, days: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 
-const range = (from: Date, to: Date): DateRange => ({ from: toIsoDay(from), to: toIsoDay(to) });
+const range = (from: Date, to: Date): DateRange => ({
+  from: toIsoDay(from),
+  to: toIsoDay(to),
+});
 
 /** Range for a preset. `custom` returns today..today as a starting point. */
 export function getPresetRange(preset: DatePresetId, today: Date): DateRange {
@@ -34,4 +37,5 @@ export function getPresetRange(preset: DatePresetId, today: Date): DateRange {
 }
 
 /** ISO days compare correctly as strings. */
-export const isValidRange = ({ from, to }: DateRange): boolean => !!from && !!to && from <= to;
+export const isValidRange = ({ from, to }: DateRange): boolean =>
+  !!from && !!to && from <= to;

@@ -10,12 +10,21 @@ export function RadioGroup(props: RadioGroupProps) {
   const r = useRadioGroup(props);
 
   return (
-    <fieldset className={r.className} aria-describedby={r.messageId} aria-invalid={!!error || undefined}>
+    <fieldset
+      className={r.className}
+      aria-describedby={r.messageId}
+      aria-invalid={!!error || undefined}
+    >
       {label && (
         <legend className={styles.legend}>
           <span>
             {label}
-            {required && <span className={styles.required} aria-hidden> *</span>}
+            {required && (
+              <span className={styles.required} aria-hidden>
+                {" "}
+                *
+              </span>
+            )}
           </span>
           {info && <Tooltip isInfotip content={info} position="right" />}
         </legend>
@@ -29,7 +38,11 @@ export function RadioGroup(props: RadioGroupProps) {
             <label
               key={option.value}
               htmlFor={r.optionId(index)}
-              className={cx(styles.option, checked && styles.checked, disabled && styles.disabled)}
+              className={cx(
+                styles.option,
+                checked && styles.checked,
+                disabled && styles.disabled,
+              )}
             >
               <input
                 id={r.optionId(index)}
@@ -46,7 +59,11 @@ export function RadioGroup(props: RadioGroupProps) {
               <span className={styles.circle} aria-hidden />
               <span className={styles.text}>
                 <span className={styles.optionLabel}>{option.label}</span>
-                {option.description && <span className={styles.description}>{option.description}</span>}
+                {option.description && (
+                  <span className={styles.description}>
+                    {option.description}
+                  </span>
+                )}
               </span>
             </label>
           );
@@ -54,7 +71,11 @@ export function RadioGroup(props: RadioGroupProps) {
       </div>
 
       {(error || helperText) && (
-        <p id={r.messageId} className={cx(styles.message, error && styles.error)} role={error ? "alert" : undefined}>
+        <p
+          id={r.messageId}
+          className={cx(styles.message, error && styles.error)}
+          role={error ? "alert" : undefined}
+        >
           {error ?? helperText}
         </p>
       )}

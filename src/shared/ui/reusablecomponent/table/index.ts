@@ -23,7 +23,12 @@ export type {
 } from "./Table.types";
 
 // Building blocks that are useful on their own.
-export { RowActions, ROW_ACTION_PRESETS, type RowAction, type RowActionsProps } from "./ui/RowActions";
+export {
+  RowActions,
+  ROW_ACTION_PRESETS,
+  type RowAction,
+  type RowActionsProps,
+} from "./ui/RowActions";
 export { Pagination, type PaginationProps } from "./ui/Pagination";
 export { SearchBox, type SearchBoxProps } from "./ui/SearchBox";
 export { FilterField, type FilterFieldProps } from "./ui/FilterField";

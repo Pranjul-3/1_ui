@@ -33,9 +33,15 @@
     animation-play-state: paused;
   }
 
-  &[data-type="success"] { --tone: #{t.$success}; }
-  &[data-type="error"] { --tone: #{t.$danger}; }
-  &[data-type="warning"] { --tone: #{t.$warning}; }
+  &[data-type="success"] {
+    --tone: #{t.$success};
+  }
+  &[data-type="error"] {
+    --tone: #{t.$danger};
+  }
+  &[data-type="warning"] {
+    --tone: #{t.$warning};
+  }
 }
 
 .icon {
@@ -86,11 +92,21 @@
 }
 
 @keyframes enter {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes shrink {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }

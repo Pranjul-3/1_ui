@@ -12,13 +12,18 @@ export const processKeyOf = (draft: CampaignDraftState): string =>
   [
     draft.campaignId ?? "",
     draft.options.removeDuplicates,
-    ...draft.files.map((f) => `${f.name}:${f.status}:${f.recipientColumn}:${f.columnConfirmed}`),
+    ...draft.files.map(
+      (f) => `${f.name}:${f.status}:${f.recipientColumn}:${f.columnConfirmed}`,
+    ),
   ].join("|");
 
 /** Every file uploaded and its recipient column confirmed. */
 const filesReady = (draft: CampaignDraftState) =>
   draft.files.length > 0 &&
-  draft.files.every((f) => f.status === "ready" && f.columnConfirmed && f.recipientColumn !== null);
+  draft.files.every(
+    (f) =>
+      f.status === "ready" && f.columnConfirmed && f.recipientColumn !== null,
+  );
 
 /**
  * Processing is due: Upload / Copy Paste, a saved campaign, all files ready, no counts yet, and not

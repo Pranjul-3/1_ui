@@ -1,4 +1,10 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { useLatest } from "@/shared/lib";
 import { MODAL_FOCUSABLE_SELECTOR } from "./Modal.config";
 import type { ModalProps } from "./Modal.types";
@@ -6,7 +12,13 @@ import type { ModalProps } from "./Modal.types";
 /** Shared across modals so nested modals don't unlock scrolling too early. */
 let openModalCount = 0;
 
-export function useModal({ isOpen, onClose, closeOnOverlayClick = true, closeOnEscape = true, initialFocusRef }: ModalProps) {
+export function useModal({
+  isOpen,
+  onClose,
+  closeOnOverlayClick = true,
+  closeOnEscape = true,
+  initialFocusRef,
+}: ModalProps) {
   const id = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useLatest(onClose);
@@ -14,13 +26,19 @@ export function useModal({ isOpen, onClose, closeOnOverlayClick = true, closeOnE
   // Scroll lock + focus handling while open; focus goes back to the opener on close.
   useEffect(() => {
     if (!isOpen) return;
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
     openModalCount++;
     document.body.style.overflow = "hidden";
 
     const dialog = dialogRef.current;
-    const target = initialFocusRef?.current ?? dialog?.querySelector<HTMLElement>(MODAL_FOCUSABLE_SELECTOR) ?? dialog;
+    const target =
+      initialFocusRef?.current ??
+      dialog?.querySelector<HTMLElement>(MODAL_FOCUSABLE_SELECTOR) ??
+      dialog;
     target?.focus();
 
     return () => {
@@ -39,7 +57,11 @@ export function useModal({ isOpen, onClose, closeOnOverlayClick = true, closeOnE
     }
     if (event.key !== "Tab" || !dialogRef.current) return;
 
-    const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR)];
+    const focusable = [
+      ...dialogRef.current.querySelectorAll<HTMLElement>(
+        MODAL_FOCUSABLE_SELECTOR,
+      ),
+    ];
     if (focusable.length === 0) {
       event.preventDefault();
       return;
@@ -62,9 +84,20 @@ export function useModal({ isOpen, onClose, closeOnOverlayClick = true, closeOnE
       pressStartedOnOverlay.current = e.target === e.currentTarget;
     },
     onClick: (e: MouseEvent<HTMLDivElement>) => {
-      if (closeOnOverlayClick && pressStartedOnOverlay.current && e.target === e.currentTarget) onCloseRef.current();
+      if (
+        closeOnOverlayClick &&
+        pressStartedOnOverlay.current &&
+        e.target === e.currentTarget
+      )
+        onCloseRef.current();
     },
   };
 
-  return { titleId: `${id}-title`, subtitleId: `${id}-subtitle`, dialogRef, handleKeyDown, overlayHandlers };
+  return {
+    titleId: `${id}-title`,
+    subtitleId: `${id}-subtitle`,
+    dialogRef,
+    handleKeyDown,
+    overlayHandlers,
+  };
 }

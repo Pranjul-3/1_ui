@@ -8,8 +8,20 @@ import {
   CROPPER_MAX_OUTPUT_WIDTH,
   CROPPER_STAGE_MAX_HEIGHT,
 } from "./ImageCropper.config";
-import type { CropMode, FitBackground, ImageCropperProps, Size } from "./ImageCropper.types";
-import { drawRect, fitFrame, fitImage, outputSize, reduceRatio, snapToRatio } from "./lib/cropGeometry";
+import type {
+  CropMode,
+  FitBackground,
+  ImageCropperProps,
+  Size,
+} from "./ImageCropper.types";
+import {
+  drawRect,
+  fitFrame,
+  fitImage,
+  outputSize,
+  reduceRatio,
+  snapToRatio,
+} from "./lib/cropGeometry";
 import { canvasToFile } from "./lib/exportCanvas";
 import { renderFit, renderPlaced, renderSelection } from "./lib/render";
 import { usePanZoom } from "./model/usePanZoom";
@@ -62,21 +74,70 @@ export function useImageCropper({
   }, []);
 
   const ready = natural !== null && stageWidth > 0;
-  const frame = useMemo(() => (stageWidth > 0 ? fitFrame(stageWidth, CROPPER_STAGE_MAX_HEIGHT, ratio) : NO_SIZE), [stageWidth, ratio]);
-  const display = useMemo(() => (ready ? fitImage(stageWidth, CROPPER_STAGE_MAX_HEIGHT, natural) : NO_SIZE), [ready, stageWidth, natural]);
+  const frame = useMemo(
+    () =>
+      stageWidth > 0
+        ? fitFrame(stageWidth, CROPPER_STAGE_MAX_HEIGHT, ratio)
+        : NO_SIZE,
+    [stageWidth, ratio],
+  );
+  const display = useMemo(
+    () =>
+      ready ? fitImage(stageWidth, CROPPER_STAGE_MAX_HEIGHT, natural) : NO_SIZE,
+    [ready, stageWidth, natural],
+  );
 
   /* ---------- modes ---------- */
   const frameRef = useRef<HTMLDivElement>(null);
-  const panZoom = usePanZoom(frameRef, natural, frame, maxZoom, mode === "drag");
-  const box = useSelectionBox(natural, ratio, natural ? display.width / natural.width : 0);
+  const panZoom = usePanZoom(
+    frameRef,
+    natural,
+    frame,
+    maxZoom,
+    mode === "drag",
+  );
+  const box = useSelectionBox(
+    natural,
+    ratio,
+    natural ? display.width / natural.width : 0,
+  );
 
   const outSize = useMemo((): Size | null => {
     if (!ready) return null;
-    const cap = (width: number) => output?.width ?? Math.min(Math.round(width), CROPPER_MAX_OUTPUT_WIDTH);
-    if (mode === "crop") return box.selection ? snapToRatio(ratio, cap(box.selection.width)) : null;
-    if (mode === "fit") return snapToRatio(ratio, cap(Math.max(natural.width, (natural.height * ratio.width) / ratio.height)));
-    return outputSize(ratio, natural, frame, panZoom.zoom, output?.width, CROPPER_MAX_OUTPUT_WIDTH);
-  }, [ready, mode, box.selection, natural, ratio, frame, panZoom.zoom, output?.width]);
+    const cap = (width: number) =>
+      output?.width ?? Math.min(Math.round(width), CROPPER_MAX_OUTPUT_WIDTH);
+    if (mode === "crop")
+      return box.selection
+        ? snapToRatio(ratio, cap(box.selection.width))
+        : null;
+    if (mode === "fit")
+      return snapToRatio(
+        ratio,
+        cap(
+          Math.max(
+            natural.width,
+            (natural.height * ratio.width) / ratio.height,
+          ),
+        ),
+      );
+    return outputSize(
+      ratio,
+      natural,
+      frame,
+      panZoom.zoom,
+      output?.width,
+      CROPPER_MAX_OUTPUT_WIDTH,
+    );
+  }, [
+    ready,
+    mode,
+    box.selection,
+    natural,
+    ratio,
+    frame,
+    panZoom.zoom,
+    output?.width,
+  ]);
 
   /* ---------- export ---------- */
   const [isProcessing, setProcessing] = useState(false);
@@ -93,10 +154,23 @@ export function useImageCropper({
           ? box.selection && renderSelection(img, box.selection, ratio, outSize)
           : mode === "fit"
             ? renderFit(img, outSize, fitBackground, color)
-            : renderPlaced(img, frame, panZoom.zoom, panZoom.offset, outSize, color);
+            : renderPlaced(
+                img,
+                frame,
+                panZoom.zoom,
+                panZoom.offset,
+                outSize,
+                color,
+              );
       if (!canvas) throw new Error(CROPPER_TEXT.exportError);
       const type = output?.type ?? "image/jpeg";
-      const result = await canvasToFile(canvas, file.name, type, output?.quality ?? CROPPER_DEFAULT_QUALITY, output?.maxSizeBytes);
+      const result = await canvasToFile(
+        canvas,
+        file.name,
+        type,
+        output?.quality ?? CROPPER_DEFAULT_QUALITY,
+        output?.maxSizeBytes,
+      );
       if (!result) throw new Error(CROPPER_TEXT.exportError);
       onCrop(result);
     } catch {
@@ -133,14 +207,17 @@ export function useImageCropper({
     selectionScale: natural ? display.width / natural.width : 0,
     box,
     panZoom,
-    placedRect: ready ? drawRect(natural, frame, panZoom.zoom, panZoom.offset, frame) : null,
+    placedRect: ready
+      ? drawRect(natural, frame, panZoom.zoom, panZoom.offset, frame)
+      : null,
     outSize,
     isProcessing,
     exportError,
     resetMode,
     handleImageLoad: () => {
       const img = sourceRef.current;
-      if (img) setNatural({ width: img.naturalWidth, height: img.naturalHeight });
+      if (img)
+        setNatural({ width: img.naturalWidth, height: img.naturalHeight });
     },
     handleImageError: () => setLoadError(true),
     crop,

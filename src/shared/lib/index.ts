@@ -6,3 +6,4 @@ export * from "./useMediaQuery";
 export * from "./persistState";
 export * from "./date";
 export * from "./logger";
+export * from "./lookupByLabel";

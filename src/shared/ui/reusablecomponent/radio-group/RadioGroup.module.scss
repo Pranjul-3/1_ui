@@ -122,7 +122,9 @@
     border: 1.5px solid t.$gray-200;
     border-radius: t.$radius;
     background: t.$white;
-    transition: border-color t.$transition, background-color t.$transition;
+    transition:
+      border-color t.$transition,
+      background-color t.$transition;
 
     &:hover:not(.disabled) {
       border-color: t.$gray-300;

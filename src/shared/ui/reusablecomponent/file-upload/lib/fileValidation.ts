@@ -25,4 +25,5 @@ export function matchesAccept(file: File, accept: string[]): boolean {
 
 export const isImageFile = (file: File) => file.type.startsWith("image/");
 
-export const sameFile = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+export const sameFile = (a: File, b: File) =>
+  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;

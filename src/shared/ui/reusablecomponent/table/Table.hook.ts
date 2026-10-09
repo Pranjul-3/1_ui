@@ -7,7 +7,13 @@ import {
   defaultGetRowId,
 } from "./config/constants";
 import { useLatest } from "@/shared/lib";
-import { arrangeColumns, buildHeaderGroups, downloadCsv, getFilterOptions, normalizeColumns } from "./lib";
+import {
+  arrangeColumns,
+  buildHeaderGroups,
+  downloadCsv,
+  getFilterOptions,
+  normalizeColumns,
+} from "./lib";
 import {
   useFitToViewport,
   useRowSelection,
@@ -59,30 +65,51 @@ export function useTable<TData>(props: TableProps<TData>) {
 
   /* Columns */
   const columns = useMemo(() => normalizeColumns(columnsProp), [columnsProp]);
-  const visibleColumns = useMemo(() => arrangeColumns(columns.filter((c) => !c.hidden)), [columns]);
-  const headerGroups = useMemo(() => buildHeaderGroups(visibleColumns), [visibleColumns]);
-  const filterableColumns = useMemo(() => columns.filter((c) => c.filterable), [columns]);
+  const visibleColumns = useMemo(
+    () => arrangeColumns(columns.filter((c) => !c.hidden)),
+    [columns],
+  );
+  const headerGroups = useMemo(
+    () => buildHeaderGroups(visibleColumns),
+    [visibleColumns],
+  );
+  const filterableColumns = useMemo(
+    () => columns.filter((c) => c.filterable),
+    [columns],
+  );
 
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const toggleCollapse = useCallback(
-    (columnId: string) => setCollapsed((prev) => ({ ...prev, [columnId]: !prev[columnId] })),
+    (columnId: string) =>
+      setCollapsed((prev) => ({ ...prev, [columnId]: !prev[columnId] })),
     [],
   );
 
   /* Row ids are resolved once from the row's position in `data`, so they stay stable across sort/filter/paging */
-  const rowIds = useMemo(() => new Map(data.map((row, index) => [row, getRowId(row, index)])), [data, getRowId]);
+  const rowIds = useMemo(
+    () => new Map(data.map((row, index) => [row, getRowId(row, index)])),
+    [data, getRowId],
+  );
   const idOf = useCallback((row: TData) => rowIds.get(row) ?? -1, [rowIds]);
 
   /* Row pipeline */
   const sort = useTableSort({ rows: data, columns, server: serverSideSorting });
-  const filters = useTableFilters({ rows: sort.sortedRows, columns, server: serverSideFiltering });
+  const filters = useTableFilters({
+    rows: sort.sortedRows,
+    columns,
+    server: serverSideFiltering,
+  });
   const search = useTableSearch({
     rows: filters.filteredRows,
     columns,
     isServerSide: !!serverSideFiltering,
     excludeFromSearch,
     onSearchChange,
-    suggestions: { enabled: enableSearchSuggestions, minChars: minCharsForSuggestions, limit: suggestionLimit },
+    suggestions: {
+      enabled: enableSearchSuggestions,
+      minChars: minCharsForSuggestions,
+      limit: suggestionLimit,
+    },
   });
   const filteredRows = search.searchedRows;
 
@@ -112,7 +139,8 @@ export function useTable<TData>(props: TableProps<TData>) {
   const filterOptions = useMemo(() => {
     const options: Record<string, FilterOption[]> = {};
     for (const column of filterableColumns) {
-      options[column.id] = column.filterConfig?.options ?? getFilterOptions(data, column);
+      options[column.id] =
+        column.filterConfig?.options ?? getFilterOptions(data, column);
     }
     return options;
   }, [data, filterableColumns]);

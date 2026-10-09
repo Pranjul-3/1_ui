@@ -1,5 +1,10 @@
 import { RCS_VALIDATION_TEXT } from "@/shared/config/constants";
-import { ASPECT_RATIO_TOLERANCE, RCS_PDF_FORMAT, ratioValue, type Ratio } from "../config/mediaRules";
+import {
+  ASPECT_RATIO_TOLERANCE,
+  RCS_PDF_FORMAT,
+  ratioValue,
+  type Ratio,
+} from "../config/mediaRules";
 
 export type MediaKind = "image" | "video" | "pdf" | "audio" | "other";
 
@@ -27,7 +32,9 @@ const MB = 1024 * 1024;
 export const formatMb = (bytes: number) => `${(bytes / MB).toFixed(2)}MB`;
 export const formatMbRounded = (bytes: number) => `${Math.round(bytes / MB)}MB`;
 
-export function readImageSize(file: File): Promise<{ width: number; height: number } | null> {
+export function readImageSize(
+  file: File,
+): Promise<{ width: number; height: number } | null> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -48,11 +55,18 @@ export async function needsCrop(file: File, ratio: Ratio): Promise<boolean> {
   if (file.type === "image/gif") return false; // animated GIFs are never cropped
   const size = await readImageSize(file);
   if (!size) return false;
-  return Math.abs(size.width / size.height - ratioValue(ratio)) > ASPECT_RATIO_TOLERANCE;
+  return (
+    Math.abs(size.width / size.height - ratioValue(ratio)) >
+    ASPECT_RATIO_TOLERANCE
+  );
 }
 
 /** Thumbnail from the first second of a video, centre-cropped to `ratio` (warcs generateVideoThumbnail). */
-export function generateVideoThumbnail(video: File, ratio: Ratio, outputWidth = 720): Promise<File | null> {
+export function generateVideoThumbnail(
+  video: File,
+  ratio: Ratio,
+  outputWidth = 720,
+): Promise<File | null> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(video);
     const el = document.createElement("video");
@@ -77,9 +91,28 @@ export function generateVideoThumbnail(video: File, ratio: Ratio, outputWidth = 
       canvas.height = Math.round(outputWidth / target);
       const ctx = canvas.getContext("2d");
       if (!ctx) return done(null);
-      ctx.drawImage(el, (el.videoWidth - sw) / 2, (el.videoHeight - sh) / 2, sw, sh, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(
+        el,
+        (el.videoWidth - sw) / 2,
+        (el.videoHeight - sh) / 2,
+        sw,
+        sh,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
       canvas.toBlob(
-        (blob) => done(blob ? new File([blob], `${video.name.replace(/\.[^/.]+$/, "")}_thumbnail.jpg`, { type: "image/jpeg" }) : null),
+        (blob) =>
+          done(
+            blob
+              ? new File(
+                  [blob],
+                  `${video.name.replace(/\.[^/.]+$/, "")}_thumbnail.jpg`,
+                  { type: "image/jpeg" },
+                )
+              : null,
+          ),
         "image/jpeg",
         0.85,
       );
@@ -96,7 +129,9 @@ export function validateMediaUrl(raw: string): string | null {
   if (!value) return RCS_VALIDATION_TEXT.mediaUrlRequired;
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:" ? null : RCS_VALIDATION_TEXT.mediaUrlInvalid;
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? null
+      : RCS_VALIDATION_TEXT.mediaUrlInvalid;
   } catch {
     return RCS_VALIDATION_TEXT.mediaUrlInvalid;
   }
@@ -106,11 +141,14 @@ export function validateMediaUrl(raw: string): string | null {
 export function validateVariableMediaUrl(raw: string): string | null {
   const value = raw.trim();
   if (!value) return RCS_VALIDATION_TEXT.mediaUrlRequired;
-  if (/^https?\s*[:/]+/i.test(value)) return RCS_VALIDATION_TEXT.variableUrlNoScheme;
-  if (!VARIABLE.test(value)) return RCS_VALIDATION_TEXT.variableUrlNeedsVariable;
+  if (/^https?\s*[:/]+/i.test(value))
+    return RCS_VALIDATION_TEXT.variableUrlNoScheme;
+  if (!VARIABLE.test(value))
+    return RCS_VALIDATION_TEXT.variableUrlNeedsVariable;
   const firstSlash = value.indexOf("/");
   const firstVariable = value.indexOf("[");
-  if (firstSlash === -1 || firstVariable <= firstSlash) return RCS_VALIDATION_TEXT.variableUrlVariableInDomain;
+  if (firstSlash === -1 || firstVariable <= firstSlash)
+    return RCS_VALIDATION_TEXT.variableUrlVariableInDomain;
   try {
     new URL(`https://${value.replace(/\[.*?\]/g, "placeholder")}`);
     return null;
@@ -127,8 +165,13 @@ export async function fetchAsFile(url: string): Promise<File | null> {
     const response = await fetch(url, { mode: "cors" });
     if (!response.ok) return null;
     const blob = await response.blob();
-    const name = decodeURIComponent(new URL(url).pathname.split("/").pop() || "") || "media";
-    return new File([blob], name, { type: blob.type, lastModified: Date.now() });
+    const name =
+      decodeURIComponent(new URL(url).pathname.split("/").pop() || "") ||
+      "media";
+    return new File([blob], name, {
+      type: blob.type,
+      lastModified: Date.now(),
+    });
   } catch {
     return null;
   }

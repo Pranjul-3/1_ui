@@ -12,7 +12,17 @@ export const RCS_LIMITS = {
   maxSuggestions: 4,
   carouselMinCards: 2,
   carouselMaxCards: 10,
-  suggestion: { displayText: 25, postback: 120, url: 2048, query: 1024, title: 2048, description: 2048, label: 50, shortCode: 6, phoneDigits: 15 },
+  suggestion: {
+    displayText: 25,
+    postback: 120,
+    url: 2048,
+    query: 1024,
+    title: 2048,
+    description: 2048,
+    label: 50,
+    shortCode: 6,
+    phoneDigits: 15,
+  },
 } as const;
 
 export const RCS_VARIABLE_TOKEN = "[custom_param]";

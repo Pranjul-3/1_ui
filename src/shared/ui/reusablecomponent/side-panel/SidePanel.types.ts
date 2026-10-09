@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 
 export interface SidePanelProps {
-  /** Accessible name of the panel, e.g. "Campaign details". */
+  /** Accessible name of the panel, e.g. "Order details". */
   ariaLabel: string;
   /** Title in the header (cut at 20 characters, full text in a tooltip). */
   title: string;
   /** Under the title, e.g. a status chip. */
   badge?: ReactNode;
-  /** Left of the title, e.g. a ChannelBadge. */
+  /** Left of the title, e.g. an IconBadge. */
   icon?: ReactNode;
   /** Colours the panel's top edge (a Chip tone name, e.g. "success"). */
   tone?: string;

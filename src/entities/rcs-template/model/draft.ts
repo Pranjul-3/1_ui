@@ -19,37 +19,68 @@ export interface RcsTemplateDraft {
   storedFiles: string[];
 }
 
-export const emptyCard = (): RcsCard => ({ cardTitle: "", cardDescription: "", suggestions: [] });
+export const emptyCard = (): RcsCard => ({
+  cardTitle: "",
+  cardDescription: "",
+  suggestions: [],
+});
 
-export const newSuggestion = (): RcsSuggestion => ({ suggestionType: "reply", displayText: "", postback: "" });
+export const newSuggestion = (): RcsSuggestion => ({
+  suggestionType: "reply",
+  displayText: "",
+  postback: "",
+});
 
 /** Fresh content for a template type (warcs createInitialState). */
-export function createTemplateData(type: RcsTemplateType, name: string): RcsRichTemplateData {
+export function createTemplateData(
+  type: RcsTemplateType,
+  name: string,
+): RcsRichTemplateData {
   switch (type) {
     case "text_message":
-      return { name, type, textMessageContent: "", suggestions: [], templateState: "Create" };
+      return {
+        name,
+        type,
+        textMessageContent: "",
+        suggestions: [],
+        templateState: "Create",
+      };
     case "rich_card":
-      return { name, type, orientation: "VERTICAL", height: "SHORT_HEIGHT", standAlone: emptyCard(), templateState: "Create" };
+      return {
+        name,
+        type,
+        orientation: "VERTICAL",
+        height: "SHORT_HEIGHT",
+        standAlone: emptyCard(),
+        templateState: "Create",
+      };
     case "carousel":
       return {
         name,
         type,
         height: "SHORT_HEIGHT",
         width: "MEDIUM_WIDTH",
-        carouselList: Array.from({ length: RCS_LIMITS.carouselMinCards }, emptyCard),
+        carouselList: Array.from(
+          { length: RCS_LIMITS.carouselMinCards },
+          emptyCard,
+        ),
         templateState: "Create",
       };
   }
 }
 
-export const createDraft = (type: RcsTemplateType = "text_message"): RcsTemplateDraft => ({
+export const createDraft = (
+  type: RcsTemplateType = "text_message",
+): RcsTemplateDraft => ({
   data: createTemplateData(type, ""),
   uploads: [],
   storedFiles: [],
 });
 
 /** Edit mode: the template is rebuilt from the request payload (like warcs). */
-export const draftFromDetail = (detail: RcsTemplateDetail): RcsTemplateDraft => ({
+export const draftFromDetail = (
+  detail: RcsTemplateDetail,
+): RcsTemplateDraft => ({
   data: { ...detail.request.rich_template_data, name: detail.template_name },
   uploads: [],
   storedFiles: detail.request.multimedia_files ?? [],
@@ -69,20 +100,27 @@ export function referencedFileNames(data: RcsRichTemplateData): string[] {
 
 /** multimedia_files for the payload: new uploads as File, previously stored names as string. */
 export function draftMultimedia(draft: RcsTemplateDraft): Array<File | string> {
-  return referencedFileNames(draft.data).flatMap((name): Array<File | string> => {
-    const upload = draft.uploads.find((file) => file.name === name);
-    if (upload) return [upload];
-    return draft.storedFiles.includes(name) ? [name] : [];
-  });
+  return referencedFileNames(draft.data).flatMap(
+    (name): Array<File | string> => {
+      const upload = draft.uploads.find((file) => file.name === name);
+      if (upload) return [upload];
+      return draft.storedFiles.includes(name) ? [name] : [];
+    },
+  );
 }
 
 /** Suggestions of the whole template, with where they live (for validation keys). */
-export function suggestionGroups(data: RcsRichTemplateData): Array<{ scope: string; suggestions: RcsSuggestion[] }> {
+export function suggestionGroups(
+  data: RcsRichTemplateData,
+): Array<{ scope: string; suggestions: RcsSuggestion[] }> {
   switch (data.type) {
     case "rich_card":
       return [{ scope: "card1", suggestions: data.standAlone.suggestions }];
     case "carousel":
-      return data.carouselList.map((card, i) => ({ scope: `card${i + 1}`, suggestions: card.suggestions }));
+      return data.carouselList.map((card, i) => ({
+        scope: `card${i + 1}`,
+        suggestions: card.suggestions,
+      }));
     default:
       return [{ scope: "message", suggestions: data.suggestions }];
   }

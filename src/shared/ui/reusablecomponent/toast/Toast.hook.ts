@@ -13,7 +13,10 @@ export function useToastTimer({ toast, onDismiss }: ToastProps) {
     const id = window.setTimeout(() => onDismiss(toast.id), remaining.current);
     return () => {
       window.clearTimeout(id);
-      remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
+      remaining.current = Math.max(
+        0,
+        remaining.current - (Date.now() - startedAt.current),
+      );
     };
   }, [paused, toast.id, onDismiss]);
 

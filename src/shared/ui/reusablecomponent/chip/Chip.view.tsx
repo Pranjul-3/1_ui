@@ -10,7 +10,10 @@ export function Chip(props: ChipProps) {
   const c = useChip(props);
 
   const chip = (
-    <span className={c.className} title={tooltip ? undefined : (title ?? label)}>
+    <span
+      className={c.className}
+      title={tooltip ? undefined : (title ?? label)}
+    >
       {icon && <span className={styles.icon}>{icon}</span>}
       <span className={styles.label}>{label}</span>
       {c.action && (
@@ -19,7 +22,11 @@ export function Chip(props: ChipProps) {
           className={styles.action}
           onClick={c.handleAction}
           disabled={disabled}
-          aria-label={c.action.kind === "remove" ? CHIP_TEXT.remove(label) : CHIP_TEXT.restore(label)}
+          aria-label={
+            c.action.kind === "remove"
+              ? CHIP_TEXT.remove(label)
+              : CHIP_TEXT.restore(label)
+          }
         >
           {c.action.kind === "remove" ? <X size={12} /> : <ArrowUp size={12} />}
         </button>

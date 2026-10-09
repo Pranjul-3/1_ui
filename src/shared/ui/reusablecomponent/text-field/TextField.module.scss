@@ -40,7 +40,9 @@
   border: 1.5px solid t.$gray-300;
   border-radius: 6px;
   background: t.$white;
-  transition: border-color t.$transition, box-shadow t.$transition;
+  transition:
+    border-color t.$transition,
+    box-shadow t.$transition;
 
   &:hover {
     border-color: t.$gray-400;
@@ -81,18 +83,28 @@
   }
 }
 
-.success { border-color: t.$success; }
-.warning { border-color: t.$warning; }
+.success {
+  border-color: t.$success;
+}
+.warning {
+  border-color: t.$warning;
+}
 .error,
-.error:hover { border-color: t.$danger; }
-.error:focus-within { box-shadow: 0 0 0 3px rgba(t.$danger, 0.15); }
+.error:hover {
+  border-color: t.$danger;
+}
+.error:focus-within {
+  box-shadow: 0 0 0 3px rgba(t.$danger, 0.15);
+}
 
 .disabled {
   background: t.$gray-100;
   opacity: 0.7;
   cursor: not-allowed;
 
-  .control { cursor: not-allowed; }
+  .control {
+    cursor: not-allowed;
+  }
 }
 
 .readOnly {
@@ -133,9 +145,15 @@ textarea.control {
 }
 
 .statusIcon {
-  .success & { color: t.$success; }
-  .warning & { color: t.$warning; }
-  .error & { color: t.$danger; }
+  .success & {
+    color: t.$success;
+  }
+  .warning & {
+    color: t.$warning;
+  }
+  .error & {
+    color: t.$danger;
+  }
 }
 
 .iconButton {
@@ -165,9 +183,15 @@ textarea.control {
   color: t.$gray-500;
 }
 
-.errorMessage { color: t.$danger; }
-.warningMessage { color: t.$warning; }
-.successMessage { color: t.$success; }
+.errorMessage {
+  color: t.$danger;
+}
+.warningMessage {
+  color: t.$warning;
+}
+.successMessage {
+  color: t.$success;
+}
 
 .counter {
   flex-shrink: 0;

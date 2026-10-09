@@ -3,10 +3,17 @@ import { TOGGLE_TEXT } from "@/shared/config/constants";
 import { TOGGLE_MESSAGE_DURATION } from "./Toggle.config";
 import type { ToggleChangeResult, ToggleProps } from "./Toggle.types";
 
-const isRejection = (result: ToggleChangeResult): result is { allowed: false; reason: string } =>
+const isRejection = (
+  result: ToggleChangeResult,
+): result is { allowed: false; reason: string } =>
   typeof result === "object" && result !== null && result.allowed === false;
 
-export function useToggle({ checked, onChange, disabled = false, loading = false }: ToggleProps) {
+export function useToggle({
+  checked,
+  onChange,
+  disabled = false,
+  loading = false,
+}: ToggleProps) {
   const id = useId();
   const [isPending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -23,7 +30,10 @@ export function useToggle({ checked, onChange, disabled = false, loading = false
   // Auto-hide the rejection message.
   useEffect(() => {
     if (!message) return;
-    const timer = window.setTimeout(() => setMessage(null), TOGGLE_MESSAGE_DURATION);
+    const timer = window.setTimeout(
+      () => setMessage(null),
+      TOGGLE_MESSAGE_DURATION,
+    );
     return () => window.clearTimeout(timer);
   }, [message]);
 
@@ -44,5 +54,13 @@ export function useToggle({ checked, onChange, disabled = false, loading = false
     }
   };
 
-  return { id, messageId: `${id}-message`, labelId: `${id}-label`, isBusy, isDisabled, message, toggle };
+  return {
+    id,
+    messageId: `${id}-message`,
+    labelId: `${id}-label`,
+    isBusy,
+    isDisabled,
+    message,
+    toggle,
+  };
 }

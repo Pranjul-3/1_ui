@@ -19,11 +19,24 @@ export interface BodyToolbarProps {
 }
 
 /** Bold / Italic / Strikethrough / Monospace | Add variable | Emoji (warcs RichTextToolbar). */
-export function BodyToolbar({ onFormat, onAddVariable, onEmoji, addVariableDisabledReason }: BodyToolbarProps) {
+export function BodyToolbar({
+  onFormat,
+  onAddVariable,
+  onEmoji,
+  addVariableDisabledReason,
+}: BodyToolbarProps) {
   return (
     <>
       {FORMATS.map(({ format, icon: Icon }) => (
-        <Button key={format} variant="ghost" size="xs" icon={<Icon size={13} />} aria-label={T.format[format]} title={T.format[format]} onClick={() => onFormat(format)} />
+        <Button
+          key={format}
+          variant="ghost"
+          size="xs"
+          icon={<Icon size={13} />}
+          aria-label={T.format[format]}
+          title={T.format[format]}
+          onClick={() => onFormat(format)}
+        />
       ))}
       <span className={styles.toolSeparator} aria-hidden />
       <Button

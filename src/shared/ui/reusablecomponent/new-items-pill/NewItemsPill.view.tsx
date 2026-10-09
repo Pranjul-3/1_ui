@@ -5,7 +5,7 @@ import type { NewItemsPillProps } from "./NewItemsPill.types";
 import styles from "./NewItemsPill.module.scss";
 
 /**
- * "(12) new campaigns │ Show ↑": floats at the bottom centre of its (positioned) parent — a white
+ * "( 12 ) New items │ Show ↑": floats at the bottom centre of its (positioned) parent — a white
  * capsule, the count in a soft bubble, and the action as its own segment. New items wait behind it instead of being pushed into a list the user is reading.
  */
 export function NewItemsPill({

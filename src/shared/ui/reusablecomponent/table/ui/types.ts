@@ -7,7 +7,9 @@ export interface TableSectionProps<TData> {
   table: TableState<TData>;
 }
 
-export const columnCellStyle = <TData,>(column: TableColumn<TData>): CSSProperties => ({
+export const columnCellStyle = <TData>(
+  column: TableColumn<TData>,
+): CSSProperties => ({
   width: column.width,
   minWidth: column.width,
   maxWidth: column.width,

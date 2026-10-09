@@ -1,6 +1,7 @@
 @use "@/shared/styles/tokens" as t;
 
-$checker: repeating-conic-gradient(t.$gray-200 0 25%, t.$white 0 50%) 0 0 / 16px 16px;
+$checker: repeating-conic-gradient(t.$gray-200 0 25%, t.$white 0 50%) 0 0 / 16px
+  16px;
 $thirds: rgba(255, 255, 255, 0.5);
 
 .root {
@@ -129,10 +130,26 @@ $thirds: rgba(255, 255, 255, 0.5);
   }
 }
 
-.nw { top: -8px; left: -8px; cursor: nwse-resize; }
-.ne { top: -8px; right: -8px; cursor: nesw-resize; }
-.sw { bottom: -8px; left: -8px; cursor: nesw-resize; }
-.se { bottom: -8px; right: -8px; cursor: nwse-resize; }
+.nw {
+  top: -8px;
+  left: -8px;
+  cursor: nwse-resize;
+}
+.ne {
+  top: -8px;
+  right: -8px;
+  cursor: nesw-resize;
+}
+.sw {
+  bottom: -8px;
+  left: -8px;
+  cursor: nesw-resize;
+}
+.se {
+  bottom: -8px;
+  right: -8px;
+  cursor: nwse-resize;
+}
 
 // Fit / drag: ratio-locked frame.
 .frame {
@@ -168,8 +185,28 @@ $thirds: rgba(255, 255, 255, 0.5);
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, transparent calc(33.33% - 0.5px), $thirds calc(33.33% - 0.5px), $thirds calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), $thirds calc(66.66% - 0.5px), $thirds calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), $thirds calc(33.33% - 0.5px), $thirds calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), $thirds calc(66.66% - 0.5px), $thirds calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+    linear-gradient(
+      to right,
+      transparent calc(33.33% - 0.5px),
+      $thirds calc(33.33% - 0.5px),
+      $thirds calc(33.33% + 0.5px),
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.66% - 0.5px),
+      $thirds calc(66.66% - 0.5px),
+      $thirds calc(66.66% + 0.5px),
+      transparent calc(66.66% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.33% - 0.5px),
+      $thirds calc(33.33% - 0.5px),
+      $thirds calc(33.33% + 0.5px),
+      transparent calc(33.33% + 0.5px),
+      transparent calc(66.66% - 0.5px),
+      $thirds calc(66.66% - 0.5px),
+      $thirds calc(66.66% + 0.5px),
+      transparent calc(66.66% + 0.5px)
+    );
   pointer-events: none;
 }
 

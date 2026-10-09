@@ -10,7 +10,9 @@ export function matchesSearch(
 ): boolean {
   if (value == null) return false;
   if (Array.isArray(value)) {
-    return value.some((item) => matchesSearch(item, query, strategy, customPredicate));
+    return value.some((item) =>
+      matchesSearch(item, query, strategy, customPredicate),
+    );
   }
 
   const text = String(value).toLowerCase();
@@ -30,15 +32,26 @@ export function getSearchableColumns<TData>(
   columns: TableColumn<TData>[],
   excludeFromSearch: string[],
 ): TableColumn<TData>[] {
-  return columns.filter((c) => !c.searchConfig?.exclude && !excludeFromSearch.includes(c.id));
+  return columns.filter(
+    (c) => !c.searchConfig?.exclude && !excludeFromSearch.includes(c.id),
+  );
 }
 
-export function getSearchValue<TData>(row: TData, column: TableColumn<TData>): unknown {
-  return column.searchConfig?.accessorFn ? column.searchConfig.accessorFn(row) : getColumnValue(row, column);
+export function getSearchValue<TData>(
+  row: TData,
+  column: TableColumn<TData>,
+): unknown {
+  return column.searchConfig?.accessorFn
+    ? column.searchConfig.accessorFn(row)
+    : getColumnValue(row, column);
 }
 
 /** Expects searchable columns (see `getSearchableColumns`). */
-export function searchRows<TData>(rows: TData[], columns: TableColumn<TData>[], query: string): TData[] {
+export function searchRows<TData>(
+  rows: TData[],
+  columns: TableColumn<TData>[],
+  query: string,
+): TData[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return rows;
 

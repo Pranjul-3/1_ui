@@ -9,7 +9,19 @@ import styles from "./Modal.module.scss";
 
 /** Base dialog. Build specific flows on top of it (see ConfirmationModal). */
 export function Modal(props: ModalProps) {
-  const { isOpen, onClose, title, subtitle, icon, children, footer, size = "md", tone = "default", hideCloseButton, className } = props;
+  const {
+    isOpen,
+    onClose,
+    title,
+    subtitle,
+    icon,
+    children,
+    footer,
+    size = "md",
+    tone = "default",
+    hideCloseButton,
+    className,
+  } = props;
   const m = useModal(props);
 
   if (!isOpen) return null;
@@ -39,7 +51,13 @@ export function Modal(props: ModalProps) {
             )}
           </div>
           {!hideCloseButton && (
-            <Button variant="ghost" size="sm" icon={<X size={18} />} aria-label={MODAL_TEXT.close} onClick={onClose} />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<X size={18} />}
+              aria-label={MODAL_TEXT.close}
+              onClick={onClose}
+            />
           )}
         </header>
 

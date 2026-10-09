@@ -26,7 +26,9 @@
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color t.$transition, border-color t.$transition;
+  transition:
+    background-color t.$transition,
+    border-color t.$transition;
 
   &:focus-visible {
     outline: 2px solid t.$brand;
@@ -45,7 +47,9 @@
   background: t.$white;
   box-shadow: t.$shadow-sm;
   transform: translateY(-50%);
-  transition: left t.$transition, background-color t.$transition;
+  transition:
+    left t.$transition,
+    background-color t.$transition;
 }
 
 .busy .thumb {
@@ -65,12 +69,30 @@
   &.on {
     background: t.$brand;
   }
-  &.md { width: 40px; height: 22px; }
-  &.sm { width: 32px; height: 18px; }
-  &.md .thumb { left: 3px; width: 16px; height: 16px; }
-  &.sm .thumb { left: 3px; width: 12px; height: 12px; }
-  &.md.on .thumb { left: 21px; }
-  &.sm.on .thumb { left: 17px; }
+  &.md {
+    width: 40px;
+    height: 22px;
+  }
+  &.sm {
+    width: 32px;
+    height: 18px;
+  }
+  &.md .thumb {
+    left: 3px;
+    width: 16px;
+    height: 16px;
+  }
+  &.sm .thumb {
+    left: 3px;
+    width: 12px;
+    height: 12px;
+  }
+  &.md.on .thumb {
+    left: 21px;
+  }
+  &.sm.on .thumb {
+    left: 17px;
+  }
 }
 
 /* ---------- status pill ---------- */
@@ -95,15 +117,41 @@
     }
   }
 
-  &.md { min-width: 80px; height: 22px; padding: 0 8px 0 22px; font-size: 11px; }
-  &.sm { min-width: 68px; height: 18px; padding: 0 6px 0 18px; font-size: 10px; }
-  &.md .thumb { left: 3px; width: 14px; height: 14px; }
-  &.sm .thumb { left: 2px; width: 12px; height: 12px; }
+  &.md {
+    min-width: 80px;
+    height: 22px;
+    padding: 0 8px 0 22px;
+    font-size: 11px;
+  }
+  &.sm {
+    min-width: 68px;
+    height: 18px;
+    padding: 0 6px 0 18px;
+    font-size: 10px;
+  }
+  &.md .thumb {
+    left: 3px;
+    width: 14px;
+    height: 14px;
+  }
+  &.sm .thumb {
+    left: 2px;
+    width: 12px;
+    height: 12px;
+  }
 
-  &.md.on { padding: 0 22px 0 8px; }
-  &.sm.on { padding: 0 18px 0 6px; }
-  &.md.on .thumb { left: calc(100% - 17px); }
-  &.sm.on .thumb { left: calc(100% - 14px); }
+  &.md.on {
+    padding: 0 22px 0 8px;
+  }
+  &.sm.on {
+    padding: 0 18px 0 6px;
+  }
+  &.md.on .thumb {
+    left: calc(100% - 17px);
+  }
+  &.sm.on .thumb {
+    left: calc(100% - 14px);
+  }
 }
 
 .statusText {

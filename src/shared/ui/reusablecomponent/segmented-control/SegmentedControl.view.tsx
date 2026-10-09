@@ -18,7 +18,12 @@ export function SegmentedControl<TValue extends string>({
   // Option whose ⓘ is hovered: its own tooltip is muted so only the ⓘ text shows.
   const [infoHover, setInfoHover] = useState<TValue | null>(null);
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    const step =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
     if (!step) return;
     event.preventDefault();
     // Arrow keys skip disabled options.
@@ -26,11 +31,23 @@ export function SegmentedControl<TValue extends string>({
     const index = enabled.findIndex((o) => o.value === value);
     const next = enabled[(index + step + enabled.length) % enabled.length];
     onChange(next.value);
-    event.currentTarget.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus();
+    event.currentTarget
+      .querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)
+      ?.focus();
   };
 
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={cx(styles.root, styles[size], fullWidth && styles.fullWidth, className)} onKeyDown={move}>
+    <div
+      role="radiogroup"
+      aria-label={ariaLabel}
+      className={cx(
+        styles.root,
+        styles[size],
+        fullWidth && styles.fullWidth,
+        className,
+      )}
+      onKeyDown={move}
+    >
       {options.map((option) => {
         const selected = option.value === value;
         const button = (
@@ -42,14 +59,22 @@ export function SegmentedControl<TValue extends string>({
             tabIndex={selected ? 0 : -1}
             data-value={option.value}
             aria-disabled={option.disabled || undefined}
-            className={cx(styles.option, selected && styles.selected, option.disabled && styles.disabled)}
+            className={cx(
+              styles.option,
+              selected && styles.selected,
+              option.disabled && styles.disabled,
+            )}
             onClick={() => !option.disabled && onChange(option.value)}
           >
             {option.icon}
             {option.label}
             {option.info && (
               <Tooltip content={option.info}>
-                <span className={styles.info} onMouseEnter={() => setInfoHover(option.value)} onMouseLeave={() => setInfoHover(null)}>
+                <span
+                  className={styles.info}
+                  onMouseEnter={() => setInfoHover(option.value)}
+                  onMouseLeave={() => setInfoHover(null)}
+                >
                   <Info size={13} strokeWidth={2.5} aria-hidden />
                 </span>
               </Tooltip>
@@ -58,7 +83,11 @@ export function SegmentedControl<TValue extends string>({
         );
         const tip = option.disabled ? option.disabledReason : option.tooltip;
         return tip || option.info ? (
-          <Tooltip key={option.value} content={tip} disabled={infoHover === option.value}>
+          <Tooltip
+            key={option.value}
+            content={tip}
+            disabled={infoHover === option.value}
+          >
             {button}
           </Tooltip>
         ) : (

@@ -31,7 +31,12 @@ export function AppliedFilters<TData>({ table }: TableSectionProps<TData>) {
         onClick={a.toggle}
       >
         <span className={styles.count}>{entries.length}</span>
-        <ChevronDown size={14} className={styles.chevron} data-open={a.open || undefined} aria-hidden />
+        <ChevronDown
+          size={14}
+          className={styles.chevron}
+          data-open={a.open || undefined}
+          aria-hidden
+        />
       </button>
 
       {a.open &&
@@ -41,20 +46,40 @@ export function AppliedFilters<TData>({ table }: TableSectionProps<TData>) {
             role="dialog"
             aria-label={TABLE_TEXT.appliedFilters}
             className={styles.panel}
-            style={{ left: a.position?.left ?? 0, top: a.position?.top, bottom: a.position?.bottom, maxHeight: a.position?.maxHeight, visibility: a.position ? "visible" : "hidden" }}
+            style={{
+              left: a.position?.left ?? 0,
+              top: a.position?.top,
+              bottom: a.position?.bottom,
+              maxHeight: a.position?.maxHeight,
+              visibility: a.position ? "visible" : "hidden",
+            }}
           >
             <header className={styles.header}>
               <span className={styles.title}>{TABLE_TEXT.appliedFilters}</span>
-              <Button variant="ghost" size="xs" icon={<X size={14} />} aria-label={TABLE_TEXT.closeApplied} onClick={() => a.setOpen(false)} />
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<X size={14} />}
+                aria-label={TABLE_TEXT.closeApplied}
+                onClick={() => a.setOpen(false)}
+              />
             </header>
 
             <ul className={styles.list}>
               {entries.map(([columnId, value]) => {
                 const column = columns.find((c) => c.id === columnId);
-                const label = TABLE_TEXT.filterChip(column ? getColumnLabel(column) : columnId, value);
+                const label = TABLE_TEXT.filterChip(
+                  column ? getColumnLabel(column) : columnId,
+                  value,
+                );
                 return (
                   <li key={columnId}>
-                    <Chip label={label} tone="brand" size="sm" onRemove={() => filters.remove(columnId)} />
+                    <Chip
+                      label={label}
+                      tone="brand"
+                      size="sm"
+                      onRemove={() => filters.remove(columnId)}
+                    />
                   </li>
                 );
               })}

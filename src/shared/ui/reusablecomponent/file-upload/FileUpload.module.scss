@@ -34,7 +34,9 @@
   background: t.$gray-50;
   text-align: center;
   cursor: pointer;
-  transition: border-color t.$transition, background-color t.$transition;
+  transition:
+    border-color t.$transition,
+    background-color t.$transition;
 
   &:hover,
   &:focus-visible {

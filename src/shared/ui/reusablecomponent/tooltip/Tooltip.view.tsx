@@ -2,7 +2,11 @@ import { createPortal } from "react-dom";
 import { TOOLTIP_TEXT } from "@/shared/config/constants";
 import { Info } from "lucide-react";
 import { cx } from "@/shared/lib";
-import { INFOTIP_DEFAULT_ICON_SIZE, TOOLTIP_DEFAULT_MAX_WIDTH, TOOLTIP_MAX_HEIGHT } from "./Tooltip.config";
+import {
+  INFOTIP_DEFAULT_ICON_SIZE,
+  TOOLTIP_DEFAULT_MAX_WIDTH,
+  TOOLTIP_MAX_HEIGHT,
+} from "./Tooltip.config";
 import { useTooltip } from "./Tooltip.hook";
 import type { TooltipProps } from "./Tooltip.types";
 import styles from "./Tooltip.module.scss";
@@ -20,7 +24,11 @@ export function Tooltip(props: TooltipProps) {
   return (
     <>
       {props.isInfotip ? (
-        <span ref={t.anchorRef} className={styles.anchor} {...t.triggerHandlers}>
+        <span
+          ref={t.anchorRef}
+          className={styles.anchor}
+          {...t.triggerHandlers}
+        >
           <button
             type="button"
             className={styles.infoButton}
@@ -29,11 +37,20 @@ export function Tooltip(props: TooltipProps) {
             aria-expanded={t.isOpen}
             onClick={t.toggleFromClick}
           >
-            <Info size={props.iconSize ?? INFOTIP_DEFAULT_ICON_SIZE} strokeWidth={2.5} aria-hidden />
+            <Info
+              size={props.iconSize ?? INFOTIP_DEFAULT_ICON_SIZE}
+              strokeWidth={2.5}
+              aria-hidden
+            />
           </button>
         </span>
       ) : (
-        <span ref={t.anchorRef} className={styles.anchor} aria-describedby={describedBy} {...t.triggerHandlers}>
+        <span
+          ref={t.anchorRef}
+          className={styles.anchor}
+          aria-describedby={describedBy}
+          {...t.triggerHandlers}
+        >
           {props.children}
         </span>
       )}
@@ -44,7 +61,11 @@ export function Tooltip(props: TooltipProps) {
             ref={t.tipRef}
             id={t.tooltipId}
             role="tooltip"
-            className={cx(styles.tooltip, t.coords && styles[t.coords.placement], className)}
+            className={cx(
+              styles.tooltip,
+              t.coords && styles[t.coords.placement],
+              className,
+            )}
             style={{
               maxWidth,
               top: t.coords?.top ?? 0,
@@ -54,7 +75,12 @@ export function Tooltip(props: TooltipProps) {
             {...t.tipHandlers}
           >
             {/* Inner box scrolls when the content is taller than TOOLTIP_MAX_HEIGHT. */}
-            <div ref={t.contentRef} className={styles.content} data-scrollable={t.isScrollable || undefined} style={{ maxHeight: TOOLTIP_MAX_HEIGHT }}>
+            <div
+              ref={t.contentRef}
+              className={styles.content}
+              data-scrollable={t.isScrollable || undefined}
+              style={{ maxHeight: TOOLTIP_MAX_HEIGHT }}
+            >
               {content}
             </div>
           </div>,

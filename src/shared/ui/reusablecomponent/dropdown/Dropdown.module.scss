@@ -32,7 +32,9 @@
   background: t.$white;
   color: t.$gray-900;
   cursor: pointer;
-  transition: border-color t.$transition, box-shadow t.$transition;
+  transition:
+    border-color t.$transition,
+    box-shadow t.$transition;
 
   &:hover:not(.disabled):not(.readOnly) {
     border-color: t.$gray-400;
@@ -45,9 +47,18 @@
   }
 }
 
-.sm { min-height: 32px; font-size: 13px; }
-.md { min-height: 40px; font-size: 14px; }
-.lg { min-height: 46px; font-size: 15px; }
+.sm {
+  min-height: 32px;
+  font-size: 13px;
+}
+.md {
+  min-height: 40px;
+  font-size: 14px;
+}
+.lg {
+  min-height: 46px;
+  font-size: 15px;
+}
 
 .invalid,
 .invalid:hover:not(.disabled) {
@@ -149,7 +160,9 @@
 }
 
 .menuTop {
-  box-shadow: 0 -10px 15px -3px rgba(0, 0, 0, 0.1), 0 -4px 6px -4px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 -10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 -4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
 .searchBox {

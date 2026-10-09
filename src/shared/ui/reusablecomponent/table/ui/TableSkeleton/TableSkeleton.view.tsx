@@ -9,7 +9,10 @@ export function TableSkeleton({ rowCount, columnWidths }: TableSkeletonProps) {
         <tr key={row} className={styles.row} aria-hidden>
           {columnWidths.map((width, col) => (
             <td key={col} className={styles.cell}>
-              <span className={styles.bar} style={{ width, animationDelay: `${(row + col) * 60}ms` }} />
+              <span
+                className={styles.bar}
+                style={{ width, animationDelay: `${(row + col) * 60}ms` }}
+              />
             </td>
           ))}
         </tr>

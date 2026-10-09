@@ -15,7 +15,12 @@ interface FilePickerOptions {
  * Opens the browser's file picker from any button (e.g. an icon inside a text field), with FileUpload's
  * type check. Render `input` once next to the button and call `open()` on click.
  */
-export function useFilePicker({ accept = [], multiple = false, onPick, onReject }: FilePickerOptions): { open: () => void; input: ReactElement } {
+export function useFilePicker({
+  accept = [],
+  multiple = false,
+  onPick,
+  onReject,
+}: FilePickerOptions): { open: () => void; input: ReactElement } {
   const ref = useRef<HTMLInputElement>(null);
   const input = (
     <input
@@ -29,7 +34,9 @@ export function useFilePicker({ accept = [], multiple = false, onPick, onReject 
       onChange={(event) => {
         const files = [...(event.target.files ?? [])];
         event.target.value = "";
-        const ok = accept.length ? files.filter((f) => matchesAccept(f, accept)) : files;
+        const ok = accept.length
+          ? files.filter((f) => matchesAccept(f, accept))
+          : files;
         const rejected = files.filter((f) => !ok.includes(f));
         if (rejected.length) onReject?.(rejected);
         if (ok.length) onPick(ok);

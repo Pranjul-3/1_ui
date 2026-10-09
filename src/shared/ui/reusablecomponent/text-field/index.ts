@@ -1,5 +1,9 @@
 export { TextField } from "./TextField.view";
-export { truncateToLimit, bracketAwareLength, type LengthCounter } from "./lib/textLimit";
+export {
+  truncateToLimit,
+  bracketAwareLength,
+  type LengthCounter,
+} from "./lib/textLimit";
 export type {
   TextFieldProps,
   TextInputFieldProps,

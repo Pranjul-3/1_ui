@@ -12,7 +12,12 @@ export interface TruncatedTextProps {
 }
 
 /** Text cut to `max` characters with "…" (where depends on `mode`); when cut, the full text is a tooltip on hover. */
-export function TruncatedText({ text, max = TEXT_MAX_CHARS, mode = "end", className }: TruncatedTextProps) {
+export function TruncatedText({
+  text,
+  max = TEXT_MAX_CHARS,
+  mode = "end",
+  className,
+}: TruncatedTextProps) {
   if (!isTruncated(text, max)) return <span className={className}>{text}</span>;
   return (
     <Tooltip content={text}>

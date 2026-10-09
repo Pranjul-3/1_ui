@@ -5,7 +5,19 @@ import type { CheckboxProps } from "./Checkbox.types";
 import styles from "./Checkbox.module.scss";
 
 export function Checkbox(props: CheckboxProps) {
-  const { checked, label, description, indeterminate, disabled, required, error, info, ariaLabel, name, value } = props;
+  const {
+    checked,
+    label,
+    description,
+    indeterminate,
+    disabled,
+    required,
+    error,
+    info,
+    ariaLabel,
+    name,
+    value,
+  } = props;
   const c = useCheckbox(props);
   const iconSize = props.size === "sm" ? 11 : 13;
 
@@ -30,15 +42,26 @@ export function Checkbox(props: CheckboxProps) {
             aria-label={label ? undefined : ariaLabel}
           />
           <span className={styles.box} aria-hidden>
-            {indeterminate ? <Minus size={iconSize} strokeWidth={3} /> : checked && <Check size={iconSize} strokeWidth={3} />}
+            {indeterminate ? (
+              <Minus size={iconSize} strokeWidth={3} />
+            ) : (
+              checked && <Check size={iconSize} strokeWidth={3} />
+            )}
           </span>
           {label && (
             <span className={styles.text}>
               <span className={styles.label}>
                 {label}
-                {required && <span className={styles.required} aria-hidden> *</span>}
+                {required && (
+                  <span className={styles.required} aria-hidden>
+                    {" "}
+                    *
+                  </span>
+                )}
               </span>
-              {description && <span className={styles.description}>{description}</span>}
+              {description && (
+                <span className={styles.description}>{description}</span>
+              )}
             </span>
           )}
         </label>

@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { filterRows, toServerFilters } from "../lib";
-import type { FilterState, ServerSideFiltering, TableColumn } from "../Table.types";
+import type {
+  FilterState,
+  ServerSideFiltering,
+  TableColumn,
+} from "../Table.types";
 
 interface Options<TData> {
   rows: TData[];
@@ -9,12 +13,18 @@ interface Options<TData> {
 }
 
 const withoutEmpty = (filters: FilterState): FilterState =>
-  Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ""));
+  Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => value !== ""),
+  );
 
 /**
  * Filters are edited as a draft in the panel and only take effect on `apply`.
  */
-export function useTableFilters<TData>({ rows, columns, server }: Options<TData>) {
+export function useTableFilters<TData>({
+  rows,
+  columns,
+  server,
+}: Options<TData>) {
   const [applied, setApplied] = useState<FilterState>({});
   const [draft, setDraft] = useState<FilterState>({});
   const [isPanelOpen, setPanelOpen] = useState(false);
@@ -59,5 +69,15 @@ export function useTableFilters<TData>({ rows, columns, server }: Options<TData>
     [server, rows, applied, columns],
   );
 
-  return { applied, draft, isPanelOpen, filteredRows, setDraftValue, apply, reset, remove, togglePanel };
+  return {
+    applied,
+    draft,
+    isPanelOpen,
+    filteredRows,
+    setDraftValue,
+    apply,
+    reset,
+    remove,
+    togglePanel,
+  };
 }

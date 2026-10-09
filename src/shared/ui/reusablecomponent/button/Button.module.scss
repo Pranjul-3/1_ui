@@ -14,7 +14,11 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background-color t.$transition, border-color t.$transition, color t.$transition, opacity t.$transition;
+  transition:
+    background-color t.$transition,
+    border-color t.$transition,
+    color t.$transition,
+    opacity t.$transition;
 
   &:focus-visible {
     outline: 2px solid t.$brand;
@@ -52,10 +56,18 @@
 
 .iconOnly {
   padding: 0;
-  &.xs { width: 26px; }
-  &.sm { width: 32px; }
-  &.md { width: 38px; }
-  &.lg { width: 44px; }
+  &.xs {
+    width: 26px;
+  }
+  &.sm {
+    width: 32px;
+  }
+  &.md {
+    width: 38px;
+  }
+  &.lg {
+    width: 44px;
+  }
 }
 
 .pill {

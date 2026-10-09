@@ -3,7 +3,14 @@ import type { TitleBarProps } from "./TitleBar.types";
 import styles from "./TitleBar.module.scss";
 
 /** Section header: [leading] title + subtitle ............ [actions] */
-export function TitleBar({ title, subtitle, leading, actions, headingLevel = 2, className }: TitleBarProps) {
+export function TitleBar({
+  title,
+  subtitle,
+  leading,
+  actions,
+  headingLevel = 2,
+  className,
+}: TitleBarProps) {
   const Heading = `h${headingLevel}` as const;
 
   return (

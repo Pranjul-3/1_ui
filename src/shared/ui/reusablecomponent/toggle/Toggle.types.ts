@@ -17,7 +17,9 @@ export interface ToggleProps {
    * Called with the requested value. May be async: a loading state shows until it settles.
    * Throw, or return `{ allowed: false, reason }`, to keep the old value and show a message.
    */
-  onChange: (checked: boolean) => ToggleChangeResult | Promise<ToggleChangeResult>;
+  onChange: (
+    checked: boolean,
+  ) => ToggleChangeResult | Promise<ToggleChangeResult>;
   /**
    * `"switch"` (default): plain on/off switch.
    * `"status"`: pill that shows its state as text (Active / Inactive by default).
