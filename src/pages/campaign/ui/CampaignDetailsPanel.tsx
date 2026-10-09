@@ -1,5 +1,8 @@
 import { FileText, X } from "lucide-react";
-import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
+import {
+  BUTTON_TEXT,
+  CAMPAIGN_LIST_TEXT as T,
+} from "@/shared/config/constants";
 import {
   Button,
   Chip,
@@ -27,10 +30,13 @@ export function CampaignDetailsPanel({
   view,
   onClose,
   onAction,
+  busy = false,
 }: {
   view: CampaignRowView;
   onClose: () => void;
   onAction: (action: CampaignAction, row: CampaignDetail) => void;
+  /** An action of this campaign is still running: the others wait. */
+  busy?: boolean;
 }) {
   const tone = CAMPAIGN_STATUS_TONES[view.status];
   const files = filesOf(view.row);
@@ -74,6 +80,8 @@ export function CampaignDetailsPanel({
             icon={ACTION_META[a].icon}
             className={ACTION_META[a].danger ? styles.dangerAction : undefined}
             onClick={() => onAction(a, view.row)}
+            disabled={busy}
+            disabledReason={BUTTON_TEXT.busy}
           >
             {ACTION_META[a].label}
           </Button>

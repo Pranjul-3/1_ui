@@ -5,7 +5,10 @@ import {
   MessagesSquare,
   Users,
 } from "lucide-react";
-import { CAMPAIGN_LIST_TEXT as T } from "@/shared/config/constants";
+import {
+  BUTTON_TEXT,
+  CAMPAIGN_LIST_TEXT as T,
+} from "@/shared/config/constants";
 import {
   Button,
   ButtonGroup,
@@ -31,6 +34,8 @@ export interface LineProps {
   selected: boolean;
   onSelect: () => void;
   onAction: (action: CampaignAction, row: CampaignDetail) => void;
+  /** An action of this campaign is still running: the others wait. */
+  busy?: boolean;
 }
 
 export function ChannelBadge({ view }: { view: CampaignRowView }) {
@@ -124,7 +129,8 @@ export function When({ view }: { view: CampaignRowView }) {
 export function LineActions({
   view,
   onAction,
-}: Pick<LineProps, "view" | "onAction">) {
+  busy = false,
+}: Pick<LineProps, "view" | "onAction" | "busy">) {
   const actions = campaignActionsFor(view.row.campaign_status);
   const inline = actions
     .filter((a) => !ACTION_META[a].danger)
@@ -143,6 +149,8 @@ export function LineActions({
           icon={ACTION_META[a].icon}
           onClick={() => onAction(a, view.row)}
           aria-label={ACTION_META[a].label}
+          disabled={busy}
+          disabledReason={BUTTON_TEXT.busy}
         >
           <span className={styles.actionLabel}>{ACTION_META[a].label}</span>
         </Button>
@@ -150,6 +158,8 @@ export function LineActions({
       {menu.length > 0 && (
         <RowActions
           record={view.row}
+          disabled={busy}
+          disabledReason={BUTTON_TEXT.busy}
           actions={menu.map((a) => ({
             key: a,
             label: ACTION_META[a].label,

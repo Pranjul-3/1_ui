@@ -109,6 +109,7 @@ export function CampaignPage() {
                       key={v.id}
                       view={v}
                       onAction={p.run}
+                      busy={p.isBusy(v.id)}
                       selected={p.selectedId === v.id}
                       onSelect={() => p.select(v.id)}
                     />
@@ -138,6 +139,7 @@ export function CampaignPage() {
               view={p.selected}
               onClose={p.closeDetails}
               onAction={p.run}
+              busy={p.isBusy(p.selected.id)}
             />
           )}
         </div>

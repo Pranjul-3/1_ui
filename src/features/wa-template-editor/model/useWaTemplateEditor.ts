@@ -146,8 +146,8 @@ export function useWaTemplateEditor(templateId?: number) {
   const leave = () => navigate(ROUTE_PATHS.templateWhatsapp);
   /** Back to step 1 clears everything typed so far. */
   const resetToSetup = () => {
+    media.reset();
     dispatch({ type: "init", draft: createDraft(setup.category, setup.type) });
-    media.clear();
     setShowErrors(false);
     setStep("setup");
   };

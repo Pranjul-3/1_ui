@@ -30,7 +30,7 @@ export function CampaignRow(p: LineProps) {
         label={T.statuses[p.view.status]}
         className={styles.status}
       />
-      <LineActions view={p.view} onAction={p.onAction} />
+      <LineActions view={p.view} onAction={p.onAction} busy={p.busy} />
     </li>
   );
 }

@@ -93,7 +93,16 @@ export function useCampaignPage() {
   const lastPage = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, lastPage);
 
+  // The campaign a status change or delete is still running for: its actions wait until that answers,
+  // so e.g. Cancel can't race a Pause that hasn't come back yet.
+  const busyId = statusAction.isPending
+    ? (statusAction.variables?.campaignId ?? null)
+    : remove.isPending
+      ? (remove.variables?.campaign_id ?? null)
+      : null;
+
   const run = (action: CampaignAction, row: CampaignDetail) => {
+    if (row.campaign_id === busyId) return;
     switch (action) {
       case "preview":
         return navigate(campaignPreviewPath(row.campaign_id));
@@ -140,6 +149,8 @@ export function useCampaignPage() {
 
     create: () => navigate(ROUTE_PATHS.campaignCreate),
     run,
+    /** True while an action of this campaign is still running. */
+    isBusy: (campaignId: string) => campaignId === busyId,
 
     selectedId,
     /** The selected campaign (from the loaded list, so it follows status changes). */
