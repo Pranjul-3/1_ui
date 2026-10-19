@@ -67,9 +67,18 @@ export const useCampaignList = (
     },
   );
 
-export const useCampaignDetail = (id: string | null) =>
+/** `refreshEvery`: re-fetch every n ms while it returns a number for the loaded campaign (false = stop). */
+export const useCampaignDetail = (
+  id: string | null,
+  options: {
+    refreshEvery?: (row: CampaignDetail | undefined) => number | false;
+  } = {},
+) =>
   useApiQuery(CAMPAIGN_BY_ID_ENDPOINT, id ? { id } : skipToken, {
     staleTime: 0,
+    refetchInterval: options.refreshEvery
+      ? (query) => options.refreshEvery?.(query.state.data) ?? false
+      : undefined,
   });
 
 export const useWaCampaignTemplates = (

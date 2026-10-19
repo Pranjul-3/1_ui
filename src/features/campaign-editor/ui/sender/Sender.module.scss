@@ -1,19 +1,5 @@
 @use "@/shared/styles/tokens" as t;
 
-// One quiet card holding the steps as a vertical track.
-.track {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 16px 6px;
-  border: 1px solid t.$gray-200;
-  border-radius: t.$radius;
-  background: t.$gray-50;
-
-  @include t.below-sm {
-    padding: 12px 12px 4px;
-  }
-}
-
 .step {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);

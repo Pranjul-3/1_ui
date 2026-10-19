@@ -117,21 +117,6 @@
   }
 }
 
-.subsection {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px dashed t.$gray-200;
-}
-
-.subsectionTitle {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: t.$gray-700;
-}
-
 .fieldLabel {
   font-size: 13px;
   font-weight: 500;
@@ -193,13 +178,6 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.variableBar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-top: -2px;
 }
 
 /* ---------- media ---------- */
@@ -355,13 +333,6 @@
   border-radius: t.$radius;
 }
 
-.cardPanelHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-}
-
 /* ---------- suggestions ---------- */
 .suggestions {
   display: flex;
@@ -394,10 +365,6 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-}
-
-.inlineVariable {
-  align-self: flex-start;
 }
 
 // Spans both columns inside a suggestion (phone input, sample URL).

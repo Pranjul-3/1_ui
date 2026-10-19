@@ -20,6 +20,7 @@ import {
   useMediaQuery,
 } from "@/shared/lib";
 import { CAMPAIGN_STATUS_TONES, campaignStatusKey } from "@/entities/campaign";
+import { BELOW_MD_QUERY } from "@/shared/config/breakpoints";
 import type { BatchLine } from "./CampaignReportPage.hook";
 import {
   OVERVIEW_FROM,
@@ -146,7 +147,7 @@ export function BatchTimeline({ batches }: { batches: BatchLine[] }) {
   const root = useRef<HTMLDivElement>(null);
   // A click anywhere but a ring slice or a legend pill clears the focus.
   useClearOnClickAway(root, focus !== null, () => setFocus(null));
-  const phone = useMediaQuery("(max-width: 767px)");
+  const phone = useMediaQuery(BELOW_MD_QUERY);
 
   const sent = batches.filter((b) => b.submitted > 0);
   const bestId =

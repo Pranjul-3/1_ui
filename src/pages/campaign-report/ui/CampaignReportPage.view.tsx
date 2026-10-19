@@ -68,12 +68,25 @@ export function CampaignReportPage() {
     />
   );
 
-  if (p.notFound || (!p.campaignLoading && !p.hasReport))
+  if (p.notFound || (!p.campaignLoading && !p.campaignFailed && !p.hasReport))
     return (
       <div className={styles.root}>
         {header}
         <div className={styles.message}>
           {p.notFound ? T.notFound : T.noReport}
+        </div>
+      </div>
+    );
+
+  if (p.campaignFailed)
+    return (
+      <div className={styles.root}>
+        {header}
+        <div className={styles.message}>
+          {T.loadFailed}
+          <Button variant="outline" size="sm" onClick={p.retryCampaign}>
+            {T.retry}
+          </Button>
         </div>
       </div>
     );
@@ -140,8 +153,9 @@ export function CampaignReportPage() {
                 totalCaption={T.totalClicks}
                 percent={formatPercent}
                 shareCaption={T.ofClicks}
-                items={p.urls.map((u) => ({
-                  id: u.long_url_name,
+                items={p.urls.map((u, i) => ({
+                  // The index too: the API may repeat a link.
+                  id: `${i}-${u.long_url_name}`,
                   label: u.long_url_name,
                   value: u.total_url_click_count,
                   valueText: formatCount(u.total_url_click_count),
@@ -185,8 +199,9 @@ export function CampaignReportPage() {
                 totalCaption={T.totalClicks}
                 percent={formatPercent}
                 shareCaption={T.ofClicks}
-                items={p.buttons.map((b) => ({
-                  id: b.button_text,
+                items={p.buttons.map((b, i) => ({
+                  // The index too: two cards can have the same button text.
+                  id: `${i}-${b.button_text}`,
                   label: b.button_text,
                   value: b.count,
                   valueText: formatCount(b.count),

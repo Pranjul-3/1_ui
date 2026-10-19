@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** `true` while the CSS media query matches, e.g. `useMediaQuery("(max-width: 767px)")`. */
+/** `true` while the CSS media query matches, e.g. `useMediaQuery(BELOW_MD_QUERY)` (shared/config/breakpoints). */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {

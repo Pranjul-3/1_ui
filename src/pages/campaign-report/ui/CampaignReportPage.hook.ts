@@ -20,7 +20,7 @@ import {
   campaignStatusKey,
   channelOf,
 } from "@/entities/campaign";
-import { REPORT_REFRESH_MS } from "./campaignReport.config";
+import { REPORT_REFRESH_MS, STATUS_CAN_CHANGE } from "./campaignReport.config";
 import { reportChannelOf, reportRequestOf } from "./reportRequest";
 
 /** One line of the batch table. */
@@ -70,7 +70,14 @@ export function useCampaignReportPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
 
-  const campaign = useCampaignDetail(id || null);
+  // The campaign itself is re-read while its status can still change by itself (running / paused), so
+  // the header and the live refresh follow it (e.g. it completes while the report is open).
+  const campaign = useCampaignDetail(id || null, {
+    refreshEvery: (r) =>
+      r && STATUS_CAN_CHANGE.includes(campaignStatusKey(r.campaign_status))
+        ? REPORT_REFRESH_MS
+        : false,
+  });
   const row = campaign.data;
   const status = campaignStatusKey(row?.campaign_status);
   const channel = row ? channelOf(row) : null;
@@ -140,7 +147,10 @@ export function useCampaignReportPage() {
         )
       : "",
     campaignLoading: campaign.isLoading,
-    notFound: !campaign.isLoading && !row,
+    // A failed load is not "not found": it gets its own message and Try again.
+    notFound: !campaign.isLoading && !campaign.isError && !row,
+    campaignFailed: campaign.isError && !row,
+    retryCampaign: () => void campaign.refetch(),
     hasReport,
     loading: report.isLoading,
     loadFailed: report.isError && !report.data,
