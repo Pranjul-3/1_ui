@@ -113,7 +113,7 @@ export function CampaignReportPage() {
         <DeliveryOverview totals={t} loading={loading} />
       </section>
 
-      {/* Engagement: the two totals on the left, then which links and buttons people clicked. */}
+      {/* Engagement: the two totals on the left, then buttons and links in the same order as the totals. */}
       <section className={styles.card}>
         <h3 className={styles.heading}>{T.engagement}</h3>
         <div className={styles.engagement}>
@@ -129,13 +129,38 @@ export function CampaignReportPage() {
             <StatTile
               loading={loading}
               label={S.urlClicks}
-              tone="indigo"
+              tone="cyan"
               icon={<Link2 size={14} />}
               value={formatCount(t.urlClicks)}
               hint={T.uniqueClicks(formatCount(t.uniqueUrlClicks))}
             />
           </div>
 
+          <div className={styles.panel}>
+            <h4 className={styles.subheading}>
+              <MousePointerClick size={14} aria-hidden /> {T.buttons}
+            </h4>
+            {loading ? (
+              <SkeletonList rows={3} rowHeight={28} />
+            ) : (
+              <DonutLegend
+                ariaLabel={T.buttons}
+                tones={["purple", "pink", "rose", "indigo"]}
+                emptyText={T.empty.buttons}
+                totalText={formatCount(t.buttonClicks)}
+                totalCaption={T.totalClicks}
+                percent={formatPercent}
+                shareCaption={T.ofClicks}
+                items={p.buttons.map((b, i) => ({
+                  // The index too: two cards can have the same button text.
+                  id: `${i}-${b.button_text}`,
+                  label: b.button_text,
+                  value: b.count,
+                  valueText: formatCount(b.count),
+                }))}
+              />
+            )}
+          </div>
           <div className={styles.panel}>
             <h4 className={styles.subheading}>
               <Link2 size={14} aria-hidden /> {T.links}
@@ -145,7 +170,7 @@ export function CampaignReportPage() {
             ) : (
               <DonutLegend
                 ariaLabel={T.links}
-                tones={["indigo", "cyan", "pink", "lime", "brown", "rose"]}
+                tones={["cyan", "lime", "brown", "slate"]}
                 labelMax={LINK_MAX_CHARS}
                 labelCut="middle"
                 emptyText={T.empty.urls}
@@ -184,31 +209,6 @@ export function CampaignReportPage() {
             )}
           </div>
 
-          <div className={styles.panel}>
-            <h4 className={styles.subheading}>
-              <MousePointerClick size={14} aria-hidden /> {T.buttons}
-            </h4>
-            {loading ? (
-              <SkeletonList rows={3} rowHeight={28} />
-            ) : (
-              <DonutLegend
-                ariaLabel={T.buttons}
-                tones={["purple", "pink", "cyan", "lime", "brown", "rose"]}
-                emptyText={T.empty.buttons}
-                totalText={formatCount(t.buttonClicks)}
-                totalCaption={T.totalClicks}
-                percent={formatPercent}
-                shareCaption={T.ofClicks}
-                items={p.buttons.map((b, i) => ({
-                  // The index too: two cards can have the same button text.
-                  id: `${i}-${b.button_text}`,
-                  label: b.button_text,
-                  value: b.count,
-                  valueText: formatCount(b.count),
-                }))}
-              />
-            )}
-          </div>
         </div>
       </section>
 
