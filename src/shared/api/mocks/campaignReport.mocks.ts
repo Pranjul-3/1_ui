@@ -35,7 +35,8 @@ function summary(key: string, share: number): ReportCardSummary {
     failed,
     awaited,
     url_click: T.urls.map((url, i) => {
-      const total = Math.round(read * (0.12 - i * 0.05));
+      // Fewer clicks down the list, like real campaigns (the top link gets most).
+      const total = Math.round((read * 0.14) / (i + 1));
       return {
         long_url_name: url,
         total_url_click_count: total,
@@ -44,7 +45,7 @@ function summary(key: string, share: number): ReportCardSummary {
     }),
     button_clicks: T.buttons.map((text, i) => ({
       button_text: text,
-      count: Math.round(read * (0.15 / (i + 1))),
+      count: Math.round((read * 0.15) / (i + 1) ** 0.9),
     })),
   };
 }

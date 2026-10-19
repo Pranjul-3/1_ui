@@ -279,6 +279,11 @@ export const SIDE_PANEL_TEXT = {
   close: "Close",
 } as const;
 
+export const DONUT_LEGEND_TEXT = {
+  /** The slice that groups everything past the top few. */
+  other: (n: number) => `Other (${n})`,
+} as const;
+
 export const SKELETON_LIST_TEXT = {
   loading: "Loading",
 } as const;

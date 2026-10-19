@@ -37,6 +37,9 @@ export interface DonutLegendProps {
   /** Cut long labels at the end (default) or in the middle (links). */
   labelCut?: "end" | "middle";
   emptyText?: ReactNode;
+  /** Items with their own colour and slice; the rest stay in the (scrolling) list in grey and share one
+   *  "Other (n)" slice. Default 5. */
+  maxItems?: number;
   /** Donut size in px. Default 140. */
   size?: number;
   className?: string;

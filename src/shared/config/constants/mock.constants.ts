@@ -142,8 +142,22 @@ export const MOCK_CAMPAIGN_TEXT = {
     urls: [
       "https://shop.example.com/offers/weekend",
       "https://shop.example.com/app",
+      "https://shop.example.com/cards/platinum",
+      "https://shop.example.com/stores",
+      "https://help.example.com/faq",
+      "https://shop.example.com/offers/festive?utm_source=rcs&utm_campaign=autumn",
+      "https://blog.example.com/new-arrivals",
+      "https://shop.example.com/unsubscribe",
     ],
-    buttons: ["Shop now", "View offer", "Stop updates"],
+    buttons: [
+      "Shop now",
+      "View offer",
+      "Call us",
+      "Find a store",
+      "Remind me later",
+      "Talk to an agent",
+      "Stop updates",
+    ],
     batchName: (n: number) => `Batch ${n}`,
   },
   actions: {

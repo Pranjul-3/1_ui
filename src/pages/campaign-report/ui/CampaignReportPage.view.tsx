@@ -145,7 +145,7 @@ export function CampaignReportPage() {
             ) : (
               <DonutLegend
                 ariaLabel={T.buttons}
-                tones={["purple", "pink", "rose", "indigo"]}
+                tones={["purple", "pink", "rose", "indigo", "brand"]}
                 emptyText={T.empty.buttons}
                 totalText={formatCount(t.buttonClicks)}
                 totalCaption={T.totalClicks}
@@ -170,7 +170,7 @@ export function CampaignReportPage() {
             ) : (
               <DonutLegend
                 ariaLabel={T.links}
-                tones={["cyan", "lime", "brown", "slate"]}
+                tones={["cyan", "lime", "teal", "brown", "slate"]}
                 labelMax={LINK_MAX_CHARS}
                 labelCut="middle"
                 emptyText={T.empty.urls}
