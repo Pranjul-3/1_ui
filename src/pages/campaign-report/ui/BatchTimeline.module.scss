@@ -1,0 +1,255 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+$ring: 88px;
+$step: 200px;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ---------- overview strip: one square per batch, shade = read rate ---------- */
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: t.$success;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.2);
+  }
+
+  &[data-state="running"] {
+    background: t.$brand;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  &[data-state="scheduled"] {
+    border: 1px dashed t.$gray-300;
+    background: t.$gray-50;
+  }
+}
+
+/* ---------- the timeline ---------- */
+.frame {
+  position: relative;
+  min-width: 0;
+}
+
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: calc($ring / 2 - 16px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid t.$gray-200;
+  border-radius: 50%;
+  background: t.$white;
+  box-shadow: t.$shadow-sm;
+  color: t.$gray-600;
+  cursor: pointer;
+
+  &[data-side="left"] {
+    left: -6px;
+  }
+
+  &[data-side="right"] {
+    right: -6px;
+  }
+
+  &:hover {
+    color: t.$brand;
+  }
+}
+
+.timeline {
+  display: grid;
+  grid-auto-columns: minmax($step, 1fr);
+  grid-auto-flow: column;
+  gap: 0 12px;
+  margin: 0;
+  padding: 4px 0 6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  list-style: none;
+
+  @include t.below-md {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 18px;
+    overflow: visible;
+  }
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  scroll-snap-align: start;
+  text-align: center;
+
+  // The line to the next batch: solid once this one is done, dashed while it is still going.
+  &:not(:last-child)::after {
+    position: absolute;
+    top: calc($ring / 2);
+    left: calc(50% + $ring / 2 + 6px);
+    width: calc(100% - $ring);
+    border-top: 2px dashed t.$gray-300;
+    content: "";
+  }
+
+  &[data-state="completed"]:not(:last-child)::after {
+    border-top: 2px solid t.$success;
+  }
+
+  &[data-state="scheduled"] {
+    opacity: 0.6;
+  }
+
+  @include t.below-md {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+
+    &:not(:last-child)::after {
+      top: calc($ring + 4px);
+      left: calc($ring / 2);
+      width: 0;
+      height: calc(100% - $ring + 10px);
+      border-top: none;
+      border-left: 2px dashed t.$gray-300;
+    }
+
+    &[data-state="completed"]:not(:last-child)::after {
+      border-top: none;
+      border-left: 2px solid t.$success;
+    }
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+
+  @include t.below-md {
+    align-items: flex-start;
+  }
+}
+
+// "232 SUBMITTED": the number leads, the word is a quiet label.
+// "232 submitted": the number leads, the word stays quiet.
+.count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+
+  strong {
+    color: t.$gray-900;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: t.$gray-400;
+    font-size: 12px;
+  }
+}
+
+// The four parts in one quiet row: a colour tick, the number, the word under it.
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  gap: 0 12px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include t.below-md {
+    justify-content: start;
+  }
+
+  li {
+    --tone: #{t.$gray-400};
+    @include tones.tone-colour(--tone);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+    border-top: 2px solid var(--tone);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+
+    &:hover strong {
+      color: var(--tone);
+    }
+  }
+
+  strong {
+    color: t.$gray-800;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: t.$gray-400;
+    font-size: 10px;
+  }
+
+  // A focused part: its number takes its colour, the others fade.
+  &[data-focused] li {
+    opacity: 0.3;
+  }
+
+  &[data-focused] li[data-selected] {
+    opacity: 1;
+
+    strong {
+      color: var(--tone);
+    }
+  }
+}
+
+.best {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: t.$brand-soft;
+  color: t.$brand;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

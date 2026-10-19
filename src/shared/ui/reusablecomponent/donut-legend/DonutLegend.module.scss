@@ -1,0 +1,154 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+
+  @include t.below-sm {
+    flex-direction: column;
+    align-items: stretch;
+
+    > :first-child {
+      align-self: center;
+    }
+  }
+}
+
+.list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  --tone: #{t.$gray-400};
+  @include tones.tone-colour(--tone);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: t.$gray-700;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    background: t.$white;
+  }
+
+  // Something is focused: everything else fades, the focused line lights up in its colour.
+  .root[data-focused] & {
+    opacity: 0.4;
+  }
+
+  .root[data-focused] &[data-selected] {
+    border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+    background: color-mix(in srgb, var(--tone) 10%, t.$white);
+    opacity: 1;
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+
+.label {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.value {
+  color: t.$gray-900;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- a focused item's parts ---------- */
+.breakdown {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 2px 18px;
+}
+
+// Part 0 in the item's colour, part 1 in a light tint of it.
+.split {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+
+  > span {
+    flex-basis: 0;
+    min-width: 3px;
+  }
+}
+
+[data-part="0"] {
+  --part: var(--tone);
+}
+
+[data-part="1"] {
+  --part: color-mix(in srgb, var(--tone) 35%, t.$white);
+}
+
+.split > span {
+  background: var(--part);
+}
+
+// "495 unique · 109 repeat": numbers carry the weight, words stay quiet.
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+
+  strong {
+    color: t.$gray-900;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: t.$gray-400;
+    font-size: 12px;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 18px 0;
+  color: t.$gray-400;
+  font-size: 13px;
+  text-align: center;
+}

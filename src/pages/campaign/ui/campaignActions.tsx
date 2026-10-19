@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   Ban,
+  BarChart3,
   CalendarClock,
   Copy,
   Eye,
@@ -29,6 +30,7 @@ export const ACTION_META: Record<
   resume: { label: T.actions.resume, icon: <Play size={15} /> },
   stop: { label: T.actions.stop, icon: <Square size={15} />, danger: true },
   cancel: { label: T.actions.cancel, icon: <Ban size={15} />, danger: true },
+  report: { label: T.actions.report, icon: <BarChart3 size={15} /> },
   delete: { label: T.actions.delete, icon: <Trash2 size={15} />, danger: true },
 };
 

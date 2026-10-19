@@ -8,3 +8,5 @@ export * from "./persistState";
 export * from "./date";
 export * from "./logger";
 export * from "./lookupByLabel";
+export * from "./number";
+export * from "./useClearOnClickAway";

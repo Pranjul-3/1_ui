@@ -80,6 +80,7 @@ export const CAMPAIGN_LIST_TEXT = {
     wasPlanned: (when: string) => `Was planned for ${when}`,
   },
   recipientsTip: (n: number) => `${n.toLocaleString()} recipients`,
+  openReport: "Open report",
   noRecipients: "Recipients not processed yet",
   templateTip: (name: string) => `Template: ${name}`,
   /** warcs failure_reason: shown for any status when the campaign has one. */
@@ -95,6 +96,7 @@ export const CAMPAIGN_LIST_TEXT = {
     stop: "Stop",
     cancel: "Cancel",
     reschedule: "Reschedule",
+    report: "Report",
   },
   // Confirmations (warcs Pause / Resume / Stop / Cancel modals).
   confirm: {
@@ -797,4 +799,81 @@ export const CAMPAIGN_VALIDATION_TEXT = {
   },
   scheduleRequired: "Pick the date and time to send.",
   schedulePast: "Pick a time in the future.",
+} as const;
+
+// Campaign report page (/campaign/:id/report): warcs CampaignReportPage numbers.
+export const CAMPAIGN_REPORT_TEXT = {
+  back: "Back to campaigns",
+  subtitle: (template: string, when: string, batches: number) =>
+    [
+      template && `Template: ${template}`,
+      when,
+      batches ? `${batches} batches` : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  delivery: "Delivery",
+  engagement: "Engagement",
+  funnel: "Delivery funnel",
+  stats: {
+    received: "Received",
+    submitted: "Submitted",
+    delivered: "Delivered",
+    read: "Read",
+    failed: "Failed",
+    awaited: "Awaited",
+    buttonClicks: "Button clicks",
+    urlClicks: "URL clicks",
+  },
+  ofReceived: (pct: string) => `${pct} of received`,
+  ofSubmitted: (pct: string) => `${pct} of submitted`,
+  ofDelivered: (pct: string) => `${pct} of delivered`,
+  uniqueClicks: (n: string) => `${n} unique`,
+  links: "Links",
+  buttons: "Buttons",
+  batches: "Batches",
+  totalClicks: "clicks",
+  ofClicks: "of clicks",
+  uniquePeople: "unique people",
+  repeatClicks: "repeat clicks",
+  submittedWord: "submitted",
+  readCaption: "read",
+  deliveredCaption: "delivered",
+  waiting: "Waiting",
+  bestBatch: "Best read rate",
+  batchRing: (name: string, pct: string) => `${name}: ${pct} read`,
+  /** Under a focused % in a ring: what it is a share of. */
+  shareOf: {
+    received: "of received",
+    submitted: "of submitted",
+    delivered: "of delivered",
+  },
+  legend: "Batch parts",
+  segments: {
+    read: "Read",
+    unread: "Unread",
+    failed: "Failed",
+    awaited: "Awaited",
+  },
+  scrollBack: "Earlier batches",
+  scrollNext: "Later batches",
+  overview: "Jump to a batch",
+  overviewItem: (name: string, pct: string) => `${name} · ${pct} read`,
+  showAllBatches: (n: number) => `Show all ${n} batches`,
+  showFewerBatches: "Show fewer",
+  empty: {
+    batches: "No batches yet.",
+    urls: "No link clicks yet.",
+    buttons: "No button clicks yet.",
+  },
+  notFound: "This campaign could not be found.",
+  loadFailed: "Could not load the report.",
+  retry: "Try again",
+  noReport: "This campaign has not sent anything yet, so there is no report.",
+  live: {
+    on: (ago: string) => `Live · updated ${ago}`,
+    idle: "Final numbers",
+    failed: (ago: string) => `Refresh failed · last update ${ago}`,
+    tooltip: "Refreshes by itself while the campaign is running.",
+  },
 } as const;

@@ -5,17 +5,11 @@ import { campaignStatusKey, type CampaignStatusKey } from "@/entities/campaign";
 
 // Read-only facts about a listed campaign (GET campaigns/{tucId}/All), worked out from the row.
 
+import { channelOf } from "@/entities/campaign";
 import type { ChannelKey } from "@/entities/channel";
 
 export type { ChannelKey };
-
-export function channelOf(row: CampaignDetail): ChannelKey | null {
-  const named = (row.template.channel ?? "").toLowerCase();
-  if (named === "whatsapp" || named === "rcs") return named;
-  if (row.sender.waba_id) return "whatsapp";
-  if (row.sender.sender_profile) return "rcs";
-  return null;
-}
+export { channelOf };
 
 /** Valid recipients: phonebook contacts, else the processed files' valid count. */
 export function recipientsOf(row: CampaignDetail): number | null {

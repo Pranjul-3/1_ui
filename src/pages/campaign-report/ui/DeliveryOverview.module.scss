@@ -1,0 +1,55 @@
+@use "@/shared/styles/tokens" as t;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+
+  @include t.below-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The ring on a soft glow, so the section has one clear centre.
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 16px;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in srgb, t.$success 10%, t.$white) 0%,
+    t.$white 70%
+  );
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  @include t.below-sm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.funnel {
+  padding-top: 10px;
+  border-top: 1px solid t.$gray-100;
+}
+
+.subheading {
+  margin: 0 0 8px;
+  color: t.$gray-600;
+  font-size: 13px;
+  font-weight: 500;
+}

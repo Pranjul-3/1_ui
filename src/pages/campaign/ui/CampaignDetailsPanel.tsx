@@ -44,6 +44,7 @@ export function CampaignDetailsPanel({
   const tone = CAMPAIGN_STATUS_TONES[view.status];
   const files = filesOf(view.row);
   const details = detailsOf(view.row).filter(([, v]) => v);
+  const actions = campaignActionsFor(view.row.campaign_status);
 
   return (
     <SidePanel
@@ -61,7 +62,7 @@ export function CampaignDetailsPanel({
       closeLabel={T.details.close}
       actionsLabel={T.details.actions}
       // Every action of this status, as one row of buttons.
-      actions={campaignActionsFor(view.row.campaign_status).map((a) => (
+      actions={actions.map((a) => (
         <Button
           key={a}
           variant="outline"

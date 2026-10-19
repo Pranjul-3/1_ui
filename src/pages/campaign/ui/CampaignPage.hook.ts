@@ -13,6 +13,7 @@ import {
   campaignClonePath,
   campaignEditPath,
   campaignPreviewPath,
+  campaignReportPath,
   campaignReschedulePath,
 } from "@/shared/config/navigation";
 import { CURRENT_TUC_ID, getUpdateBy } from "@/shared/config/session";
@@ -157,6 +158,8 @@ export function useCampaignPage() {
     switch (action) {
       case "preview":
         return navigate(campaignPreviewPath(row.campaign_id));
+      case "report":
+        return navigate(campaignReportPath(row.campaign_id));
       case "edit":
         return navigate(campaignEditPath(row.campaign_id));
       case "reschedule":

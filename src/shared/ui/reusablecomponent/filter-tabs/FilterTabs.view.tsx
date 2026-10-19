@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { FILTER_TABS_TEXT } from "@/shared/config/constants";
-import { cx } from "@/shared/lib";
+import { FOCUS_KEEP_ATTR, cx, formatCount } from "@/shared/lib";
 import type { ChipTone } from "../chip";
 import { Popover } from "../popover";
 import { FILTER_TABS_MAX_VISIBLE } from "./FilterTabs.config";
@@ -20,8 +20,9 @@ export interface FilterTab<TValue extends string> {
  * - "normal": underline tabs (the active one is underlined).
  * - "slanted": underline tabs with a slanted, fading hairline between them.
  * - "boxed": one joined, bordered control; cells divided by full-height lines; the active cells are filled.
+ * - "pills": separate rounded pills (a chart legend); while one is active the others fade.
  */
-export type FilterTabsVariant = "normal" | "slanted" | "boxed";
+export type FilterTabsVariant = "normal" | "slanted" | "boxed" | "pills";
 
 interface FilterTabsBase<TValue extends string> {
   tabs: FilterTab<TValue>[];
@@ -39,6 +40,7 @@ interface FilterTabsBase<TValue extends string> {
 /** One value at a time. */
 interface SingleSelect<TValue extends string> extends FilterTabsBase<TValue> {
   isMultiSelect?: false;
+  clearable?: false;
   value: TValue;
   onChange: (value: TValue) => void;
 }
@@ -54,8 +56,16 @@ interface MultiSelect<TValue extends string> extends FilterTabsBase<TValue> {
   allValue?: TValue;
 }
 
+/** One value or none: clicking the active tab again clears it (null). E.g. a chart legend that focuses a part. */
+interface Clearable<TValue extends string> extends FilterTabsBase<TValue> {
+  isMultiSelect?: false;
+  clearable: true;
+  value: TValue | null;
+  onChange: (value: TValue | null) => void;
+}
+
 export type FilterTabsProps<TValue extends string> =
-  SingleSelect<TValue> | MultiSelect<TValue>;
+  SingleSelect<TValue> | MultiSelect<TValue> | Clearable<TValue>;
 
 const toneStyle = (tone: ChipTone | undefined) =>
   tone
@@ -78,7 +88,7 @@ function TabContent({
         tab.tone && <i aria-hidden />
       )}
       {tab.label}
-      {tab.count !== undefined && <span>{tab.count}</span>}
+      {tab.count !== undefined && <span>{formatCount(tab.count)}</span>}
     </>
   );
 }
@@ -101,7 +111,11 @@ export function FilterTabs<TValue extends string>(
   const moreRef = useRef<HTMLButtonElement>(null);
 
   const multi = props.isMultiSelect === true;
-  const picked: TValue[] = props.isMultiSelect ? props.value : [props.value];
+  const picked: TValue[] = props.isMultiSelect
+    ? props.value
+    : props.value === null
+      ? []
+      : [props.value];
   const allValue = props.isMultiSelect ? props.allValue : undefined;
   const isActive = (v: TValue) =>
     multi && v === allValue ? picked.length === 0 : picked.includes(v);
@@ -111,7 +125,8 @@ export function FilterTabs<TValue extends string>(
       props.onChange(
         picked.includes(v) ? picked.filter((p) => p !== v) : [...picked, v],
       );
-    } else props.onChange(v);
+    } else if (props.clearable) props.onChange(picked.includes(v) ? null : v);
+    else props.onChange(v);
   };
 
   const limit =
@@ -127,6 +142,7 @@ export function FilterTabs<TValue extends string>(
       className={cx(styles.root, className)}
       data-variant={variant}
       data-multi={multi || undefined}
+      data-active={picked.length > 0 || undefined}
       role="group"
       aria-label={ariaLabel}
     >
@@ -141,6 +157,8 @@ export function FilterTabs<TValue extends string>(
             aria-pressed={active}
             onClick={() => select(tab.value)}
             style={toneStyle(tab.tone)}
+            // Inside a chart that clears its focus on outside clicks, a tab click keeps it.
+            {...{ [FOCUS_KEEP_ATTR]: true }}
           >
             <TabContent
               tab={tab}

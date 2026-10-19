@@ -18,6 +18,7 @@ export const ROUTE_PATHS = {
   campaignClone: "/campaign/:id/clone",
   campaignReschedule: "/campaign/:id/reschedule",
   campaignPreview: "/campaign/:id/preview",
+  campaignReport: "/campaign/:id/report",
 } as const;
 
 export type RoutePath = (typeof ROUTE_PATHS)[keyof typeof ROUTE_PATHS];
@@ -37,3 +38,5 @@ export const campaignPreviewPath = (id: string) =>
   ROUTE_PATHS.campaignPreview.replace(":id", encodeURIComponent(id));
 export const campaignReschedulePath = (id: string) =>
   ROUTE_PATHS.campaignReschedule.replace(":id", encodeURIComponent(id));
+export const campaignReportPath = (id: string) =>
+  ROUTE_PATHS.campaignReport.replace(":id", encodeURIComponent(id));

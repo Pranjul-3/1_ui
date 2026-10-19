@@ -5,6 +5,7 @@ export {
   campaignEditPath,
   campaignReschedulePath,
   campaignPreviewPath,
+  campaignReportPath,
   rcsTemplateEditPath,
   waTemplateEditPath,
   type RoutePath,

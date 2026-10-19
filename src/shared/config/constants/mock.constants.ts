@@ -137,6 +137,15 @@ export const MOCK_WA_TEXT = {
 
 /** Dummy campaign backend: seed campaigns, templates and answers. */
 export const MOCK_CAMPAIGN_TEXT = {
+  // Dummy campaign report.
+  report: {
+    urls: [
+      "https://shop.example.com/offers/weekend",
+      "https://shop.example.com/app",
+    ],
+    buttons: ["Shop now", "View offer", "Stop updates"],
+    batchName: (n: number) => `Batch ${n}`,
+  },
   actions: {
     paused: "Campaign paused.",
     resumed: "Campaign resumed.",
@@ -155,6 +164,8 @@ export const MOCK_CAMPAIGN_TEXT = {
     festive: "Festive sale launch",
     flash: "Flash sale – weekend",
     loyalty: "Loyalty points update",
+    rcsRunning: "Credit card offer",
+    rcsCompleted: "Statement ready alert",
     created: "New year teaser",
     tested: "App update notice",
     pending: "Brand awareness push",

@@ -1,0 +1,98 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  transition: opacity 0.2s ease;
+
+  &[data-clickable] {
+    cursor: pointer;
+  }
+
+  .list[data-focused] & {
+    opacity: 0.35;
+  }
+
+  .list[data-focused] &[data-selected] {
+    opacity: 1;
+
+    .fill {
+      filter: drop-shadow(0 0 4px var(--tone));
+    }
+
+    .label {
+      color: t.$gray-900;
+      font-weight: 600;
+    }
+  }
+
+  @include t.below-sm {
+    grid-template-columns: 72px minmax(0, 1fr);
+
+    .value {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+}
+
+.label {
+  color: t.$gray-600;
+  font-weight: 500;
+}
+
+.track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: t.$gray-100;
+}
+
+.fill {
+  --tone: #{t.$gray-400};
+  @include tones.tone-colour(--tone);
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--tone);
+  transition: width t.$transition;
+}
+
+// The count, then its share as a pill in the bar's colour.
+.value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+
+  strong {
+    color: t.$gray-900;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// The share: same line, lighter and smaller than the count.
+.badge {
+  min-width: 42px;
+  color: t.$gray-400;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

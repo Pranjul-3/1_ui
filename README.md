@@ -16,6 +16,7 @@ Vite**. This file explains how to run it, where every setting lives, and how the
 9. [Saved state across a refresh](#saved-state-across-a-refresh)
 10. [Channels decide which pages show](#channels-decide-which-pages-show)
 11. [Campaign list: live updates](#campaign-list-live-updates)
+    - [Campaign report](#campaign-report)
 12. [Race-condition protections](#race-condition-protections)
 13. [Errors and toasts](#errors-and-toasts)
 14. [Connecting your login (logged-in user / TUC)](#connecting-your-login-logged-in-user--tuc)
@@ -375,6 +376,31 @@ browser tab is hidden). Settings: `src/pages/campaign/ui/campaignList.config.ts`
 **Limit:** the list endpoint (`GET campaigns/{tuc}/All`) returns every campaign; filtering and paging happen
 in the browser. Fine for hundreds of campaigns; thousands need a paginated endpoint from the backend.
 
+## Campaign report
+
+`/campaign/:id/report`, opened from the **Report** action (Running, Paused, Completed, Stopped, Failed —
+`entities/campaign/lib/status.ts`). Files: `src/pages/campaign-report/`, API in `src/shared/api/campaign-report/`,
+demo data in `src/shared/api/mocks/campaignReport.mocks.ts`.
+
+- **Totals:** one `POST {rcs|wa}/campaign-report` (main backend, `VITE_API_BASE_URL`) filtered by `campaign_name` and `from` = the
+  campaign start (request built in `reportRequest.ts`, same fields as warcs).
+- **Batches:** `GET campaign/batchStatus/{tuc}/{id}` (main backend), then one report call per batch with
+  `campaign_instance_id = [batch_id]` (warcs BatchTable).
+- **Delivery** (`DeliveryOverview.tsx`): a big ring (read / unread / failed / awaited, delivery rate in the
+  middle), six clickable tiles (shared `StatTile`) and the funnel (shared `FunnelBars`), all linked: click a
+  tile, slice or bar and it lights up everywhere while the rest fades.
+- **Clearing a focus:** every chart clears its focus on a click anywhere except its own slices / pills / tiles
+  (`useClearOnClickAway` + the `data-keeps-focus` attribute, `shared/lib`).
+- **Engagement:** click totals, then links and buttons as interactive donuts (shared `DonutLegend`): click a
+  slice or a list line and it lights up in both while the rest fades; the middle shows its clicks and share.
+  Links also show unique vs repeat clicks (`unique_url_click_count`); the API sends no unique count for buttons.
+- **Batches** (`BatchTimeline.tsx`): one ring per batch (shared `RingGauge`, clickable SVG slices: read /
+  unread / failed / awaited). Clicking a colour (in any ring or the legend) focuses it in every batch at once.
+  The line between batches turns solid once a batch completes; the best read rate gets a badge. From
+  `OVERVIEW_FROM` (6) batches: ‹ › scrolling and an overview strip (one square per batch, shade = read rate,
+  click to jump). Phones: vertical, first `PHONE_BATCHES` (5) then "Show all".
+- **Live:** while Running it refreshes every `REPORT_REFRESH_MS` (`campaignReport.config.ts`, 30 s).
+
 ---
 
 ## Race-condition protections
@@ -560,10 +586,11 @@ The code follows **Feature-Sliced Design**: a layer may import from the layers b
 | `Button`, `ButtonGroup` | buttons (loading, disabled reason tooltip); joined buttons with separators |
 | `TextField`, `Dropdown`, `DateTimePicker`, `DurationField`, `PhoneInput`, `Checkbox`, `RadioGroup`, `Toggle`, `SegmentedControl`, `PillSelect`, `FileUpload`, `EmojiButton`, `ImageCropper` | form controls |
 | `Table` (+ `Pagination`, `RowActions`) | server- or client-side lists; `Pagination.afterSummary` slot |
-| `FilterTabs` | filter tabs (multi-select, "More ▾") |
+| `FilterTabs` | filter tabs (multi-select, "More ▾"); `variant="pills"` + `clearable` = chart legend (click again to clear) |
 | `Modal`, `ConfirmationModal` | dialogs; confirmation with `async` confirm, `blockedReason`, discard variant |
 | `Popover`, `Tooltip`, `TruncatedText` | floating panels; tooltips; text cut at 20 characters (`mode`: end / start / middle) |
-| `Chip`, `IconBadge` | status chip (`tone`); icon in a tinted square / circle |
+| `Chip`, `IconBadge`, `NameChip` | status chip (`tone`); icon in a tinted square / circle; name chip with a status circle (initial, full name on hover) half over its right end |
+| `StatTile`, `FunnelBars`, `RingGauge`, `DonutLegend` | charts: number tile (clickable / selected / dimmed); funnel bars (count + %); ring with clickable slices; donut + linked list with a breakdown. Focus clears on outside click via `useClearOnClickAway` (`shared/lib`) |
 | `ListBoard`, `StatusRow`, `SidePanel` (+ `SidePanelSection`), `DetailsList`, `SkeletonList` | master–detail lists: card with header / rows / footer / side panel; row with status rail (sticky when selected); details panel; label / value lines; loading rows |
 | `LiveStatus`, `ChangesNotice`, `NewItemsPill` | live lists: "● Live" pill; "N changes · View ›" with Go; "( N ) New … │ Show ↑" |
 | `TitleBar`, `Accordion`, `Breadcrumb`, `Toast` | page title bar; sections; breadcrumb; toast viewport |

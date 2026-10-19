@@ -10,7 +10,8 @@ export type CampaignAction =
   | "resume"
   | "stop"
   | "cancel"
-  | "reschedule";
+  | "reschedule"
+  | "report";
 
 export type CampaignStatusKey =
   | "created"
@@ -53,7 +54,7 @@ export const campaignStatusKey = (
   status: string | undefined,
 ): CampaignStatusKey => ALIASES[(status ?? "").trim().toLowerCase()] ?? "other";
 
-/** Actions per status, in the order they are offered (warcs CampaignCard; Report is not ported). */
+/** Actions per status, in the order they are offered (warcs CampaignCard; Report = anything that has sent messages). */
 const ACTIONS: Record<CampaignStatusKey, CampaignAction[]> = {
   created: ["edit", "clone", "delete"],
   draft: ["edit", "clone", "delete"],
@@ -61,12 +62,12 @@ const ACTIONS: Record<CampaignStatusKey, CampaignAction[]> = {
   pending: ["edit", "preview", "clone"],
   rejected: ["edit", "preview", "clone"],
   scheduled: ["preview", "reschedule", "cancel", "clone"],
-  running: ["preview", "pause", "stop", "clone"],
-  paused: ["preview", "resume", "stop", "clone"],
-  completed: ["preview", "clone"],
-  stopped: ["preview", "clone"],
+  running: ["preview", "pause", "report", "stop", "clone"],
+  paused: ["preview", "resume", "report", "stop", "clone"],
+  completed: ["report", "preview", "clone"],
+  stopped: ["report", "preview", "clone"],
   cancelled: ["preview", "clone"],
-  failed: ["preview", "clone"],
+  failed: ["report", "preview", "clone"],
   other: ["preview", "clone"],
 };
 

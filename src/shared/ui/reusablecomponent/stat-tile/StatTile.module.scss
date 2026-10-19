@@ -1,0 +1,99 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+.tile {
+  --tone: #{t.$gray-400};
+  @include tones.tone-colour(--tone);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid t.$gray-200;
+  border-top: 3px solid var(--tone);
+  border-radius: t.$radius;
+  background: t.$white;
+  box-shadow: t.$shadow-sm;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:is(button) {
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: t.$shadow-lg;
+    }
+  }
+
+  &[data-dimmed] {
+    opacity: 0.4;
+  }
+
+  &[data-selected] {
+    border-color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 7%, t.$white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 18%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--tone);
+}
+
+.label {
+  overflow: hidden;
+  color: t.$gray-500;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  color: t.$gray-900;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+
+  @include t.below-sm {
+    font-size: 18px;
+  }
+}
+
+.hint {
+  color: t.$gray-500;
+  font-size: 12px;
+}
+
+.skeleton {
+  width: 60%;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, t.$gray-100, t.$gray-200, t.$gray-100);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

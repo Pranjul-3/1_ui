@@ -9,3 +9,4 @@ export * from "./lib/repeat";
 export * from "./lib/test";
 export * from "./lib/status";
 export * from "./lib/processing";
+export * from "./lib/channel";

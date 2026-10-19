@@ -1,0 +1,55 @@
+@use "@/shared/styles/tokens" as t;
+@use "@/shared/styles/tones" as tones;
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid t.$gray-200;
+  border-radius: 999px;
+  background: t.$white;
+  color: t.$gray-800;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  // Room for the circle: half inside the chip, half outside it.
+  &[data-badge] {
+    margin-right: 12px;
+    padding-right: 18px;
+  }
+}
+
+.badge {
+  --tone: #{t.$gray-400};
+  @include tones.tone-colour(--tone);
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid t.$white;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: t.$shadow-sm;
+  color: t.$white;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: default;
+  transform: translate(50%, -50%);
+
+  &[data-pulse] {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

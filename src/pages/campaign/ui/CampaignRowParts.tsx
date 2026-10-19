@@ -1,4 +1,4 @@
-import { CircleAlert, LayoutTemplate, Users } from "lucide-react";
+import { BarChart3, CircleAlert, LayoutTemplate, Users } from "lucide-react";
 import {
   BUTTON_TEXT,
   CAMPAIGN_LIST_TEXT as T,
@@ -34,14 +34,15 @@ export interface LineProps {
 }
 
 /**
- * The name (cut at 20 characters, full on hover) selects the line; beside it two quiet icons whose
- * tooltips give the recipient count and the template.
+ * The name (cut at 20 characters, full on hover) selects the line; beside it quiet icons: recipient count
+ * and template (tooltips), and a shortcut to the report when the campaign has one.
  */
 export function NameButton({
   view,
   selected,
   onSelect,
-}: Pick<LineProps, "view" | "selected" | "onSelect">) {
+  onAction,
+}: Pick<LineProps, "view" | "selected" | "onSelect" | "onAction">) {
   return (
     <span className={styles.nameLine}>
       <button
@@ -81,6 +82,19 @@ export function NameButton({
           >
             <LayoutTemplate size={13} />
           </span>
+        </Tooltip>
+      )}
+      {/* Straight to the report (only campaigns that sent something have one). */}
+      {campaignActionsFor(view.row.campaign_status).includes("report") && (
+        <Tooltip content={T.openReport}>
+          <button
+            type="button"
+            className={styles.hint}
+            aria-label={T.openReport}
+            onClick={() => onAction("report", view.row)}
+          >
+            <BarChart3 size={13} />
+          </button>
         </Tooltip>
       )}
       {/* Why it stopped / failed / was cancelled — for any status that has a reason. */}

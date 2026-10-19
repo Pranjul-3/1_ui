@@ -76,6 +76,55 @@
   }
 }
 
+/* ---------- pills: separate rounded pills (chart legend) ---------- */
+.root[data-variant="pills"] {
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+
+  .tab {
+    padding: 4px 10px;
+    border: 1px solid t.$gray-200;
+    border-radius: 999px;
+    background: t.$white;
+    font-size: 12px;
+    color: t.$gray-600;
+    transition:
+      opacity 0.2s ease,
+      background 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    i {
+      width: 8px;
+      height: 8px;
+      animation: none;
+    }
+
+    // The count is just a bold number here, no badge.
+    span {
+      min-width: 0;
+      padding: 0;
+      background: none;
+      color: t.$gray-900;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // One is active: the others fade, it takes its tone.
+  &[data-active] .tab {
+    opacity: 0.4;
+  }
+
+  &[data-active] .tab[aria-pressed="true"] {
+    border-color: var(--tone, #{t.$gray-400});
+    background: color-mix(in srgb, var(--tone, #{t.$gray-400}) 12%, t.$white);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--tone, #{t.$gray-400}) 18%, transparent);
+    opacity: 1;
+  }
+}
+
 /* ---------- normal + slanted: underline tabs ---------- */
 .root[data-variant="normal"] .tab,
 .root[data-variant="slanted"] .tab {

@@ -1,0 +1,116 @@
+@use "@/shared/styles/tokens" as t;
+
+// Unlike the list, the report scrolls as one page.
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding-bottom: 16px;
+}
+
+.title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid t.$gray-200;
+  border-radius: t.$radius;
+  background: t.$white;
+  box-shadow: t.$shadow-sm;
+
+  @include t.below-sm {
+    padding: 12px;
+  }
+}
+
+.heading {
+  margin: 0;
+  color: t.$gray-500;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.subheading {
+  margin: 0 0 8px;
+  color: t.$gray-600;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- engagement: totals | top links | buttons ---------- */
+.engagement {
+  display: grid;
+  grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    .engagementTiles {
+      grid-column: 1 / -1;
+      flex-direction: row;
+
+      > * {
+        flex: 1;
+      }
+    }
+  }
+
+  @include t.below-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.engagementTiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid t.$gray-100;
+  border-radius: t.$radius;
+  background: t.$gray-50;
+
+  .subheading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 18px 0;
+  color: t.$gray-400;
+  font-size: 13px;
+  text-align: center;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  border: 1px dashed t.$gray-300;
+  border-radius: t.$radius;
+  background: t.$white;
+  color: t.$gray-500;
+  text-align: center;
+}

@@ -237,6 +237,34 @@ function seedCampaign(
   };
 }
 
+/** An RCS sender + text template (the RCS demo campaigns). */
+const rcsParts = (): Pick<
+  CampaignDetail,
+  "channel_id" | "sender" | "template"
+> => ({
+  channel_id: RCS_CHANNEL,
+  sender: { sender_profile: "Relaycast Bank", message_type_id: "1" },
+  template: {
+    template_id: "101",
+    template_name: MOCK_API_TEXT.seedTextName,
+    channel: "rcs",
+    variables: [
+      {
+        variable: "name",
+        componentType: "standalone",
+        parameterType: "cardDescription",
+        cardIndex: 0,
+        placeHolder: "[name]",
+        value: {
+          type: "dynamic",
+          variable_value: "first_name",
+          primary_file_index: 1,
+        },
+      },
+    ],
+  },
+});
+
 const campaigns = new Map<string, CampaignDetail>(
   [
     seedCampaign({
@@ -292,6 +320,21 @@ const campaigns = new Map<string, CampaignDetail>(
       title: T.seed.loyalty,
       campaign_status: "paused",
       updated_on: daysAgo(3),
+    }),
+    // RCS campaigns that have sent (their reports can be opened).
+    seedCampaign({
+      campaign_id: "cmp-seed-13",
+      title: T.seed.rcsRunning,
+      campaign_status: "Running",
+      updated_on: daysAgo(1),
+      ...rcsParts(),
+    }),
+    seedCampaign({
+      campaign_id: "cmp-seed-14",
+      title: T.seed.rcsCompleted,
+      campaign_status: "completed",
+      updated_on: daysAgo(4),
+      ...rcsParts(),
     }),
     // One campaign for every other status, so each status (chip colour, filter, actions) can be seen.
     seedCampaign({
